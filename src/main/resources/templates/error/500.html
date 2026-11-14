@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Thông báo hệ thống', ~{::section})}">
+<body>
+<section class="py-5 text-center">
+    <div class="card border-0 shadow-sm rounded-4 mx-auto p-5" style="max-width: 560px;">
+        <div class="display-3 text-secondary fw-bold mb-2" th:text="${statusCode ?: 500}">500</div>
+        <h3 class="fw-bold mb-2" th:text="${errorTitle ?: 'Đã xảy ra sự cố khi xử lý yêu cầu'}">Lỗi hệ thống</h3>
+        <p class="text-muted mb-4" th:text="${errorMessage ?: 'Vui lòng thử lại hoặc quay về trang chủ.'}">
+            Vui lòng thử lại.
+        </p>
+        <div>
+            <a th:href="@{/}" class="btn btn-cuncung px-4"><i class="bi bi-house-door me-1"></i>Về trang chủ</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

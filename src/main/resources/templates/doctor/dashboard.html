@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/doctor :: layout('Tổng quan Bác sĩ Thú y', ~{::section})}">
+<body>
+<section>
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-success mb-2">ROLE_DOCTOR</span>
+                <h4 class="fw-bold mb-1" th:text="${user.fullName}">BS. Nguyễn Quang Minh</h4>
+                <p class="text-muted small mb-0">
+                    Chuyên khoa: <strong th:text="${doctor.specialization}">Nội khoa</strong> ·
+                    Chứng chỉ hành nghề: <code th:text="${doctor.licenseNumber}">CCHN-TY-2018-015</code> ·
+                    Kinh nghiệm: <strong th:text="${doctor.yearsOfExperience} + ' năm'">8 năm</strong>
+                </p>
+            </div>
+            <div>
+                <span th:if="${doctor.acceptingAppointments}" class="badge bg-success px-3 py-2">Đang nhận lịch khám</span>
+                <span th:unless="${doctor.acceptingAppointments}" class="badge bg-secondary px-3 py-2">Tạm ngưng nhận lịch</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Tổng số ca trực trong tuần</div>
+                <div class="display-6 fw-bold text-success" th:text="${#lists.size(schedules)}">13</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Lịch khám được phân công</div>
+                <div class="display-6 fw-bold text-primary" th:text="${#lists.size(appointments)}">2</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Hồ sơ bệnh án đã lập</div>
+                <div class="display-6 fw-bold text-warning" th:text="${#lists.size(medicalRecords)}">1</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-calendar2-check text-success me-2"></i>Danh sách lịch khám được phân công</h5>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Mã lịch</th>
+                    <th>Thời gian</th>
+                    <th>Khách hàng</th>
+                    <th>Thú cưng</th>
+                    <th>Dịch vụ</th>
+                    <th>Trạng thái</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="apt : ${appointments}">
+                    <td class="font-monospace fw-semibold" th:text="${apt.code}">APT-001</td>
+                    <td th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}">09:00</td>
+                    <td th:text="${apt.customer.fullName ?: apt.customer.email}">Lê Hoàng Nam</td>
+                    <td th:text="${apt.pet.name} + ' (' + ${apt.pet.species.displayName} + ')'">Milo</td>
+                    <td th:text="${apt.service.name}">Khám tổng quát</td>
+                    <td>
+                        <span class="badge bg-info text-dark" th:text="${apt.status.displayName}">Đã xác nhận</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

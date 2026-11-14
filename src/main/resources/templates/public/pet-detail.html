@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout(${pet.name}, ~{::section})}">
+<body>
+<section>
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/pets}">Thú cưng đang bán</a></li>
+            <li class="breadcrumb-item active" th:text="${pet.name}">Chi tiết</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="p-5 rounded-4 bg-light border text-center h-100 d-flex flex-column justify-content-center">
+                    <div class="display-1 mb-2" th:text="${pet.petDetail != null and pet.petDetail.species.name() == 'CAT' ? '🐱' : '🐶'}">🐶</div>
+                    <span class="badge bg-success mx-auto px-3 py-2" th:text="${pet.category.name}">Danh mục</span>
+                    <div class="small text-muted mt-2 font-monospace" th:text="'Mã SKU: ' + ${pet.sku}">PET-001</div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary mb-2"
+                      th:if="${pet.petDetail != null}"
+                      th:text="${pet.petDetail.species.displayName + ' • ' + pet.petDetail.breed}">Chó Poodle</span>
+
+                <h2 class="fw-bold mb-2" th:text="${pet.name}">Tên thú cưng</h2>
+                <div class="fs-3 fw-bold text-danger mb-3"
+                     th:text="${#numbers.formatDecimal(pet.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">6.500.000 đ</div>
+
+                <div class="row g-2 mb-3" th:if="${pet.petDetail != null}">
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-light rounded border small">
+                            Giới tính: <strong th:text="${pet.petDetail.gender.displayName}">Cái</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-light rounded border small">
+                            Tuổi: <strong th:text="${pet.petDetail.ageMonths} + ' tháng tuổi'">3 tháng</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-light rounded border small">
+                            Màu lông: <strong th:text="${pet.petDetail.color}">Nâu đỏ</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-2 bg-light rounded border small">
+                            Số lượng hiện còn: <strong class="text-success" th:text="${pet.stockQuantity} + ' bé'">2 bé</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success small mb-3" th:if="${pet.petDetail != null}">
+                    <div class="fw-bold mb-1"><i class="bi bi-shield-fill-check me-1"></i>Thông tin sức khỏe &amp; Tiêm chủng:</div>
+                    <div>
+                        <span th:if="${pet.petDetail.vaccinated}" class="me-3">✔ Đã tiêm phòng vắc-xin</span>
+                        <span th:if="${pet.petDetail.dewormed}">✔ Đã tẩy giun định kỳ</span>
+                    </div>
+                    <div class="mt-1" th:if="${pet.petDetail.healthNote != null}" th:text="${pet.petDetail.healthNote}">Ghi chú</div>
+                </div>
+
+                <p class="text-secondary mb-4" th:text="${pet.description ?: pet.shortDescription}">Mô tả chi tiết</p>
+
+                <form th:if="${pet.stockQuantity > 0}" th:action="@{/cart/add}" method="post" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="productId" th:value="${pet.id}">
+                    <input type="number" name="quantity" value="1" min="1" th:max="${pet.stockQuantity}"
+                           class="form-control" style="width: 90px;">
+                    <button type="submit" class="btn btn-cuncung btn-lg px-4">
+                        <i class="bi bi-cart-plus me-1"></i>Đặt đón bé ngay (Thêm vào giỏ)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout('Hồ sơ bệnh án Thú cưng', ~{::section})}">
+<body>
+<section>
+    <div class="mb-3">
+        <h4 class="fw-bold mb-1">📋 Hồ sơ Bệnh án &amp; Kết quả Khám</h4>
+        <p class="text-muted small mb-0">Lưu trữ kết quả khám lâm sàng, chẩn đoán, đơn thuốc và lịch hẹn tái khám của thú cưng</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12" th:each="mr : ${records}">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <div>
+                        <span class="badge bg-success font-monospace me-2" th:text="${mr.code}">MR-001</span>
+                        <strong class="fs-5" th:text="'Thú cưng: ' + ${mr.appointment.pet.name}">Milo</strong>
+                        <span class="text-muted small ms-2" th:text="'(' + ${mr.appointment.service.name} + ')'"></span>
+                    </div>
+                    <div class="small text-muted">
+                        Bác sĩ khám: <strong class="text-dark" th:text="${mr.appointment.doctor.user.fullName}">BS. Minh</strong> ·
+                        Ngày khám: <strong th:text="${#temporals.format(mr.appointment.startAt, 'dd/MM/yyyy HH:mm')}">11/11/2026</strong>
+                    </div>
+                </div>
+
+                <div class="row g-3 small">
+                    <div class="col-md-3">
+                        <div class="p-2 bg-light rounded border">
+                            Cân nặng lúc khám: <strong th:text="${mr.weightKg != null ? mr.weightKg + ' kg' : 'N/A'}">4.2 kg</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-2 bg-light rounded border">
+                            Nhiệt độ cơ thể: <strong th:text="${mr.temperatureC != null ? mr.temperatureC + ' °C' : 'N/A'}">38.6 °C</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6" th:if="${mr.followUpDate != null}">
+                        <div class="p-2 bg-warning-subtle rounded border border-warning">
+                            Ngày hẹn tái khám dự kiến:
+                            <strong class="text-danger" th:text="${#temporals.format(mr.followUpDate, 'dd/MM/yyyy')}">18/11/2026</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="fw-bold text-secondary">Triệu chứng lâm sàng:</div>
+                        <p class="mb-2" th:text="${mr.symptoms}">Triệu chứng</p>
+                        <div class="fw-bold text-success">Chẩn đoán của bác sĩ:</div>
+                        <p class="mb-0 fw-semibold" th:text="${mr.diagnosis}">Chẩn đoán</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="fw-bold text-primary">Phác đồ điều trị &amp; Đơn thuốc:</div>
+                        <p class="mb-2" style="white-space: pre-line;" th:text="${mr.treatment ?: 'Không có đơn thuốc'}">Đơn thuốc</p>
+                        <div class="fw-bold text-muted" th:if="${mr.notes != null}">Lời dặn của bác sĩ:</div>
+                        <p class="mb-0 text-muted" th:if="${mr.notes != null}" th:text="${mr.notes}">Lời dặn</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(records)}" class="alert alert-info">
+        Hiện chưa có hồ sơ bệnh án nào hoàn tất cho thú cưng của bạn.
+    </div>
+</section>
+</body>
+</html>
+

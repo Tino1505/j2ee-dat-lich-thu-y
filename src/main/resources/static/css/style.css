@@ -1,0 +1,135 @@
+/* =====================================================================
+   Cún Cưng – Pet Care & Veterinary Booking System
+   Bảng màu chủ đạo:
+   - Kem ấm (Background) : #FFFBF5
+   - Xanh lá thú y       : #1B7A58
+   - Cam san hô điểm nhấn: #F07148
+   ===================================================================== */
+
+:root {
+    --cc-bg-cream: #fffbf5;
+    --cc-primary: #1b7a58;
+    --cc-primary-dark: #135a40;
+    --cc-accent: #f07148;
+    --cc-accent-soft: #fff0ea;
+    --cc-mint-soft: #eaf6f0;
+    --cc-text-main: #21302b;
+}
+
+body {
+    background-color: var(--cc-bg-cream);
+    color: var(--cc-text-main);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-cuncung {
+    background-color: #ffffff;
+    border-bottom: 2px solid var(--cc-mint-soft);
+}
+
+.brand-logo {
+    color: var(--cc-primary);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.btn-cuncung {
+    background-color: var(--cc-primary);
+    color: #ffffff;
+    border-color: var(--cc-primary);
+    font-weight: 600;
+}
+
+.btn-cuncung:hover,
+.btn-cuncung:focus {
+    background-color: var(--cc-primary-dark);
+    border-color: var(--cc-primary-dark);
+    color: #ffffff;
+}
+
+.btn-accent {
+    background-color: var(--cc-accent);
+    color: #ffffff;
+    border-color: var(--cc-accent);
+    font-weight: 600;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: #d95d35;
+    border-color: #d95d35;
+    color: #ffffff;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, #eaf6f0 0%, #fff0ea 100%);
+    border-radius: 1.25rem;
+    border: 1px solid #d7ece2;
+}
+
+.card-hover {
+    border: 1px solid #ece7df;
+    border-radius: 1rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    background: #ffffff;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(27, 122, 88, 0.09);
+}
+
+.badge-vet {
+    background-color: #e6f4ee;
+    color: #135a40;
+    font-weight: 600;
+}
+
+.badge-grooming {
+    background-color: #fff0ea;
+    color: #c44c27;
+    font-weight: 600;
+}
+
+.price-tag {
+    color: var(--cc-accent);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.sidebar-nav .nav-link {
+    color: #344941;
+    border-radius: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.sidebar-nav .nav-link:hover,
+.sidebar-nav .nav-link.active {
+    background-color: var(--cc-mint-soft);
+    color: var(--cc-primary-dark);
+    font-weight: 600;
+}
+
+.footer-cuncung {
+    background-color: #163a2d;
+    color: #e2f1eb;
+}
+
+.footer-cuncung a {
+    color: #b7dfd0;
+    text-decoration: none;
+}
+
+.footer-cuncung a:hover {
+    color: #ffffff;
+}
+

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout('Xác thực Số điện thoại (OTP)', ~{::section})}">
+<body>
+<section>
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-1">📱 Xác thực Số điện thoại bằng mã OTP</h4>
+                <p class="text-muted small mb-0">
+                    Quy tắc bảo mật (BR-ACC-03 → BR-ACC-06): Mã OTP gồm 6 chữ số, có hiệu lực trong 5 phút, tối đa 5 lần nhập thử và thời gian chờ gửi lại là 60 giây.
+                </p>
+            </div>
+            <span th:if="${user.phoneVerified}" class="badge bg-success px-3 py-2 fs-6">
+                <i class="bi bi-patch-check-fill me-1"></i>Đã xác thực
+            </span>
+            <span th:unless="${user.phoneVerified}" class="badge bg-warning text-dark px-3 py-2 fs-6">
+                <i class="bi bi-hourglass-split me-1"></i>Chưa xác thực
+            </span>
+        </div>
+
+        <hr>
+
+        <div class="row g-4 align-items-center">
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="small text-muted">Email tài khoản</div>
+                    <div class="fw-bold mb-2" th:text="${user.email}">khach@cuncung.vn</div>
+
+                    <div class="small text-muted">Số điện thoại đăng ký</div>
+                    <div class="fs-5 fw-bold text-success" th:text="${user.phone ?: 'Chưa cập nhật'}">0903456789</div>
+
+                    <div th:if="${user.phoneVerified and user.phoneVerifiedAt != null}" class="small text-muted mt-2">
+                        Thời điểm xác thực:
+                        <strong th:text="${#temporals.format(user.phoneVerifiedAt, 'dd/MM/yyyy HH:mm:ss')}">13/11/2026</strong>
+                    </div>
+                </div>
+
+                <!-- Hộp hiển thị mã OTP trong chế độ Demo để sinh viên & giảng viên test nhanh -->
+                <div th:if="${!user.phoneVerified and demoOtpCode != null}"
+                     class="alert alert-info mt-3 mb-0 border-info">
+                    <div class="small fw-bold text-uppercase">💡 [Chế độ Demo / Dev] Tin nhắn SMS giả lập:</div>
+                    <div class="mt-1">
+                        Mã OTP 6 số vừa gửi tới <strong th:text="${user.phone}"></strong> là:
+                        <span class="badge bg-dark fs-5 font-monospace ms-1" th:text="${demoOtpCode}">123456</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nếu chưa xác thực thì hiển thị nút Gửi OTP và Form nhập OTP -->
+            <div class="col-md-6" th:if="${!user.phoneVerified}">
+                <div class="mb-3">
+                    <form th:action="@{/account/verify-phone/send}" method="post">
+                        <button type="submit" class="btn btn-outline-success w-100 py-2 fw-semibold">
+                            <i class="bi bi-send-check me-1"></i>Bước 1: Gửi / Gửi lại mã OTP 6 số
+                        </button>
+                    </form>
+                </div>
+
+                <form th:action="@{/account/verify-phone/confirm}" th:object="${verifyOtpRequest}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Bước 2: Nhập mã OTP 6 chữ số</label>
+                        <input type="text" maxlength="6" class="form-control form-control-lg text-center font-monospace tracking-wide"
+                               th:field="*{otpCode}"
+                               th:classappend="${#fields.hasErrors('otpCode') ? 'is-invalid' : ''}"
+                               placeholder="000000">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('otpCode')}" th:errors="*{otpCode}">Lỗi OTP</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cuncung w-100 py-2">
+                        <i class="bi bi-check2-circle me-1"></i>Xác nhận mã OTP
+                    </button>
+                </form>
+            </div>
+
+            <!-- Nếu đã xác thực -->
+            <div class="col-md-6" th:if="${user.phoneVerified}">
+                <div class="alert alert-success mb-0 p-4">
+                    <h6 class="fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Số điện thoại đã được xác thực!</h6>
+                    <p class="small mb-2">
+                        Tài khoản của bạn đã đủ điều kiện đặt hàng và đặt lịch hẹn khám bệnh / Spa Grooming trực tuyến.
+                    </p>
+                    <a th:href="@{/account/profile}" class="btn btn-sm btn-success">Xem hồ sơ cá nhân</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

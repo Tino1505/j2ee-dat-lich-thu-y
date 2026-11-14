@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Dashboard Quản trị hệ thống', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-danger mb-1">ROLE_ADMIN (Tài khoản duy nhất – BR-ACC-10)</span>
+            <h3 class="fw-bold mb-0">🛡️ Bảng điều khiển Quản trị Cún Cưng</h3>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Tổng Khách hàng</div>
+                <div class="display-6 fw-bold text-success" th:text="${totalCustomers}">3</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Bác sĩ Thú y</div>
+                <div class="display-6 fw-bold text-primary" th:text="${totalDoctors}">2</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Sản phẩm &amp; Thú cưng bán</div>
+                <div class="display-6 fw-bold text-dark" th:text="${totalProducts}">12</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <div class="small text-muted">Tổng Lịch hẹn</div>
+                <div class="display-6 fw-bold text-warning" th:text="${totalAppointments}">4</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cảnh báo tồn kho thấp -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" th:if="${!#lists.isEmpty(lowStockProducts)}">
+        <h5 class="fw-bold text-danger mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Cảnh báo sắp hết hàng / Thú cưng còn ít (Tồn kho ≤ 5)
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>SKU</th>
+                    <th>Tên sản phẩm / Thú cưng</th>
+                    <th>Phân loại</th>
+                    <th>Tồn kho hiện tại</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${lowStockProducts}">
+                    <td class="font-monospace" th:text="${p.sku}">SKU</td>
+                    <td class="fw-semibold" th:text="${p.name}">Tên</td>
+                    <td><span class="badge bg-secondary" th:text="${p.productType.displayName}">Loại</span></td>
+                    <td><span class="badge bg-warning text-dark" th:text="${p.stockQuantity}">2</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Đơn hàng gần đây -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-primary me-2"></i>Đơn hàng gần đây</h5>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Hình thức</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ord : ${recentOrders}">
+                    <td class="font-monospace fw-bold" th:text="${ord.code}">ORD-001</td>
+                    <td th:text="${ord.receiverName} + ' (' + ${ord.receiverPhone} + ')'">Lê Hoàng Nam</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${ord.fulfillmentMethod.displayName}">Giao hàng</span></td>
+                    <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">637.500 đ</td>
+                    <td><span class="badge bg-info text-dark" th:text="${ord.status.displayName}">Trạng thái</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

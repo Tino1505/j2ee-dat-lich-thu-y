@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Đăng nhập hệ thống', ~{::section})}">
+<body>
+<section class="py-3">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="display-5 mb-2">🐶</div>
+                    <h3 class="fw-bold mb-1">Đăng nhập Cún Cưng</h3>
+                    <p class="text-muted small mb-0">Dành cho Khách hàng, Bác sĩ Thú y và Quản trị viên</p>
+                </div>
+
+                <!-- Thông báo lỗi đăng nhập -->
+                <div th:if="${param.error}" class="alert alert-danger small">
+                    <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                    Email hoặc mật khẩu không chính xác, hoặc tài khoản đã bị khóa.
+                </div>
+
+                <!-- Thông báo đã đăng xuất -->
+                <div th:if="${param.logout}" class="alert alert-info small">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Bạn đã đăng xuất khỏi hệ thống an toàn.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="emailInput" class="form-label fw-semibold">Địa chỉ Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="emailInput" name="email"
+                                   placeholder="vd: khach1@cuncung.vn" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="passwordInput" class="form-label fw-semibold">Mật khẩu</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control" id="passwordInput" name="password"
+                                   placeholder="Nhập mật khẩu" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cuncung w-100 py-2 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập ngay
+                    </button>
+
+                    <div class="text-center small">
+                        Bạn là khách hàng mới?
+                        <a th:href="@{/register}" class="fw-bold text-success text-decoration-none">Đăng ký tài khoản tại đây</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bảng chọn nhanh tài khoản Demo cho giảng viên & sinh viên kiểm thử -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h5 class="fw-bold mb-2">
+                    <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Điền nhanh tài khoản Demo (1-Click)
+                </h5>
+                <p class="small text-muted mb-3">
+                    Bấm vào một nút bên dưới để tự động điền Email &amp; Mật khẩu (<code>Test@123</code>) vào biểu mẫu đăng nhập:
+                </p>
+
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-danger text-start p-3 rounded-3"
+                            onclick="fillDemo('admin@cuncung.vn', 'Test@123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>🛡️ Quản trị viên (ROLE_ADMIN)</strong>
+                            <span class="badge bg-danger">Duy nhất</span>
+                        </div>
+                        <div class="small text-muted mt-1">Email: <code>admin@cuncung.vn</code> · Vào <code>/admin/dashboard</code></div>
+                    </button>
+
+                    <button type="button" class="btn btn-outline-primary text-start p-3 rounded-3"
+                            onclick="fillDemo('bs.minh@cuncung.vn', 'Test@123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>🩺 BS. Nguyễn Quang Minh (ROLE_DOCTOR)</strong>
+                            <span class="badge bg-primary">Bác sĩ 1</span>
+                        </div>
+                        <div class="small text-muted mt-1">Email: <code>bs.minh@cuncung.vn</code> · Vào <code>/doctor/dashboard</code></div>
+                    </button>
+
+                    <button type="button" class="btn btn-outline-success text-start p-3 rounded-3"
+                            onclick="fillDemo('khach1@cuncung.vn', 'Test@123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>🧑 Khách hàng Lê Hoàng Nam (ROLE_CUSTOMER)</strong>
+                            <span class="badge bg-success">Đã xác thực SĐT</span>
+                        </div>
+                        <div class="small text-muted mt-1">Email: <code>khach1@cuncung.vn</code> · Có 2 thú cưng Milo &amp; Miu</div>
+                    </button>
+
+                    <button type="button" class="btn btn-outline-warning text-dark text-start p-3 rounded-3"
+                            onclick="fillDemo('khach3@cuncung.vn', 'Test@123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>📱 Khách hàng Võ Minh Tuấn (ROLE_CUSTOMER)</strong>
+                            <span class="badge bg-warning text-dark">Chưa xác thực OTP</span>
+                        </div>
+                        <div class="small text-muted mt-1">Email: <code>khach3@cuncung.vn</code> · Dùng để test gửi &amp; nhập OTP</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('emailInput').value = email;
+            document.getElementById('passwordInput').value = password;
+            document.getElementById('emailInput').focus();
+        }
+    </script>
+</section>
+</body>
+</html>
+

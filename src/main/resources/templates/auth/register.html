@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Đăng ký tài khoản Khách hàng', ~{::section})}">
+<body>
+<section class="py-3">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="display-6 mb-2">🐾</div>
+                    <h3 class="fw-bold mb-1">Đăng ký Khách hàng</h3>
+                    <p class="text-muted small mb-0">
+                        Tạo tài khoản nhanh chỉ với Email &amp; Số điện thoại (Họ tên &amp; Địa chỉ có thể cập nhật sau).
+                    </p>
+                </div>
+
+                <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email') ? 'is-invalid' : ''}"
+                               placeholder="vd: banmoi@gmail.com">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi email</div>
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại di động <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{phone}"
+                               th:classappend="${#fields.hasErrors('phone') ? 'is-invalid' : ''}"
+                               placeholder="vd: 0912345678 (10 chữ số)">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi SĐT</div>
+                        <div class="form-text small">Dùng để nhận mã OTP xác thực khi đặt hàng / đặt lịch khám.</div>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" th:field="*{password}"
+                               th:classappend="${#fields.hasErrors('password') ? 'is-invalid' : ''}"
+                               placeholder="Tối thiểu 6 ký tự">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi mật khẩu</div>
+                    </div>
+
+                    <!-- Xác nhận mật khẩu -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" th:field="*{confirmPassword}"
+                               th:classappend="${#fields.hasErrors('confirmPassword') ? 'is-invalid' : ''}"
+                               placeholder="Nhập lại mật khẩu">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Lỗi xác nhận</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cuncung w-100 py-2 mb-3">
+                        <i class="bi bi-person-plus-fill me-1"></i>Hoàn tất Đăng ký
+                    </button>
+
+                    <div class="text-center small">
+                        Đã có tài khoản?
+                        <a th:href="@{/login}" class="fw-bold text-success text-decoration-none">Đăng nhập tại đây</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

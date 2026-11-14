@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Đặt hàng & Thanh toán', ~{::section})}">
+<body>
+<section>
+    <h3 class="fw-bold mb-3">📦 Đặt hàng &amp; Chọn hình thức nhận hàng</h3>
+
+    <!-- Cảnh báo nếu chưa xác thực SĐT -->
+    <div th:if="${!user.phoneVerified}" class="alert alert-warning d-flex justify-content-between align-items-center">
+        <div>
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Lưu ý (BR-ACC-03):</strong> Tài khoản của bạn chưa xác thực số điện thoại bằng mã OTP. Vui lòng xác thực SĐT trước khi hoàn tất đặt hàng!
+        </div>
+        <a th:href="@{/account/verify-phone}" class="btn btn-warning btn-sm fw-bold">Xác thực OTP ngay</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form th:action="@{/checkout}" th:object="${checkoutRequest}" method="post" novalidate>
+                    <h5 class="fw-bold mb-3">1. Thông tin người nhận</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Họ tên người nhận <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{receiverName}" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('receiverName')}" th:errors="*{receiverName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại nhận hàng <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{receiverPhone}" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('receiverPhone')}" th:errors="*{receiverPhone}"></div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3">2. Hình thức nhận hàng &amp; Thanh toán</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-check p-3 border rounded-3 h-100">
+                                <input class="form-check-input" type="radio" th:field="*{fulfillmentMethod}"
+                                       value="DELIVERY" id="methodDelivery" onchange="toggleFulfillment()">
+                                <label class="form-check-label fw-bold" for="methodDelivery">
+                                    🚚 Giao hàng tận nơi (COD)
+                                </label>
+                                <div class="small text-muted mt-1">
+                                    Thanh toán tiền mặt khi nhận hàng. Phí giao hàng cố định: <strong>30.000 đ</strong>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check p-3 border rounded-3 h-100">
+                                <input class="form-check-input" type="radio" th:field="*{fulfillmentMethod}"
+                                       value="IN_STORE" id="methodInStore" onchange="toggleFulfillment()">
+                                <label class="form-check-label fw-bold" for="methodInStore">
+                                    🏪 Hẹn đến shop nhận (IN_STORE)
+                                </label>
+                                <div class="small text-muted mt-1">
+                                    Chọn khung giờ 30 phút (08:00–20:00) đến shop nhận &amp; thanh toán tại quầy. <strong>Miễn phí ship (0 đ)</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ô nhập địa chỉ (khi chọn DELIVERY) -->
+                    <div id="boxDeliveryAddress" class="mb-3">
+                        <label class="form-label small fw-semibold">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{shippingAddress}"
+                               placeholder="Số nhà, đường, phường/xã, quận/huyện, TP...">
+                    </div>
+
+                    <!-- Ô chọn khung giờ hẹn đến shop (khi chọn IN_STORE) -->
+                    <div id="boxInStorePickup" class="mb-3" style="display: none;">
+                        <label class="form-label small fw-semibold">Khung giờ hẹn đến shop nhận hàng (bước 30 phút) <span class="text-danger">*</span></label>
+                        <select class="form-select" th:field="*{pickupAt}">
+                            <option value="">-- Chọn ngày giờ đến shop (08:00 – 20:00) --</option>
+                            <option th:each="slot : ${pickupSlots}"
+                                    th:value="${#temporals.format(slot, 'yyyy-MM-dd''T''HH:mm')}"
+                                    th:text="${#temporals.format(slot, 'dd/MM/yyyy - HH:mm')}">
+                                13/11/2026 - 10:00
+                            </option>
+                        </select>
+                    </div>
+
+                    <h5 class="fw-bold mb-3 mt-4">3. Mã khuyến mãi &amp; Ghi chú</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Mã giảm giá (nếu có)</label>
+                            <input type="text" class="form-control font-monospace text-uppercase" th:field="*{promotionCode}"
+                                   placeholder="VD: WELCOME10, FREESHIP30">
+                            <div class="form-text small" th:if="${!#lists.isEmpty(activePromotions)}">
+                                Mã gợi ý:
+                                <span th:each="p : ${activePromotions}" class="badge bg-warning text-dark me-1" th:text="${p.code}">WELCOME10</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Ghi chú cho cửa hàng</label>
+                            <input type="text" class="form-control" th:field="*{note}" placeholder="VD: Giao giờ hành chính...">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cuncung btn-lg w-100">
+                        <i class="bi bi-check2-circle me-1"></i>Xác nhận Đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cột bên phải: Tóm tắt đơn hàng -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Đơn hàng của bạn (<span th:text="${#lists.size(cart.items)}">2</span> món)</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center"
+                        th:each="item : ${cart.items}">
+                        <div>
+                            <div class="fw-semibold small" th:text="${item.product.name}">Sản phẩm</div>
+                            <div class="text-muted small" th:text="'SL: ' + ${item.quantity}">SL: 1</div>
+                        </div>
+                        <span class="fw-bold small"
+                              th:text="${#numbers.formatDecimal(item.product.price * item.quantity, 0, 'POINT', 0, 'COMMA')} + ' đ'">
+                            385.000 đ
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tạm tính (Subtotal):</span>
+                    <strong th:text="${#numbers.formatDecimal(subtotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">675.000 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Phí giao hàng (DELIVERY):</span>
+                    <span id="shippingFeeDisplay" th:text="${#numbers.formatDecimal(flatShippingFee, 0, 'POINT', 0, 'COMMA')} + ' đ'">30.000 đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFulfillment() {
+            const isInStore = document.getElementById('methodInStore').checked;
+            document.getElementById('boxDeliveryAddress').style.display = isInStore ? 'none' : 'block';
+            document.getElementById('boxInStorePickup').style.display = isInStore ? 'block' : 'none';
+            document.getElementById('shippingFeeDisplay').innerText = isInStore ? '0 đ (Nhận tại shop)' : '30.000 đ';
+        }
+        document.addEventListener('DOMContentLoaded', toggleFulfillment);
+    </script>
+</section>
+</body>
+</html>
+

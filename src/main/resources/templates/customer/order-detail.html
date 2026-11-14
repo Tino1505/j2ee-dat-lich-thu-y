@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout('Chi tiết Đơn hàng ' + ${order.code}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-info text-dark mb-1" th:text="${order.status.displayName}">Trạng thái</span>
+            <h4 class="fw-bold mb-0">Đơn hàng <span class="font-monospace" th:text="${order.code}">ORD-001</span></h4>
+        </div>
+        <a th:href="@{/customer/orders}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách đơn hàng
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border h-100 small">
+                    <div class="fw-bold mb-1">Thông tin người nhận</div>
+                    <div>Người nhận: <strong th:text="${order.receiverName}">Lê Hoàng Nam</strong></div>
+                    <div>Số điện thoại: <strong th:text="${order.receiverPhone}">0901234567</strong></div>
+                    <div>Hình thức: <strong th:text="${order.fulfillmentMethod.displayName}">Giao tận nơi</strong></div>
+                    <div th:if="${order.shippingAddress != null}">
+                        Địa chỉ giao: <strong th:text="${order.shippingAddress}">475A Điện Biên Phủ</strong>
+                    </div>
+                    <div th:if="${order.pickupAt != null}">
+                        Giờ hẹn đến shop nhận: <strong class="text-success" th:text="${#temporals.format(order.pickupAt, 'dd/MM/yyyy HH:mm')}">13/11/2026 10:00</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border h-100 small">
+                    <div class="fw-bold mb-1">Thanh toán &amp; Tổng cộng</div>
+                    <div>Phương thức: <strong th:text="${order.paymentMethod.displayName}">COD</strong></div>
+                    <div>Trạng thái TT: <strong th:text="${order.paymentStatus.displayName}">Chưa thanh toán</strong></div>
+                    <div>Tạm tính: <span th:text="${#numbers.formatDecimal(order.subtotal, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
+                    <div>Giảm giá khuyến mãi: <span class="text-success" th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
+                    <div>Phí giao hàng: <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
+                    <div class="fs-6 fw-bold text-danger mt-1">
+                        Tổng thanh toán: <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="fw-bold mb-2">Chi tiết sản phẩm</h6>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Đơn giá (snapshot)</th>
+                    <th>Số lượng</th>
+                    <th class="text-end">Thành tiền</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td class="fw-semibold" th:text="${item.productName}">Sản phẩm</td>
+                    <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</td>
+                    <td th:text="${item.quantity}">1</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Khu vực Hủy đơn hàng theo đúng quy tắc BR-ORD-05 & BR-ORD-13 -->
+        <div class="mt-4 pt-3 border-top"
+             th:if="${(order.fulfillmentMethod.name() == 'DELIVERY' and order.status.name() == 'PENDING')
+                     or (order.fulfillmentMethod.name() == 'IN_STORE' and (order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED'))}">
+            <form th:action="@{/customer/orders/{id}/cancel(id=${order.id})}" method="post" class="row g-2 align-items-center"
+                  onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Tồn kho và mã giảm giá sẽ được hoàn lại.');">
+                <div class="col-md-8">
+                    <input type="text" name="cancelReason" class="form-control form-control-sm"
+                           placeholder="Lý do hủy đơn (tùy chọn, VD: Đặt nhầm sản phẩm / muốn đổi giờ nhận)">
+                </div>
+                <div class="col-md-4 text-end">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="bi bi-x-circle me-1"></i>Hủy đơn hàng này
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Giải thích khi đơn DELIVERY đã CONFIRMED/SHIPPING không thể tự hủy -->
+        <div class="alert alert-secondary small mt-3 mb-0"
+             th:if="${order.fulfillmentMethod.name() == 'DELIVERY' and (order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPING')}">
+            <i class="bi bi-info-circle me-1"></i>
+            Đơn giao hàng đã được cửa hàng xác nhận / bàn giao vận chuyển nên không thể tự hủy trực tuyến (BR-ORD-05). Vui lòng liên hệ Hotline nếu cần hỗ trợ.
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

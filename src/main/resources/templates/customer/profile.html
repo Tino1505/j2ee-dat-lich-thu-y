@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout('Hồ sơ cá nhân Khách hàng', ~{::section})}">
+<body>
+<section>
+    <!-- Thống kê nhanh -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Thú cưng của tôi</div>
+                    <div class="fs-3 fw-bold text-success" th:text="${#lists.size(pets)}">2</div>
+                </div>
+                <a th:href="@{/customer/pets}" class="btn btn-outline-success btn-sm">Quản lý</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Lịch hẹn Khám / Spa</div>
+                    <div class="fs-3 fw-bold text-primary" th:text="${#lists.size(appointments)}">2</div>
+                </div>
+                <a th:href="@{/customer/appointments}" class="btn btn-outline-primary btn-sm">Xem lịch</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Đơn mua hàng</div>
+                    <div class="fs-3 fw-bold text-warning" th:text="${#lists.size(orders)}">2</div>
+                </div>
+                <a th:href="@{/customer/orders}" class="btn btn-outline-warning text-dark btn-sm">Xem đơn</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Form cập nhật hồ sơ -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-person-vcard text-success me-2"></i>Thông tin cá nhân</h5>
+                    <span th:if="${user.phoneVerified}" class="badge bg-success">✔ SĐT đã xác thực</span>
+                    <a th:unless="${user.phoneVerified}" th:href="@{/account/verify-phone}" class="badge bg-warning text-dark text-decoration-none">
+                        ⚠ Chưa xác thực SĐT (Bấm để nhập OTP)
+                    </a>
+                </div>
+
+                <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email đăng nhập (cố định)</label>
+                        <input type="text" class="form-control bg-light" th:value="${user.email}" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ và tên</label>
+                        <input type="text" class="form-control" th:field="*{fullName}" placeholder="Nhập họ và tên đầy đủ">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{phone}"
+                                   th:classappend="${#fields.hasErrors('phone') ? 'is-invalid' : ''}">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi SĐT</div>
+                            <div class="form-text small">Lưu ý (BR-ACC-08): Đổi SĐT mới sẽ cần xác thực lại OTP.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Giới tính</label>
+                            <select class="form-select" th:field="*{gender}">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option th:each="g : ${T(com.cuncung.entity.enums.Gender).values()}"
+                                        th:value="${g}" th:text="${g.displayName}">Nam</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Ngày sinh</label>
+                        <input type="date" class="form-control" th:field="*{dateOfBirth}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Địa chỉ nhận hàng mặc định</label>
+                        <textarea class="form-control" rows="2" th:field="*{address}"
+                                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-cuncung">
+                        <i class="bi bi-save me-1"></i>Lưu thay đổi hồ sơ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Form đổi mật khẩu -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock text-danger me-2"></i>Đổi mật khẩu</h5>
+                <form th:action="@{/account/change-password}" th:object="${passwordForm}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                        <input type="password" class="form-control" th:field="*{currentPassword}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                        <input type="password" class="form-control" th:field="*{newPassword}" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+                        <input type="password" class="form-control" th:field="*{confirmPassword}" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-key me-1"></i>Cập nhật mật khẩu
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

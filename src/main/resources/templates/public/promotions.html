@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Chương trình Khuyến mãi', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">🎟️ Mã Khuyến mãi &amp; Ưu đãi đang áp dụng</h2>
+        <p class="text-muted small mb-0">Sao chép mã giảm giá bên dưới và nhập tại bước Đặt hàng (/checkout) để nhận ưu đãi</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4" th:each="promo : ${promotions}">
+            <div class="card card-hover h-100 p-4 border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-warning text-dark fs-5 font-monospace px-3 py-2" th:text="${promo.code}">WELCOME10</span>
+                    <span class="badge bg-light text-dark border"
+                          th:text="'Tối đa ' + ${promo.perUserLimit} + ' lần/khách'">1 lần/khách</span>
+                </div>
+                <h5 class="fw-bold mb-2" th:text="${promo.name}">Tên khuyến mãi</h5>
+                <p class="small text-secondary flex-grow-1 mb-3" th:text="${promo.description}">Mô tả</p>
+                <div class="small text-muted border-top pt-2">
+                    <div>Đơn tối thiểu: <strong class="text-dark" th:text="${#numbers.formatDecimal(promo.minOrderAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">200.000 đ</strong></div>
+                    <div>Hạn dùng: <strong th:text="${#temporals.format(promo.endAt, 'dd/MM/yyyy')}">31/12/2026</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

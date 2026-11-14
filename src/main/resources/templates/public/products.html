@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Sản phẩm & Phụ kiện Thú cưng', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">🛍️ Thức ăn, Phụ kiện &amp; Chăm sóc Thú cưng</h2>
+            <p class="text-muted small mb-0">
+                Hàng chính hãng 100% – Mua giao tận nơi (COD 30.000đ) hoặc Hẹn khung giờ đến shop nhận miễn phí ship
+            </p>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <form th:action="@{/products}" method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả danh mục --</option>
+                    <option th:each="c : ${categories}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${selectedCategoryId != null and selectedCategoryId == c.id}">
+                        Thức ăn
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Từ khóa sản phẩm / thương hiệu</label>
+                <input type="text" name="keyword" class="form-control form-control-sm"
+                       th:value="${keyword}" placeholder="VD: Royal Canin, CIAO, Balo, Sữa tắm...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Giá từ (VNĐ)</label>
+                <input type="number" name="minPrice" class="form-control form-control-sm" th:value="${minPrice}" placeholder="0">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <div class="flex-grow-1">
+                    <label class="form-label small fw-semibold mb-1">Đến (VNĐ)</label>
+                    <input type="number" name="maxPrice" class="form-control form-control-sm" th:value="${maxPrice}" placeholder="1000000">
+                </div>
+                <button type="submit" class="btn btn-cuncung btn-sm px-3"><i class="bi bi-search"></i> Lọc</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3" th:each="prod : ${productPage.content}">
+            <div class="card card-hover h-100 p-3 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-secondary-subtle text-secondary" th:text="${prod.category.name}">Danh mục</span>
+                    <span class="badge"
+                          th:classappend="${prod.stockQuantity <= 5 ? 'bg-warning text-dark' : 'bg-light text-muted border'}"
+                          th:text="'Kho: ' + ${prod.stockQuantity}">Kho: 20</span>
+                </div>
+
+                <h6 class="fw-bold mb-1">
+                    <a th:href="@{/products/{slug}(slug=${prod.slug})}" class="text-dark text-decoration-none" th:text="${prod.name}">
+                        Tên sản phẩm
+                    </a>
+                </h6>
+                <div class="small text-muted mb-2" th:if="${prod.brand != null}">
+                    Thương hiệu: <strong th:text="${prod.brand}">Royal Canin</strong>
+                </div>
+
+                <p class="small text-secondary flex-grow-1 mb-3" th:text="${prod.shortDescription}">Mô tả</p>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                    <span class="price-tag" th:text="${#numbers.formatDecimal(prod.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</span>
+                    <div class="d-flex gap-1">
+                        <a th:href="@{/products/{slug}(slug=${prod.slug})}" class="btn btn-outline-secondary btn-sm">Chi tiết</a>
+                        <form th:if="${prod.stockQuantity > 0}" th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${prod.id}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-cuncung btn-sm"><i class="bi bi-cart-plus"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${productPage.empty}" class="alert alert-warning text-center my-4">
+        Không tìm thấy sản phẩm nào phù hợp với bộ lọc hiện tại.
+    </div>
+</section>
+</body>
+</html>
+

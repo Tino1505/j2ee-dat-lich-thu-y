@@ -1,0 +1,82 @@
+@startuml use-case
+' Use Case Diagram tổng quan – Cún Cưng
+' Xem bằng extension "PlantUML" (jebbs.plantuml) trong VS Code: Alt + D
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Guest" as Guest
+actor "Customer" as Customer
+actor "Doctor" as Doctor
+actor "Admin" as Admin
+actor "SMS Gateway" as SMS <<system>>
+
+Customer -|> Guest
+
+rectangle "Hệ thống Cún Cưng" {
+  usecase "Xem sản phẩm, dịch vụ,\nthú cưng đang bán, khuyến mãi" as UC_View
+  usecase "Đăng ký" as UC_Register
+  usecase "Đăng nhập / Đăng xuất" as UC_Login
+  usecase "Xác thực SĐT (OTP)" as UC_OTP
+  usecase "Quản lý thú cưng của mình" as UC_Pet
+  usecase "Đặt lịch hẹn\n(Khám bệnh / Dịch vụ grooming)" as UC_Book
+  usecase "Xem / Hủy lịch hẹn" as UC_MyApt
+  usecase "Xem hồ sơ khám" as UC_ViewMR
+  usecase "Quản lý giỏ hàng" as UC_Cart
+  usecase "Đặt hàng\n(Giao hàng / Đến shop)" as UC_Order
+  usecase "Áp dụng mã giảm giá" as UC_Promo
+  usecase "Theo dõi / Hủy đơn hàng" as UC_MyOrder
+
+  usecase "Xem lịch làm việc" as UC_DocSchedule
+  usecase "Xử lý lịch được phân công" as UC_DocApt
+  usecase "Tạo / Cập nhật hồ sơ khám" as UC_MR
+  usecase "Đặt lịch giúp khách gọi điện" as UC_DocBook
+
+  usecase "Quản lý tài khoản,\nkhách hàng, bác sĩ" as UC_Acc
+  usecase "Quản lý lịch làm việc\n& ngày nghỉ" as UC_Sched
+  usecase "Quản lý sản phẩm, danh mục,\ndịch vụ, thú cưng đang bán, tồn kho" as UC_Catalog
+  usecase "Quản lý lịch hẹn\n(tạo giúp, xác nhận, hủy, đổi lịch,\nxử lý grooming)" as UC_AdmApt
+  usecase "Quản lý đơn hàng" as UC_AdmOrder
+  usecase "Quản lý khuyến mãi" as UC_AdmPromo
+  usecase "Quản lý thu chi & báo cáo" as UC_Finance
+
+  usecase "Kiểm tra trùng lịch /\nsố chỗ grooming" as UC_Check
+  usecase "Kiểm tra tồn kho" as UC_Stock
+}
+
+Guest --> UC_View
+Guest --> UC_Register
+Guest --> UC_Login
+
+Customer --> UC_OTP
+Customer --> UC_Pet
+Customer --> UC_Book
+Customer --> UC_MyApt
+Customer --> UC_ViewMR
+Customer --> UC_Cart
+Customer --> UC_Order
+Customer --> UC_MyOrder
+UC_OTP --> SMS
+
+Doctor --> UC_Login
+Doctor --> UC_DocSchedule
+Doctor --> UC_DocApt
+Doctor --> UC_MR
+Doctor --> UC_DocBook
+
+Admin --> UC_Login
+Admin --> UC_Acc
+Admin --> UC_Sched
+Admin --> UC_Catalog
+Admin --> UC_AdmApt
+Admin --> UC_AdmOrder
+Admin --> UC_AdmPromo
+Admin --> UC_Finance
+
+UC_Book ..> UC_Check : <<include>>
+UC_AdmApt ..> UC_Check : <<include>>
+UC_DocBook ..> UC_Check : <<include>>
+UC_Order ..> UC_Stock : <<include>>
+UC_Promo ..> UC_Order : <<extend>>
+@enduml
+

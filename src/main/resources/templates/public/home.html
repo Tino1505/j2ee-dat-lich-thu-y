@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Trang chủ', ~{::section})}">
+<body>
+<section>
+
+    <!-- Banner Hero -->
+    <div class="hero-banner p-4 p-lg-5 mb-4 shadow-sm">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-success mb-2 px-3 py-2 rounded-pill">
+                    <i class="bi bi-patch-check-fill me-1"></i>Phòng khám Thú y &amp; Siêu thị Thú cưng Cún Cưng
+                </span>
+                <h1 class="display-6 fw-bold mb-3">
+                    Chăm sóc toàn diện cho <span class="text-success">Thú Cưng</span> của bạn
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Đặt lịch <strong>Khám bệnh cùng Bác sĩ Thú y</strong> hoặc <strong>Spa Grooming</strong> theo khung giờ 30 phút không lo chờ đợi —
+                    Mua sắm thú cưng thuần chủng &amp; phụ kiện chính hãng với 2 hình thức:
+                    <strong>Giao hàng tận nơi (COD 30.000đ)</strong> hoặc <strong>Hẹn đến shop nhận</strong>.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#sec-services" class="btn btn-cuncung btn-lg px-4">
+                        <i class="bi bi-calendar2-heart me-1"></i>Xem Dịch vụ Khám &amp; Spa
+                    </a>
+                    <a href="#sec-pets" class="btn btn-accent btn-lg px-4">
+                        <i class="bi bi-hearts me-1"></i>Xem Thú cưng đang bán
+                    </a>
+                    <a href="#sec-products" class="btn btn-outline-dark btn-lg px-4">
+                        <i class="bi bi-bag-heart me-1"></i>Mua Thức ăn &amp; Phụ kiện
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-success me-2">LIVE DB</span>
+                        <strong class="small text-success">Kết nối SQL Server hoạt động tốt</strong>
+                    </div>
+                    <div class="small text-muted">
+                        <div>Database: <strong class="text-dark" th:text="${db.databaseName}">CunCungDB</strong></div>
+                        <div>Login SQL: <strong class="text-dark" th:text="${db.loginName}">cuncung_app</strong></div>
+                        <div>Thú cưng đang bán: <strong class="text-dark" th:text="${#lists.size(petListings)}">4</strong> bé</div>
+                        <div>Sản phẩm &amp; Phụ kiện: <strong class="text-dark" th:text="${#lists.size(goodsProducts)}">8</strong> mặt hàng</div>
+                        <div>Dịch vụ Phòng khám &amp; Spa: <strong class="text-dark" th:text="${#lists.size(services)}">6</strong> dịch vụ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực 1: Mã khuyến mãi nổi bật -->
+    <div class="mb-5" th:if="${!#lists.isEmpty(promotions)}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-ticket-perforated-fill text-danger me-2"></i>Mã khuyến mãi đang áp dụng</h4>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4" th:each="promo : ${promotions}">
+                <div class="card card-hover h-100 p-3 border-start border-4 border-warning">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-warning text-dark fs-6 font-monospace" th:text="${promo.code}">WELCOME10</span>
+                        <span class="small text-muted" th:text="${promo.discountType.displayName}">Giảm %</span>
+                    </div>
+                    <h6 class="fw-bold mb-1" th:text="${promo.name}">Tên khuyến mãi</h6>
+                    <p class="small text-muted mb-0" th:text="${promo.description}">Mô tả khuyến mãi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực 2: Thú cưng đang bán (PET) -->
+    <div id="sec-pets" class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">🐾 Thú cưng thuần chủng đang tìm chủ</h3>
+                <p class="text-muted small mb-0">Đã tiêm phòng, tẩy giun đầy đủ – Hỗ trợ Giao tận nơi hoặc Hẹn đến shop đón bé</p>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                Tổng: <span th:text="${#lists.size(petListings)}">4</span> bé
+            </span>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3" th:each="pet : ${petListings}">
+                <div class="card card-hover h-100 p-3 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary-subtle text-primary"
+                              th:text="${pet.petDetail != null ? pet.petDetail.species.displayName + ' • ' + pet.petDetail.breed : pet.category.name}">
+                            Chó Poodle
+                        </span>
+                        <span class="badge bg-light text-dark border" th:text="'Còn ' + ${pet.stockQuantity} + ' bé'">Còn 2 bé</span>
+                    </div>
+
+                    <h6 class="fw-bold mb-2" th:text="${pet.name}">Tên thú cưng</h6>
+
+                    <div class="small text-muted mb-2" th:if="${pet.petDetail != null}">
+                        <div><i class="bi bi-gender-ambiguous me-1"></i>Giới tính: <strong th:text="${pet.petDetail.gender.displayName}">Đực</strong>
+                            · <strong th:text="${pet.petDetail.ageMonths} + ' tháng'">3 tháng</strong></div>
+                        <div><i class="bi bi-palette me-1"></i>Màu lông: <span th:text="${pet.petDetail.color}">Nâu đỏ</span></div>
+                        <div class="mt-1">
+                            <span th:if="${pet.petDetail.vaccinated}" class="badge bg-success-subtle text-success me-1">✔ Đã tiêm phòng</span>
+                            <span th:if="${pet.petDetail.dewormed}" class="badge bg-info-subtle text-info-emphasis">✔ Đã tẩy giun</span>
+                        </div>
+                    </div>
+
+                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${pet.shortDescription}">Mô tả ngắn</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                        <span class="price-tag"
+                              th:text="${#numbers.formatDecimal(pet.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">6.500.000 đ</span>
+                        <span class="small text-muted font-monospace" th:text="${pet.sku}">PET-001</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực 3: Dịch vụ Khám bệnh thú y & Spa Grooming -->
+    <div id="sec-services" class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">🩺 Dịch vụ Đặt lịch Đến Shop (Khám bệnh &amp; Spa Grooming)</h3>
+                <p class="text-muted small mb-0">
+                    Khám bệnh thú y có Bác sĩ chuyên khoa phụ trách · Dịch vụ Tắm, Cắt tỉa &amp; Spa kiểm soát theo số chỗ khu Grooming
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="svc : ${services}">
+                <div class="card card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge px-3 py-2"
+                              th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
+                              th:text="${svc.serviceType.displayName}">
+                            Khám bệnh thú y
+                        </span>
+                        <span class="small text-muted">
+                            <i class="bi bi-stopwatch me-1"></i><span th:text="${svc.durationMinutes}">30</span> phút
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
+                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả dịch vụ</p>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                        <span class="price-tag"
+                              th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">150.000 đ</span>
+                        <span class="small text-muted"
+                              th:text="${svc.serviceType.name() == 'VET_EXAM' ? '👨‍⚕️ Chọn bác sĩ' : '🛁 Khu Spa (2 chỗ/khung)'}">
+                            Chọn bác sĩ
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực 4: Sản phẩm & Phụ kiện (GOODS) -->
+    <div id="sec-products" class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="fw-bold mb-0">🛍️ Thức ăn, Phụ kiện &amp; Chăm sóc thú cưng</h3>
+                <p class="text-muted small mb-0">Hàng chính hãng 100% – Cập nhật tồn kho thời gian thực</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3" th:each="prod : ${goodsProducts}">
+                <div class="card card-hover h-100 p-3 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-secondary-subtle text-secondary" th:text="${prod.category.name}">Danh mục</span>
+                        <span class="badge"
+                              th:classappend="${prod.stockQuantity <= 5 ? 'bg-warning text-dark' : 'bg-light text-muted border'}"
+                              th:text="'Kho: ' + ${prod.stockQuantity}">Kho: 20</span>
+                    </div>
+
+                    <h6 class="fw-bold mb-1" th:text="${prod.name}">Tên sản phẩm</h6>
+                    <div class="small text-muted mb-2" th:if="${prod.brand != null}">
+                        Thương hiệu: <strong th:text="${prod.brand}">Royal Canin</strong>
+                    </div>
+                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${prod.shortDescription}">Mô tả</p>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                        <span class="price-tag"
+                              th:text="${#numbers.formatDecimal(prod.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</span>
+                        <span class="small text-muted font-monospace" th:text="${prod.sku}">GDS-001</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực 5: Đội ngũ Bác sĩ Thú y -->
+    <div class="mb-3">
+        <h3 class="fw-bold mb-3">👨‍⚕️ Đội ngũ Bác sĩ Thú y tại Phòng khám Cún Cưng</h3>
+        <div class="row g-4">
+            <div class="col-md-6" th:each="doc : ${doctors}">
+                <div class="card card-hover p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-1 text-success" th:text="${doc.user.fullName}">BS. Nguyễn Quang Minh</h5>
+                            <div class="small fw-semibold text-dark" th:text="${doc.specialization}">Chuyên khoa</div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2"
+                              th:text="${doc.yearsOfExperience} + ' năm kinh nghiệm'">8 năm kinh nghiệm</span>
+                    </div>
+                    <p class="small text-secondary mb-2" th:text="${doc.bio}">Tiểu sử bác sĩ</p>
+                    <div class="small text-muted">
+                        <i class="bi bi-award me-1"></i>Số chứng chỉ hành nghề:
+                        <code th:text="${doc.licenseNumber}">CCHN-TY-2018-015</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+</body>
+</html>

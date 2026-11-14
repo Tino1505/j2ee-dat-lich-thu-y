@@ -1,0 +1,54 @@
+package com.cuncung.exception;
+
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+/**
+ * Bộ xử lý ngoại lệ tập trung (@ControllerAdvice) cho toàn bộ các Controller MVC.
+ * Chuyển các exception thành trang thông báo lỗi thân thiện bằng tiếng Việt.
+ */
+@ControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNotFound(ResourceNotFoundException ex, HttpServletRequest request, Model model) {
+        log.warn("Không tìm thấy tài nguyên tại {}: {}", request.getRequestURI(), ex.getMessage());
+        model.addAttribute("statusCode", 404);
+        model.addAttribute("errorTitle", "Không tìm thấy nội dung");
+        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("requestUri", request.getRequestURI());
+        return "error/404";
+    }
+
+    @ExceptionHandler(AccessDeniedBusinessException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleAccessDeniedBusiness(
+            AccessDeniedBusinessException ex, HttpServletRequest request, Model model) {
+        log.warn("Từ chối truy cập nghiệp vụ tại {}: {}", request.getRequestURI(), ex.getMessage());
+        model.addAttribute("statusCode", 403);
+        model.addAttribute("errorTitle", "Không có quyền truy cập");
+        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("requestUri", request.getRequestURI());
+        return "error/403";
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public String handleBusinessException(
+            BusinessException ex, HttpServletRequest request, Model model) {
+        log.warn("Lỗi nghiệp vụ tại {}: {}", request.getRequestURI(), ex.getMessage());
+        model.addAttribute("statusCode", 400);
+        model.addAttribute("errorTitle", "Không thể thực hiện yêu cầu");
+        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("requestUri", request.getRequestURI());
+        return "error/500";
+    }
+}
+

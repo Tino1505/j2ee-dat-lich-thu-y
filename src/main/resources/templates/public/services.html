@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: layout('Dịch vụ Khám bệnh Thú y & Spa Grooming', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">🩺 Dịch vụ Đặt lịch Đến Shop (Khám bệnh &amp; Spa Grooming)</h2>
+        <p class="text-muted small mb-0">
+            Hệ thống tách bạch rõ 2 nhóm dịch vụ: <strong>Khám bệnh thú y (cần chọn Bác sĩ)</strong> và
+            <strong>Tắm, Cắt tỉa &amp; Spa Grooming (kiểm soát theo sức chứa khu Spa, không cần bác sĩ)</strong>.
+        </p>
+    </div>
+
+    <!-- Nhóm 1: Khám bệnh thú y (VET_EXAM) -->
+    <div class="mb-5">
+        <h4 class="fw-bold text-success mb-3">
+            <i class="bi bi-heart-pulse-fill me-2"></i>1. Dịch vụ Khám bệnh Thú y (Bác sĩ chuyên khoa trực tiếp khám)
+        </h4>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="svc : ${vetServices}">
+                <div class="card card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge badge-vet px-3 py-2" th:text="${svc.serviceType.displayName}">Khám bệnh</span>
+                        <span class="small text-muted"><i class="bi bi-clock me-1"></i><span th:text="${svc.durationMinutes}">30</span> phút</span>
+                    </div>
+                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
+                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả</p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                        <span class="price-tag" th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">150.000 đ</span>
+                        <a th:href="@{/customer/booking(serviceId=${svc.id})}" class="btn btn-cuncung btn-sm px-3">
+                            <i class="bi bi-calendar-plus me-1"></i>Đặt lịch khám
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhóm 2: Dịch vụ Spa Grooming (GROOMING) -->
+    <div class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold text-danger mb-0">
+                <i class="bi bi-scissors me-2"></i>2. Dịch vụ Tắm, Cắt tỉa &amp; Spa Grooming
+            </h4>
+            <span th:if="${groomingResource != null}" class="badge bg-warning text-dark px-3 py-2">
+                Khu phục vụ: <span th:text="${groomingResource.name}">Khu Spa</span> ·
+                Giờ mở cửa: <span th:text="${groomingResource.openTime} + ' – ' + ${groomingResource.closeTime}">08:00 – 18:00</span> ·
+                Sức chứa: <span th:text="${groomingResource.capacity}">2</span> chỗ đồng thời
+            </span>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4" th:each="svc : ${groomingServices}">
+                <div class="card card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge badge-grooming px-3 py-2" th:text="${svc.serviceType.displayName}">Spa Grooming</span>
+                        <span class="small text-muted"><i class="bi bi-clock me-1"></i><span th:text="${svc.durationMinutes}">60</span> phút</span>
+                    </div>
+                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
+                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả</p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                        <span class="price-tag" th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">180.000 đ</span>
+                        <a th:href="@{/customer/booking(serviceId=${svc.id})}" class="btn btn-accent btn-sm px-3">
+                            <i class="bi bi-calendar2-heart me-1"></i>Đặt lịch Spa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

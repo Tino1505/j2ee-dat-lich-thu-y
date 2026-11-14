@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(pageTitle, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle + ' | Quản trị Cún Cưng' : 'Quản trị hệ thống | Cún Cưng'}">Quản trị</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" th:href="@{/admin/dashboard}">
+            🛡️ Cún Cưng – Quản Trị Hệ Thống
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <span class="text-light small fw-semibold me-2" sec:authorize="isAuthenticated()">
+                <i class="bi bi-shield-check text-warning me-1"></i>
+                <span sec:authentication="principal.displayName">Admin</span>
+            </span>
+            <a class="btn btn-outline-light btn-sm" th:href="@{/}"><i class="bi bi-house me-1"></i>Xem trang chủ</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container-fluid px-4">
+        <div class="row g-4">
+            <div class="col-lg-3 col-xl-2">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <h6 class="fw-bold text-uppercase text-muted px-2 mb-2">Quản trị cửa hàng</h6>
+                    <nav class="nav flex-column sidebar-nav">
+                        <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-bar-chart-line me-2"></i>Dashboard</a>
+                        <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-people me-2"></i>Tài khoản &amp; Khách hàng</a>
+                        <a class="nav-link" th:href="@{/admin/doctors}"><i class="bi bi-person-vcard me-2"></i>Bác sĩ &amp; Lịch trực</a>
+                        <a class="nav-link" th:href="@{/admin/pet-listings}"><i class="bi bi-hearts me-2"></i>Thú cưng đang bán</a>
+                        <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags me-2"></i>Danh mục</a>
+                        <a class="nav-link" th:href="@{/admin/products}"><i class="bi bi-box-seam me-2"></i>Sản phẩm &amp; Tồn kho</a>
+                        <a class="nav-link" th:href="@{/admin/services}"><i class="bi bi-scissors me-2"></i>Dịch vụ &amp; Khu Spa</a>
+                        <a class="nav-link" th:href="@{/admin/appointments}"><i class="bi bi-calendar-check me-2"></i>Quản lý Lịch hẹn</a>
+                        <a class="nav-link" th:href="@{/admin/medical-records}"><i class="bi bi-file-earmark-medical me-2"></i>Hồ sơ bệnh án</a>
+                        <a class="nav-link" th:href="@{/admin/orders}"><i class="bi bi-receipt me-2"></i>Quản lý Đơn hàng</a>
+                        <a class="nav-link" th:href="@{/admin/promotions}"><i class="bi bi-percent me-2"></i>Khuyến mãi</a>
+                        <a class="nav-link" th:href="@{/admin/expenses}"><i class="bi bi-cash-stack me-2"></i>Chi phí vận hành</a>
+                        <a class="nav-link" th:href="@{/admin/reports}"><i class="bi bi-graph-up-arrow me-2"></i>Báo cáo doanh thu</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="col-lg-9 col-xl-10">
+                <div th:replace="~{layout/fragments/alerts :: flashAlerts}"></div>
+                <div th:replace="${content}"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
