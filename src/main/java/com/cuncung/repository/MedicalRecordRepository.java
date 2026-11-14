@@ -22,5 +22,8 @@ public interface MedicalRecordRepository extends JpaRepository<MedicalRecord, Lo
 
     @EntityGraph(attributePaths = {"appointment", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
     List<MedicalRecord> findByAppointment_Pet_IdOrderByCreatedAtDesc(Long petId);
+
+    @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.customer", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
+    List<MedicalRecord> findAllByOrderByCreatedAtDesc();
 }
 

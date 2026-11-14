@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/doctor :: layout('Đặt lịch giúp khách gọi điện thoại', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1"><i class="bi bi-telephone-plus text-success me-2"></i>Đặt lịch khám giúp khách gọi điện thoại (BR-APT-20)</h4>
+        <p class="text-muted small mb-0">
+            Tra cứu tài khoản khách hàng theo số điện thoại/email, chọn thú cưng và tạo lịch khám trực tiếp vào ca trực của bạn (lưu thẳng ở trạng thái <strong>Đã xác nhận – CONFIRMED</strong>).
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3">1. Tìm kiếm Khách hàng</h5>
+                <form th:action="@{/doctor/bookings/new}" method="get" class="d-flex gap-2 mb-3">
+                    <input type="text" name="q" class="form-control form-control-sm"
+                           th:value="${keyword}" placeholder="Nhập SĐT, họ tên hoặc email khách...">
+                    <button type="submit" class="btn btn-sm btn-success px-3">Tìm</button>
+                </form>
+
+                <div class="list-group list-group-flush border rounded-3">
+                    <a th:each="c : ${matchingCustomers}"
+                       th:href="@{/doctor/bookings/new(customerId=${c.id}, q=${keyword})}"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       th:classappend="${selectedCustomer != null and selectedCustomer.id == c.id ? 'active' : ''}">
+                        <div>
+                            <div class="fw-semibold" th:text="${c.fullName ?: c.email}">Lê Hoàng Nam</div>
+                            <div class="small" th:text="${(c.phone ?: 'Chưa có SĐT') + ' · ' + c.email}">0912000111</div>
+                        </div>
+                        <span class="badge bg-light text-dark">Chọn</span>
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${selectedCustomer != null}" class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle text-primary me-1"></i>Thêm nhanh thú cưng mới cho
+                    <span class="text-success" th:text="${selectedCustomer.fullName ?: selectedCustomer.email}"></span>
+                </h6>
+                <form th:action="@{/doctor/bookings/quick-pet}" th:object="${quickPetForm}" method="post">
+                    <input type="hidden" name="customerId" th:value="${selectedCustomer.id}">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="text" class="form-control form-control-sm" th:field="*{name}"
+                                   placeholder="Tên thú cưng *" required>
+                        </div>
+                        <div class="col-6">
+                            <select class="form-select form-select-sm" th:field="*{species}" required>
+                                <option th:each="sp : ${speciesList}" th:value="${sp.name()}" th:text="${sp.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select class="form-select form-select-sm" th:field="*{gender}" required>
+                                <option th:each="g : ${petGenders}" th:value="${g.name()}" th:text="${g.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control form-control-sm" th:field="*{breed}"
+                                   placeholder="Giống (Poodle, Anh lông ngắn...)">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="bi bi-plus-lg me-1"></i>Tạo nhanh hồ sơ thú cưng
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">2. Chọn Dịch vụ, Ngày khám &amp; Khung giờ 30 phút</h5>
+
+                <div th:if="${selectedCustomer == null}" class="alert alert-info mb-0">
+                    <i class="bi bi-arrow-left-circle me-1"></i>Vui lòng chọn một <strong>Khách hàng</strong> ở danh sách bên trái trước khi tạo lịch khám.
+                </div>
+
+                <div th:if="${selectedCustomer != null}">
+                    <div class="alert alert-success py-2 small mb-3">
+                        Đang đặt lịch cho khách hàng:
+                        <strong th:text="${selectedCustomer.fullName ?: selectedCustomer.email}"></strong>
+                        (<span th:text="${selectedCustomer.phone ?: selectedCustomer.email}"></span>)
+                    </div>
+
+                    <form th:action="@{/doctor/bookings/new}" method="get" class="row g-2 align-items-end mb-3 p-3 bg-light rounded-3">
+                        <input type="hidden" name="customerId" th:value="${selectedCustomer.id}">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">Dịch vụ khám thú y</label>
+                            <select name="serviceId" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option th:each="sv : ${vetServices}"
+                                        th:value="${sv.id}"
+                                        th:selected="${bookingForm.serviceId == sv.id}"
+                                        th:text="${sv.name + ' (' + sv.durationMinutes + ' phút - ' + #numbers.formatDecimal(sv.price, 0, 'POINT', 0, 'COMMA') + 'đ)'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold mb-1">Ngày khám</label>
+                            <input type="date" name="date" class="form-control form-control-sm"
+                                   th:value="${bookingForm.bookingDate}"
+                                   th:min="${minDate}" th:max="${maxDate}"
+                                   onchange="this.form.submit()">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-sm btn-outline-success w-100">Tải giờ</button>
+                        </div>
+                    </form>
+
+                    <form th:action="@{/doctor/bookings/new}" th:object="${bookingForm}" method="post">
+                        <input type="hidden" name="customerId" th:value="${selectedCustomer.id}">
+                        <input type="hidden" th:field="*{serviceId}">
+                        <input type="hidden" th:field="*{doctorId}">
+                        <input type="hidden" th:field="*{bookingDate}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Chọn thú cưng của khách *</label>
+                            <div th:if="${#lists.isEmpty(customerPets)}" class="alert alert-warning small py-2">
+                                Khách hàng này chưa có hồ sơ thú cưng. Hãy thêm nhanh thú cưng ở khung bên trái trước!
+                            </div>
+                            <select th:unless="${#lists.isEmpty(customerPets)}" class="form-select" th:field="*{petId}" required>
+                                <option th:each="p : ${customerPets}"
+                                        th:value="${p.id}"
+                                        th:text="${p.name + ' (' + p.species.displayName + (p.breed != null ? ' - ' + p.breed : '') + ')'}"></option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Chọn khung giờ khám trong ca trực của bạn *</label>
+                            <div th:if="${#lists.isEmpty(slots)}" class="alert alert-secondary small py-2">
+                                Bạn không có ca trực trong ngày đã chọn. Vui lòng đổi sang ngày khác.
+                            </div>
+                            <div th:unless="${#lists.isEmpty(slots)}" class="row g-2">
+                                <div class="col-6 col-md-4" th:each="slot, stat : ${slots}">
+                                    <input type="radio" class="btn-check" th:field="*{startTime}"
+                                           th:id="${'slot_' + stat.index}"
+                                           th:value="${slot.startTime}"
+                                           th:disabled="${!slot.available}" required>
+                                    <label class="btn btn-sm w-100 text-start"
+                                           th:classappend="${slot.available ? 'btn-outline-success' : 'btn-outline-secondary disabled'}"
+                                           th:for="${'slot_' + stat.index}">
+                                        <div class="fw-bold font-monospace" th:text="${slot.label}">08:00 - 08:30</div>
+                                        <div class="small" th:text="${slot.reason}">Còn trống</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ghi chú triệu chứng qua điện thoại</label>
+                            <textarea class="form-control" rows="2" th:field="*{customerNote}"
+                                      placeholder="Ghi chú nội dung khách trao đổi qua điện thoại..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success px-4"
+                                th:disabled="${#lists.isEmpty(customerPets) or #lists.isEmpty(slots)}">
+                            <i class="bi bi-check2-circle me-1"></i>Xác nhận Tạo lịch khám (CONFIRMED)
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

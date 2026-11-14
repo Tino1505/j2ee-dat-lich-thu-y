@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Quản lý Dịch vụ & Khu Spa', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1"><i class="bi bi-scissors text-success me-2"></i>Quản lý Dịch vụ Khám thú y &amp; Khu vực Spa Grooming</h4>
+        <p class="text-muted small mb-0">Cấu hình bảng giá dịch vụ (thời lượng là bội số 30 phút) và điều chỉnh số bàn phục vụ đồng thời (capacity) của khu Spa.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">Cấu hình Khu vực Spa Grooming</h5>
+                <div th:each="res : ${resources}">
+                    <form th:action="@{/admin/services/resources/{id}(id=${res.id})}" method="post" class="row g-2">
+                        <div class="col-12">
+                            <span class="badge bg-info text-dark font-monospace" th:text="${res.code}">GROOMING_AREA</span>
+                            <strong class="ms-1" th:text="${res.name}">Khu Grooming</strong>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Sức chứa (chỗ) *</label>
+                            <input type="number" name="capacity" min="1" max="10" class="form-control form-control-sm"
+                                   th:value="${res.capacity}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Giờ mở cửa *</label>
+                            <input type="time" name="openTime" class="form-control form-control-sm"
+                                   th:value="${res.openTime}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Giờ đóng cửa *</label>
+                            <input type="time" name="closeTime" class="form-control form-control-sm"
+                                   th:value="${res.closeTime}" required>
+                        </div>
+                        <div class="col-12 pt-1">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-save me-1"></i>Lưu cấu hình Khu Spa
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">Thêm Dịch vụ mới</h5>
+                <form th:action="@{/admin/services}" method="post" class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Mã DV *</label>
+                        <input type="text" name="code" class="form-control form-control-sm font-monospace"
+                               placeholder="VET_DENTAL" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Tên dịch vụ *</label>
+                        <input type="text" name="name" class="form-control form-control-sm"
+                               placeholder="Lấy cao răng siêu âm thú cưng" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Loại dịch vụ *</label>
+                        <select name="serviceType" class="form-select form-select-sm" required>
+                            <option th:each="st : ${serviceTypes}" th:value="${st.name()}" th:text="${st.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Giá dịch vụ (VND) *</label>
+                        <input type="number" name="price" min="50000" step="10000" value="250000"
+                               class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Thời lượng (phút) *</label>
+                        <select name="durationMinutes" class="form-select form-select-sm">
+                            <option value="30">30 phút</option>
+                            <option value="60">60 phút</option>
+                            <option value="90">90 phút</option>
+                            <option value="120">120 phút</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-sm btn-success w-100">
+                            <i class="bi bi-plus-circle me-1"></i>Thêm dịch vụ
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="description" class="form-control form-control-sm"
+                               placeholder="Mô tả quy trình dịch vụ...">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Mã DV</th>
+                    <th>Tên dịch vụ</th>
+                    <th>Nhóm</th>
+                    <th>Thời lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sv : ${services}">
+                    <td class="font-monospace small fw-semibold" th:text="${sv.code}"></td>
+                    <td>
+                        <div class="fw-bold" th:text="${sv.name}"></div>
+                        <div class="small text-muted" th:text="${sv.description}"></div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${sv.serviceType.name() == 'VET_EXAM' ? 'bg-primary' : 'bg-info text-dark'}"
+                              th:text="${sv.serviceType.displayName}"></span>
+                    </td>
+                    <td th:text="${sv.durationMinutes} + ' phút'">30 phút</td>
+                    <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(sv.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                    <td>
+                        <span th:if="${sv.active}" class="badge bg-success">Đang phục vụ</span>
+                        <span th:unless="${sv.active}" class="badge bg-secondary">Tạm ngưng</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:action="@{/admin/services/{id}/toggle-active(id=${sv.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                    th:text="${sv.active ? 'Tạm ngưng' : 'Mở lại'}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

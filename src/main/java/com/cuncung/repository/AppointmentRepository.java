@@ -34,6 +34,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     @EntityGraph(attributePaths = {"customer", "pet", "service", "medicalRecord"})
     List<Appointment> findByDoctor_IdOrderByStartAtDesc(Long doctorId);
 
+    @EntityGraph(attributePaths = {"customer", "pet", "service", "doctor", "doctor.user", "resource", "medicalRecord"})
+    List<Appointment> findAllByOrderByStartAtDesc();
+
     @Query("""
             SELECT COUNT(a) > 0 FROM Appointment a
             WHERE a.doctor.id = :doctorId

@@ -33,6 +33,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findTop8ByProductTypeAndVisibleTrueOrderByCreatedAtDesc(ProductType productType);
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
+    List<Product> findByProductTypeOrderByCreatedAtDesc(ProductType productType);
+
+    @EntityGraph(attributePaths = {"category", "petDetail"})
     @Query("""
             SELECT p FROM Product p
             WHERE p.productType = :productType

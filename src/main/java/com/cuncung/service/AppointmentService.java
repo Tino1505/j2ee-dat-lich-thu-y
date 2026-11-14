@@ -279,5 +279,92 @@ public class AppointmentService {
                         : "Khách hàng chủ động hủy lịch");
         appointmentRepository.save(appointment);
     }
+
+    /**
+     * Bác sĩ xác nhận lịch khám được phân công cho mình (PENDING -> CONFIRMED).
+     */
+    @Transactional
+    public Appointment confirmByDoctor(Long appointmentId, Long doctorId) {
+        Appointment appointment = requireDoctorAppointment(appointmentId, doctorId);
+        if (appointment.getStatus() != AppointmentStatus.PENDING) {
+            throw new BusinessException("Chỉ có thể xác nhận lịch hẹn đang ở trạng thái Chờ xác nhận (PENDING).");
+        }
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+        appointment.setConfirmedAt(now);
+        return appointmentRepository.save(appointment);
+    }
+
+    /**
+     * Bác sĩ đánh dấu khách vắng mặt (CONFIRMED -> NO_SHOW).
+     */
+    @Transactional
+    public Appointment markNoShowByDoctor(Long appointmentId, Long doctorId) {
+        Appointment appointment = requireDoctorAppointment(appointmentId, doctorId);
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new BusinessException("Chỉ có thể đánh dấu Vắng mặt cho lịch hẹn Đã xác nhận (CONFIRMED).");
+        }
+        appointment.setStatus(AppointmentStatus.NO_SHOW);
+        return appointmentRepository.save(appointment);
+    }
+
+    /**
+     * Bác sĩ hủy lịch khám được phân công cho mình (PENDING/CONFIRMED -> CANCELLED).
+     */
+    @Transactional
+    public Appointment cancelByDoctor(Long appointmentId, Long doctorId, String cancelReason) {
+        Appointment appointment = requireDoctorAppointment(appointmentId, doctorId);
+        if (appointment.getStatus() != AppointmentStatus.PENDING
+                && appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+            throw new BusinessException("Chỉ có thể hủy lịch hẹn đang ở trạng thái Chờ xác nhận hoặc Đã xác nhận.");
+        }
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        appointment.setStatus(AppointmentStatus.CANCELLED);
+        appointment.setCancelledAt(now);
+        appointment.setCancelReason(
+                cancelReason != null && !cancelReason.isBlank()
+                        ? cancelReason.trim()
+                        : "Bác sĩ hủy lịch hẹn");
+        return appointmentRepository.save(appointment);
+    }
+
+    public Appointment requireDoctorAppointment(Long appointmentId, Long doctorId) {
+        Appointment appointment = appointmentRepository.findWithDetailsById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + appointmentId));
+        if (appointment.getDoctor() == null || !appointment.getDoctor().getId().equals(doctorId)) {
+            throw new AccessDeniedBusinessException("Lịch hẹn này không thuộc phân công của bạn.");
+        }
+        return appointment;
+    }
+
+    /**
+     * Admin cập nhật trạng thái lịch hẹn (duyệt lịch, hoàn thành Grooming, đánh dấu vắng mặt hoặc hủy lịch).
+     */
+    @Transactional
+    public Appointment updateStatusByAdmin(Long appointmentId, AppointmentStatus targetStatus, String cancelReason) {
+        Appointment appointment = appointmentRepository.findWithDetailsById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + appointmentId));
+
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        if (targetStatus == AppointmentStatus.CONFIRMED) {
+            appointment.setStatus(AppointmentStatus.CONFIRMED);
+            appointment.setConfirmedAt(now);
+        } else if (targetStatus == AppointmentStatus.COMPLETED) {
+            appointment.setStatus(AppointmentStatus.COMPLETED);
+            appointment.setCompletedAt(now);
+        } else if (targetStatus == AppointmentStatus.NO_SHOW) {
+            appointment.setStatus(AppointmentStatus.NO_SHOW);
+        } else if (targetStatus == AppointmentStatus.CANCELLED) {
+            appointment.setStatus(AppointmentStatus.CANCELLED);
+            appointment.setCancelledAt(now);
+            appointment.setCancelReason(
+                    cancelReason != null && !cancelReason.isBlank()
+                            ? cancelReason.trim()
+                            : "Quản trị viên hủy lịch hẹn");
+        } else {
+            appointment.setStatus(targetStatus);
+        }
+        return appointmentRepository.save(appointment);
+    }
 }
 

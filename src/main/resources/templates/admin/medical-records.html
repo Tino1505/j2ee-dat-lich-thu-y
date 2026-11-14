@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Quản lý Hồ sơ bệnh án', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical text-success me-2"></i>Hồ sơ bệnh án toàn phòng khám</h4>
+            <p class="text-muted small mb-0">Tra cứu tất cả hồ sơ khám chữa bệnh do đội ngũ Bác sĩ thú y lập.</p>
+        </div>
+        <form th:action="@{/admin/medical-records}" method="get" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-sm"
+                   th:value="${keyword}" placeholder="Tìm mã MR, thú cưng, khách hàng...">
+            <button type="submit" class="btn btn-sm btn-primary px-3">Tìm</button>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div th:if="${#lists.isEmpty(records)}" class="text-center py-4 text-muted">
+            Không tìm thấy hồ sơ bệnh án nào.
+        </div>
+        <div th:unless="${#lists.isEmpty(records)}" class="vstack gap-3">
+            <div th:each="r : ${records}" class="border rounded-4 p-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                    <div>
+                        <span class="badge bg-success font-monospace me-2" th:text="${r.code}">MR-001</span>
+                        <strong th:text="${r.appointment.pet.name}">Milo</strong>
+                        <span class="small text-muted"
+                              th:text="'(' + ${r.appointment.pet.species.displayName} + ' · Chủ nuôi: ' + (${r.appointment.customer.fullName ?: r.appointment.customer.email}) + ')'"></span>
+                    </div>
+                    <div class="small text-muted">
+                        Bác sĩ khám: <strong th:text="${r.appointment.doctor != null ? r.appointment.doctor.user.fullName : 'Phòng khám'}"></strong> ·
+                        <span class="font-monospace" th:text="${#temporals.format(r.appointment.startAt, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+                <div class="small"><strong>Triệu chứng:</strong> <span th:text="${r.symptoms}"></span></div>
+                <div class="small"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${r.diagnosis}"></span></div>
+                <div class="small" th:if="${r.treatment != null}"><strong>Phác đồ điều trị:</strong> <span th:text="${r.treatment}"></span></div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

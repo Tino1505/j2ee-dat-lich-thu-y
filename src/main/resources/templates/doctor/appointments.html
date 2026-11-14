@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/doctor :: layout('Lịch khám được phân công', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="bi bi-calendar2-check text-success me-2"></i>Quản lý Lịch khám được phân công</h4>
+            <p class="text-muted small mb-0">Xem chi tiết, xác nhận lịch hẹn mới, đánh dấu vắng mặt hoặc lập hồ sơ bệnh án cho thú cưng.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" th:href="@{/doctor/bookings/new}">
+            <i class="bi bi-telephone-plus me-1"></i>Đặt lịch giúp khách gọi điện
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form th:action="@{/doctor/appointments}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Trạng thái lịch hẹn</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st.name()}"
+                            th:selected="${selectedStatus == st}"
+                            th:text="${st.displayName}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Ngày khám</label>
+                <input type="date" name="date" class="form-control form-control-sm" th:value="${selectedDate}">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-success px-3">
+                    <i class="bi bi-funnel me-1"></i>Lọc lịch khám
+                </button>
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/doctor/appointments}">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div th:if="${#lists.isEmpty(appointments)}" class="text-center py-4 text-muted">
+            Không có lịch khám nào khớp với bộ lọc hiện tại.
+        </div>
+        <div th:unless="${#lists.isEmpty(appointments)}" class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Mã lịch</th>
+                    <th>Khung giờ</th>
+                    <th>Khách hàng</th>
+                    <th>Thú cưng</th>
+                    <th>Dịch vụ</th>
+                    <th>Trạng thái</th>
+                    <th>Bệnh án</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="apt : ${appointments}">
+                    <td class="font-monospace fw-semibold" th:text="${apt.code}">APT-001</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}"></div>
+                        <div class="small text-muted font-monospace"
+                             th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}"></div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${apt.customer.fullName ?: apt.customer.email}"></div>
+                        <div class="small text-muted" th:text="${apt.customer.phone}"></div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${apt.pet.name}"></div>
+                        <div class="small text-muted" th:text="${apt.pet.species.displayName} + (${apt.pet.breed != null ? ' · ' + apt.pet.breed : ''})"></div>
+                    </td>
+                    <td>
+                        <div th:text="${apt.service.name}"></div>
+                        <div class="small text-success fw-semibold"
+                             th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${apt.status.name() == 'COMPLETED' ? 'bg-success' : (apt.status.name() == 'CONFIRMED' ? 'bg-info text-dark' : (apt.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary'))}"
+                              th:text="${apt.status.displayName}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${apt.medicalRecord != null}" class="badge bg-success-subtle text-success border border-success-subtle font-monospace"
+                              th:text="${apt.medicalRecord.code}">MR-001</span>
+                        <span th:if="${apt.medicalRecord == null}" class="text-muted small">Chưa lập</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <form th:if="${apt.status.name() == 'PENDING'}"
+                                  th:action="@{/doctor/appointments/{id}/confirm(id=${apt.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success" title="Xác nhận lịch hẹn">
+                                    <i class="bi bi-check2"></i> Duyệt
+                                </button>
+                            </form>
+                            <a class="btn btn-sm btn-outline-primary"
+                               th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
+                                <i class="bi bi-clipboard2-pulse me-1"></i>Khám / Hồ sơ
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

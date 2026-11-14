@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Quản lý Bác sĩ & Lịch trực', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1"><i class="bi bi-person-vcard text-success me-2"></i>Quản lý Bác sĩ Thú y &amp; Lịch trực</h4>
+        <p class="text-muted small mb-0">Thêm mới tài khoản Bác sĩ thú y (tự động khởi tạo ca trực Thứ 2 – Thứ 7) và điều chỉnh trạng thái tiếp nhận lịch hẹn.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-plus text-success me-2"></i>Thêm Bác sĩ Thú y mới</h5>
+                <form th:action="@{/admin/doctors}" method="post">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Họ và tên Bác sĩ *</label>
+                            <input type="text" name="fullName" class="form-control form-control-sm"
+                                   placeholder="VD: BS. Phạm Quốc Bảo" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email đăng nhập *</label>
+                            <input type="email" name="email" class="form-control form-control-sm"
+                                   placeholder="bs.bao@cuncung.vn" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại *</label>
+                            <input type="text" name="phone" class="form-control form-control-sm"
+                                   placeholder="0909123456" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Mật khẩu khởi tạo *</label>
+                            <input type="text" name="password" class="form-control form-control-sm"
+                                   value="Test@123" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số chứng chỉ hành nghề *</label>
+                            <input type="text" name="licenseNumber" class="form-control form-control-sm font-monospace"
+                                   placeholder="CCHN-TY-2024-099" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Chuyên khoa *</label>
+                            <input type="text" name="specialization" class="form-control form-control-sm"
+                                   placeholder="Nội khoa &amp; Chẩn đoán hình ảnh" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Kinh nghiệm (năm)</label>
+                            <input type="number" name="yearsOfExperience" min="0" max="50" value="5"
+                                   class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Giới thiệu chuyên môn</label>
+                            <textarea name="bio" rows="2" class="form-control form-control-sm"
+                                      placeholder="Tóm tắt kinh nghiệm điều trị..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success btn-sm w-100 py-2">
+                                <i class="bi bi-check2-circle me-1"></i>Tạo tài khoản Bác sĩ &amp; Ca trực mặc định
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Danh sách Bác sĩ Thú y hiện có</h5>
+                <div class="vstack gap-3">
+                    <div th:each="doc : ${doctors}" class="border rounded-4 p-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                            <div>
+                                <h6 class="fw-bold mb-0" th:text="${doc.user.fullName}">BS. Nguyễn Quang Minh</h6>
+                                <div class="small text-muted">
+                                    <span th:text="${doc.user.email}"></span> ·
+                                    <span th:text="${doc.user.phone}"></span> ·
+                                    CCHN: <code th:text="${doc.licenseNumber}"></code>
+                                </div>
+                            </div>
+                            <form th:action="@{/admin/doctors/{id}/toggle-accepting(id=${doc.id})}" method="post">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${doc.acceptingAppointments ? 'btn-outline-success' : 'btn-outline-secondary'}"
+                                        th:text="${doc.acceptingAppointments ? 'Đang nhận lịch (Bấm để tạm dừng)' : 'Tạm ngưng (Bấm để mở lại)'}"></button>
+                            </form>
+                        </div>
+                        <div class="small mb-2">
+                            <strong>Chuyên khoa:</strong> <span th:text="${doc.specialization}"></span>
+                            (<span th:text="${doc.yearsOfExperience} + ' năm kinh nghiệm'"></span>)
+                        </div>
+                        <form th:action="@{/admin/doctors/{id}/schedules(id=${doc.id})}" method="post"
+                              class="row g-2 align-items-end bg-light p-2 rounded-3">
+                            <div class="col-4">
+                                <label class="form-label small mb-0">Thêm ca trực thứ</label>
+                                <select name="dayOfWeek" class="form-select form-select-sm">
+                                    <option th:each="entry : ${dayNames}" th:value="${entry.key}" th:text="${entry.value}"></option>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small mb-0">Từ giờ</label>
+                                <input type="time" name="startTime" value="08:00" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small mb-0">Đến giờ</label>
+                                <input type="time" name="endTime" value="12:00" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-2">
+                                <button type="submit" class="btn btn-sm btn-primary w-100">+ Ca</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

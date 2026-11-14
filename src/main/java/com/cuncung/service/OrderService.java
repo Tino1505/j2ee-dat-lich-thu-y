@@ -232,6 +232,53 @@ public class OrderService {
     }
 
     /**
+     * Admin cập nhật trạng thái đơn hàng theo đúng luồng nghiệp vụ:
+     * - Đơn DELIVERY: PENDING -> CONFIRMED -> SHIPPING -> DELIVERED
+     * - Đơn IN_STORE: PENDING -> CONFIRMED -> COMPLETED
+     */
+    @Transactional
+    public Order updateStatusByAdmin(Long orderId, OrderStatus targetStatus, User adminUser, String cancelReason) {
+        Order order = orderRepository.findWithDetailsById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng #" + orderId));
+
+        if (order.getStatus() == OrderStatus.CANCELLED
+                || order.getStatus() == OrderStatus.DELIVERED
+                || order.getStatus() == OrderStatus.COMPLETED) {
+            throw new BusinessException("Đơn hàng đã kết thúc (" + order.getStatus().getDisplayName() + "), không thể chuyển trạng thái.");
+        }
+
+        if (targetStatus == OrderStatus.CANCELLED) {
+            restoreStockAndPromotionOnCancel(
+                    order,
+                    adminUser,
+                    cancelReason != null && !cancelReason.isBlank() ? cancelReason : "Quản trị viên hủy đơn hàng");
+            return order;
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        if (order.getFulfillmentMethod() == FulfillmentMethod.DELIVERY) {
+            if (targetStatus == OrderStatus.COMPLETED) {
+                throw new BusinessException("Đơn giao tận nơi (DELIVERY) kết thúc ở trạng thái Đã giao (DELIVERED).");
+            }
+            if (targetStatus == OrderStatus.DELIVERED) {
+                order.setDeliveredAt(now);
+                order.setPaymentStatus(PaymentStatus.PAID);
+            }
+        } else {
+            if (targetStatus == OrderStatus.SHIPPING || targetStatus == OrderStatus.DELIVERED) {
+                throw new BusinessException("Đơn nhận tại cửa hàng (IN_STORE) không có bước vận chuyển (SHIPPING/DELIVERED).");
+            }
+            if (targetStatus == OrderStatus.COMPLETED) {
+                order.setCompletedAt(now);
+                order.setPaymentStatus(PaymentStatus.PAID);
+            }
+        }
+
+        order.setStatus(targetStatus);
+        return orderRepository.save(order);
+    }
+
+    /**
      * Kiểm tra khung giờ hẹn đến shop nhận hàng (BR-ORD-10, BR-ORD-12):
      * - Bước 30 phút (:00 hoặc :30)
      * - Cách thời điểm hiện tại ít nhất 30 phút, tối đa 7 ngày tới

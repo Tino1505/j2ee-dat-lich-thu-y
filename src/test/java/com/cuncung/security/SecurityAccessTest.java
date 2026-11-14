@@ -72,5 +72,30 @@ class SecurityAccessTest {
         mockMvc.perform(get("/doctor/dashboard").with(user(principal)))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("Khách hàng bị chặn truy cập /doctor/dashboard và Bác sĩ bị chặn truy cập /admin/dashboard (403 Forbidden)")
+    void crossRoleAccessShouldBeForbidden() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();
+
+        mockMvc.perform(get("/doctor/dashboard").with(user(new CustomUserDetails(customer))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/admin/dashboard").with(user(new CustomUserDetails(doctor))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/customer/booking").with(user(new CustomUserDetails(doctor))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Các trang Public Catalog (/pets, /products, /services, /promotions) truy cập tự do (200 OK)")
+    void catalogPagesShouldBeAccessibleWithoutLogin() throws Exception {
+        mockMvc.perform(get("/pets")).andExpect(status().isOk());
+        mockMvc.perform(get("/products")).andExpect(status().isOk());
+        mockMvc.perform(get("/services")).andExpect(status().isOk());
+        mockMvc.perform(get("/promotions")).andExpect(status().isOk());
+    }
 }
 

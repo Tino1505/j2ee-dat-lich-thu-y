@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Quản lý Chi phí vận hành', ~{::section})}">
+<body>
+<section>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1"><i class="bi bi-cash-stack text-danger me-2"></i>Quản lý Chi phí Vận hành Cửa hàng &amp; Phòng khám</h4>
+        <p class="text-muted small mb-0">Ghi nhận các khoản chi nhập hàng, thuốc thú y, điện nước, mặt bằng và lương nhân sự để tính Lợi nhuận ròng.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">Ghi nhận Khoản chi mới</h5>
+                <form th:action="@{/admin/expenses}" method="post" class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Danh mục chi phí *</label>
+                        <select name="categoryId" class="form-select form-select-sm" required>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Nội dung khoản chi *</label>
+                        <input type="text" name="title" class="form-control form-control-sm"
+                               placeholder="Nhập lô vaccine &amp; thuốc kháng sinh tháng này" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Số tiền (VND) *</label>
+                        <input type="number" name="amount" min="1000" step="1000" value="1500000"
+                               class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Ngày chi *</label>
+                        <input type="date" name="expenseDate" th:value="${today}"
+                               class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Ghi chú</label>
+                        <input type="text" name="note" class="form-control form-control-sm"
+                               placeholder="Số hóa đơn / nhà cung cấp...">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">
+                            <i class="bi bi-plus-circle me-1"></i>Ghi nhận chi phí
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">Thêm Danh mục chi phí</h5>
+                <form th:action="@{/admin/expenses/categories}" method="post">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control form-control-sm"
+                               placeholder="Tên danh mục chi phí *" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" name="description" class="form-control form-control-sm"
+                               placeholder="Mô tả ngắn...">
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                        + Thêm danh mục chi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Ngày chi</th>
+                    <th>Danh mục</th>
+                    <th>Nội dung khoản chi</th>
+                    <th>Số tiền</th>
+                    <th>Người tạo</th>
+                    <th class="text-end">Xóa</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${expenses}">
+                    <td class="font-monospace small" th:text="${#temporals.format(e.expenseDate, 'dd/MM/yyyy')}"></td>
+                    <td><span class="badge bg-light text-dark border" th:text="${e.category.name}"></span></td>
+                    <td>
+                        <div class="fw-semibold" th:text="${e.title}"></div>
+                        <div class="small text-muted" th:text="${e.note}"></div>
+                    </td>
+                    <td class="fw-bold text-danger"
+                        th:text="${#numbers.formatDecimal(e.amount, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                    <td class="small" th:text="${e.createdBy.fullName ?: e.createdBy.email}"></td>
+                    <td class="text-end">
+                        <form th:action="@{/admin/expenses/{id}/delete(id=${e.id})}" method="post"
+                              onsubmit="return confirm('Xóa khoản chi phí này?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

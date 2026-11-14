@@ -3,41 +3,55 @@
       th:replace="~{layout/admin :: layout('Dashboard Quản trị hệ thống', ~{::section})}">
 <body>
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <span class="badge bg-danger mb-1">ROLE_ADMIN (Tài khoản duy nhất – BR-ACC-10)</span>
             <h3 class="fw-bold mb-0">🛡️ Bảng điều khiển Quản trị Cún Cưng</h3>
         </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/orders}">
+                <i class="bi bi-receipt me-1"></i>Đơn hàng
+            </a>
+            <a class="btn btn-sm btn-outline-success" th:href="@{/admin/appointments}">
+                <i class="bi bi-calendar-check me-1"></i>Lịch hẹn
+            </a>
+            <a class="btn btn-sm btn-primary" th:href="@{/admin/reports}">
+                <i class="bi bi-graph-up-arrow me-1"></i>Báo cáo tài chính
+            </a>
+        </div>
     </div>
 
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Tổng Khách hàng</div>
                 <div class="display-6 fw-bold text-success" th:text="${totalCustomers}">3</div>
+                <a class="small text-decoration-none" th:href="@{/admin/users}">Quản lý tài khoản →</a>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="small text-muted">Bác sĩ Thú y</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted">Đội ngũ Bác sĩ Thú y</div>
                 <div class="display-6 fw-bold text-primary" th:text="${totalDoctors}">2</div>
+                <a class="small text-decoration-none" th:href="@{/admin/doctors}">Quản lý bác sĩ &amp; ca trực →</a>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Sản phẩm &amp; Thú cưng bán</div>
                 <div class="display-6 fw-bold text-dark" th:text="${totalProducts}">12</div>
+                <a class="small text-decoration-none" th:href="@{/admin/products}">Quản lý kho hàng →</a>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="small text-muted">Tổng Lịch hẹn</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted">Tổng Lịch hẹn Khám &amp; Spa</div>
                 <div class="display-6 fw-bold text-warning" th:text="${totalAppointments}">4</div>
+                <a class="small text-decoration-none" th:href="@{/admin/appointments}">Điều phối lịch hẹn →</a>
             </div>
         </div>
     </div>
 
-    <!-- Cảnh báo tồn kho thấp -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" th:if="${!#lists.isEmpty(lowStockProducts)}">
         <h5 class="fw-bold text-danger mb-3">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>Cảnh báo sắp hết hàng / Thú cưng còn ít (Tồn kho ≤ 5)
@@ -50,6 +64,7 @@
                     <th>Tên sản phẩm / Thú cưng</th>
                     <th>Phân loại</th>
                     <th>Tồn kho hiện tại</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -58,39 +73,81 @@
                     <td class="fw-semibold" th:text="${p.name}">Tên</td>
                     <td><span class="badge bg-secondary" th:text="${p.productType.displayName}">Loại</span></td>
                     <td><span class="badge bg-warning text-dark" th:text="${p.stockQuantity}">2</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="${p.productType.name() == 'PET' ? '/admin/pet-listings' : '/admin/products'}">
+                            Cập nhật kho
+                        </a>
+                    </td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- Đơn hàng gần đây -->
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-        <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-primary me-2"></i>Đơn hàng gần đây</h5>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                <tr>
-                    <th>Mã đơn</th>
-                    <th>Khách hàng</th>
-                    <th>Hình thức</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="ord : ${recentOrders}">
-                    <td class="font-monospace fw-bold" th:text="${ord.code}">ORD-001</td>
-                    <td th:text="${ord.receiverName} + ' (' + ${ord.receiverPhone} + ')'">Lê Hoàng Nam</td>
-                    <td><span class="badge bg-light text-dark border" th:text="${ord.fulfillmentMethod.displayName}">Giao hàng</span></td>
-                    <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">637.500 đ</td>
-                    <td><span class="badge bg-info text-dark" th:text="${ord.status.displayName}">Trạng thái</span></td>
-                </tr>
-                </tbody>
-            </table>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Đơn hàng gần đây</h5>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/orders}">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách nhận</th>
+                            <th>Hình thức</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ord : ${recentOrders}">
+                            <td class="font-monospace fw-bold" th:text="${ord.code}">ORD-001</td>
+                            <td class="small" th:text="${ord.receiverName}">Lê Hoàng Nam</td>
+                            <td><span class="badge bg-light text-dark border" th:text="${ord.fulfillmentMethod.displayName}">Giao hàng</span></td>
+                            <td class="fw-bold text-danger small" th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">637.500 đ</td>
+                            <td><span class="badge bg-info text-dark" th:text="${ord.status.displayName}">Trạng thái</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-success me-2"></i>Lịch hẹn Khám &amp; Spa gần đây</h5>
+                    <a class="btn btn-sm btn-outline-success" th:href="@{/admin/appointments}">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Mã lịch</th>
+                            <th>Thời gian</th>
+                            <th>Thú cưng</th>
+                            <th>Dịch vụ</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="apt : ${recentAppointments}">
+                            <td class="font-monospace fw-semibold" th:text="${apt.code}">APT-001</td>
+                            <td class="small font-monospace" th:text="${#temporals.format(apt.startAt, 'dd/MM HH:mm')}"></td>
+                            <td class="small fw-semibold" th:text="${apt.pet.name}"></td>
+                            <td class="small" th:text="${apt.service.name}"></td>
+                            <td><span class="badge bg-secondary" th:text="${apt.status.displayName}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 </body>
 </html>
-
