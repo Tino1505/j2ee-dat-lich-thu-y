@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Hình mặc định mèo cưng">
+  <defs>
+    <linearGradient id="bgCat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#edf4fb"/>
+      <stop offset="100%" stop-color="#fff0ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgCat)"/>
+  <circle cx="200" cy="130" r="68" fill="#ffffff" stroke="#dbe7f3" stroke-width="3"/>
+  <!-- Cute kitty face -->
+  <polygon points="164,112 162,76 190,98" fill="#9fb3c8"/>
+  <polygon points="236,112 238,76 210,98" fill="#9fb3c8"/>
+  <polygon points="169,108 168,85 184,98" fill="#f7b2a6"/>
+  <polygon points="231,108 232,85 216,98" fill="#f7b2a6"/>
+  <ellipse cx="200" cy="132" rx="40" ry="34" fill="#c3d1df"/>
+  <circle cx="184" cy="127" r="5" fill="#21302b"/>
+  <circle cx="216" cy="127" r="5" fill="#21302b"/>
+  <circle cx="185.5" cy="125.5" r="1.6" fill="#ffffff"/>
+  <circle cx="217.5" cy="125.5" r="1.6" fill="#ffffff"/>
+  <polygon points="195,135 205,135 200,141" fill="#f07148"/>
+  <path d="M192 145 Q200 150 200 142 Q200 150 208 145" fill="none" stroke="#21302b" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="156" y1="133" x2="173" y2="135" stroke="#6c7d8e" stroke-width="2" stroke-linecap="round"/>
+  <line x1="156" y1="141" x2="173" y2="140" stroke="#6c7d8e" stroke-width="2" stroke-linecap="round"/>
+  <line x1="244" y1="133" x2="227" y2="135" stroke="#6c7d8e" stroke-width="2" stroke-linecap="round"/>
+  <line x1="244" y1="141" x2="227" y2="140" stroke="#6c7d8e" stroke-width="2" stroke-linecap="round"/>
+  <text x="200" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1b7a58">Cún Cưng</text>
+  <text x="200" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6c757d">Chưa có ảnh bé – Ảnh mặc định</text>
+</svg>
+

@@ -2,6 +2,7 @@ package com.cuncung.repository;
 
 import com.cuncung.entity.Product;
 import com.cuncung.entity.enums.ProductType;
+import com.cuncung.entity.enums.Species;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsBySkuIgnoreCase(String sku);
 
+    boolean existsBySkuIgnoreCaseAndIdNot(String sku, Long id);
+
     boolean existsBySlugIgnoreCase(String slug);
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
@@ -34,6 +37,31 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
     List<Product> findByProductTypeOrderByCreatedAtDesc(ProductType productType);
+
+    @EntityGraph(attributePaths = {"category", "petDetail"})
+    @Query("""
+            SELECT p FROM Product p
+            LEFT JOIN p.petDetail pd
+            WHERE p.productType = :productType
+              AND (:categoryId IS NULL OR p.category.id = :categoryId)
+              AND (:species IS NULL OR pd.species = :species)
+              AND (:visible IS NULL OR p.visible = :visible)
+              AND (:stockStatus IS NULL OR :stockStatus = ''
+                   OR (:stockStatus = 'IN_STOCK' AND p.stockQuantity > 0)
+                   OR (:stockStatus = 'OUT_OF_STOCK' AND p.stockQuantity = 0))
+              AND (:keyword IS NULL OR :keyword = ''
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(COALESCE(pd.breed, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            ORDER BY p.createdAt DESC, p.id DESC
+            """)
+    List<Product> searchAdminPetListings(
+            @Param("productType") ProductType productType,
+            @Param("categoryId") Long categoryId,
+            @Param("species") Species species,
+            @Param("visible") Boolean visible,
+            @Param("stockStatus") String stockStatus,
+            @Param("keyword") String keyword);
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
     @Query("""

@@ -1,5 +1,6 @@
 package com.cuncung.controller.admin;
 
+import com.cuncung.config.AppProperties;
 import com.cuncung.entity.Category;
 import com.cuncung.entity.Product;
 import com.cuncung.entity.ProductPetDetail;
@@ -9,9 +10,18 @@ import com.cuncung.entity.enums.Species;
 import com.cuncung.exception.ResourceNotFoundException;
 import com.cuncung.repository.CategoryRepository;
 import com.cuncung.repository.ProductRepository;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.text.Normalizer;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +31,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -31,15 +42,36 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class AdminPetListingController {
 
+    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
+
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final AppProperties appProperties;
 
     @GetMapping
-    public String listPetListings(Model model) {
-        model.addAttribute("petListings", productRepository.findByProductTypeOrderByCreatedAtDesc(ProductType.PET));
+    public String listPetListings(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Species species,
+            @RequestParam(required = false) Boolean visible,
+            @RequestParam(required = false) String stockStatus,
+            Model model) {
+
+        String trimmedKeyword = keyword != null && !keyword.isBlank() ? keyword.trim() : null;
+        String normalizedStockStatus = stockStatus != null && !stockStatus.isBlank() ? stockStatus.trim() : null;
+
+        List<Product> petListings = productRepository.searchAdminPetListings(
+                ProductType.PET, categoryId, species, visible, normalizedStockStatus, trimmedKeyword);
+
+        model.addAttribute("petListings", petListings);
         model.addAttribute("petCategories", categoryRepository.findByProductTypeAndActiveTrueOrderByNameAsc(ProductType.PET));
         model.addAttribute("speciesList", Species.values());
         model.addAttribute("petGenders", PetGender.values());
+        model.addAttribute("keyword", trimmedKeyword);
+        model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("selectedSpecies", species);
+        model.addAttribute("selectedVisible", visible);
+        model.addAttribute("selectedStockStatus", normalizedStockStatus);
         return "admin/pet-listings";
     }
 
@@ -49,7 +81,9 @@ public class AdminPetListingController {
             @RequestParam("categoryId") Long categoryId,
             @RequestParam("sku") String sku,
             @RequestParam("name") String name,
+            @RequestParam(name = "brand", required = false) String brand,
             @RequestParam("price") BigDecimal price,
+            @RequestParam(name = "stockQuantity", defaultValue = "1") Integer stockQuantity,
             @RequestParam("species") Species species,
             @RequestParam("breed") String breed,
             @RequestParam("gender") PetGender gender,
@@ -59,43 +93,97 @@ public class AdminPetListingController {
             @RequestParam(name = "dewormed", defaultValue = "false") boolean dewormed,
             @RequestParam(name = "healthNote", required = false) String healthNote,
             @RequestParam(name = "shortDescription", required = false) String shortDescription,
+            @RequestParam(name = "description", required = false) String description,
+            @RequestParam(name = "imageUrl", required = false) String imageUrl,
+            @RequestParam(name = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(name = "visible", defaultValue = "true") boolean visible,
             RedirectAttributes redirectAttributes) {
 
-        String normalizedSku = sku.trim().toUpperCase();
+        String normalizedSku = sku.trim().toUpperCase(Locale.ROOT);
         if (productRepository.existsBySkuIgnoreCase(normalizedSku)) {
             redirectAttributes.addFlashAttribute("errorMessage", "Mã SKU '" + normalizedSku + "' đã tồn tại.");
             return "redirect:/admin/pet-listings";
         }
 
-        Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục thú cưng."));
+        try {
+            Category category = findPetCategory(categoryId);
+            String resolvedImageUrl = resolveImageUrl(imageFile, imageUrl, null, false);
 
-        Product product = new Product();
-        product.setCategory(category);
-        product.setProductType(ProductType.PET);
-        product.setSku(normalizedSku);
-        product.setName(name.trim());
-        product.setSlug(generateUniqueSlug(name, normalizedSku));
-        product.setPrice(price);
-        product.setStockQuantity(1);
-        product.setShortDescription(shortDescription != null && !shortDescription.isBlank() ? shortDescription.trim() : null);
-        product.setDescription(healthNote != null && !healthNote.isBlank() ? healthNote.trim() : name.trim());
-        product.setVisible(true);
+            Product product = new Product();
+            product.setProductType(ProductType.PET);
+            product.setSlug(generateUniqueSlug(name, normalizedSku));
 
-        ProductPetDetail detail = new ProductPetDetail();
-        detail.setProduct(product);
-        detail.setSpecies(species);
-        detail.setBreed(breed.trim());
-        detail.setGender(gender);
-        detail.setAgeMonths(ageMonths);
-        detail.setColor(color != null && !color.isBlank() ? color.trim() : null);
-        detail.setVaccinated(vaccinated);
-        detail.setDewormed(dewormed);
-        detail.setHealthNote(healthNote != null && !healthNote.isBlank() ? healthNote.trim() : null);
-        product.setPetDetail(detail);
+            ProductPetDetail detail = new ProductPetDetail();
+            detail.setProduct(product);
+            product.setPetDetail(detail);
 
-        productRepository.save(product);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã đăng bán thú cưng '" + product.getName() + "' thành công.");
+            applyPetListingFields(
+                    product, detail, category, normalizedSku, name, brand, price,
+                    stockQuantity, resolvedImageUrl, visible, species, breed, gender,
+                    ageMonths, color, vaccinated, dewormed, healthNote, shortDescription, description);
+
+            productRepository.save(product);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã đăng bán thú cưng '" + product.getName() + "' thành công.");
+        } catch (IllegalArgumentException | IOException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/admin/pet-listings";
+    }
+
+    @PostMapping("/{id}/update")
+    @Transactional
+    public String updatePetListing(
+            @PathVariable Long id,
+            @RequestParam("categoryId") Long categoryId,
+            @RequestParam("sku") String sku,
+            @RequestParam("name") String name,
+            @RequestParam(name = "brand", required = false) String brand,
+            @RequestParam("price") BigDecimal price,
+            @RequestParam(name = "stockQuantity", defaultValue = "1") Integer stockQuantity,
+            @RequestParam("species") Species species,
+            @RequestParam("breed") String breed,
+            @RequestParam("gender") PetGender gender,
+            @RequestParam("ageMonths") Integer ageMonths,
+            @RequestParam(name = "color", required = false) String color,
+            @RequestParam(name = "vaccinated", defaultValue = "false") boolean vaccinated,
+            @RequestParam(name = "dewormed", defaultValue = "false") boolean dewormed,
+            @RequestParam(name = "healthNote", required = false) String healthNote,
+            @RequestParam(name = "shortDescription", required = false) String shortDescription,
+            @RequestParam(name = "description", required = false) String description,
+            @RequestParam(name = "imageUrl", required = false) String imageUrl,
+            @RequestParam(name = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(name = "clearImage", defaultValue = "false") boolean clearImage,
+            @RequestParam(name = "visible", defaultValue = "true") boolean visible,
+            RedirectAttributes redirectAttributes) {
+
+        Product product = findPetListingById(id);
+        String normalizedSku = sku.trim().toUpperCase(Locale.ROOT);
+        if (productRepository.existsBySkuIgnoreCaseAndIdNot(normalizedSku, id)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Mã SKU '" + normalizedSku + "' đã thuộc về thú cưng khác.");
+            return "redirect:/admin/pet-listings";
+        }
+
+        try {
+            Category category = findPetCategory(categoryId);
+            String resolvedImageUrl = resolveImageUrl(imageFile, imageUrl, product.getImageUrl(), clearImage);
+
+            ProductPetDetail detail = product.getPetDetail();
+            if (detail == null) {
+                detail = new ProductPetDetail();
+                detail.setProduct(product);
+                product.setPetDetail(detail);
+            }
+
+            applyPetListingFields(
+                    product, detail, category, normalizedSku, name, brand, price,
+                    stockQuantity, resolvedImageUrl, visible, species, breed, gender,
+                    ageMonths, color, vaccinated, dewormed, healthNote, shortDescription, description);
+
+            productRepository.save(product);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật thông tin '" + product.getName() + "'.");
+        } catch (IllegalArgumentException | IOException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/admin/pet-listings";
     }
 
@@ -105,8 +193,7 @@ public class AdminPetListingController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thú cưng đang bán."));
+        Product product = findPetListingById(id);
         product.setVisible(!product.isVisible());
         productRepository.save(product);
         redirectAttributes.addFlashAttribute(
@@ -123,13 +210,141 @@ public class AdminPetListingController {
             @RequestParam("stockQuantity") Integer stockQuantity,
             RedirectAttributes redirectAttributes) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thú cưng đang bán."));
+        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Giá bán không hợp lệ.");
+            return "redirect:/admin/pet-listings";
+        }
+
+        Product product = findPetListingById(id);
         product.setPrice(price);
-        product.setStockQuantity(Math.min(1, Math.max(0, stockQuantity)));
+        product.setStockQuantity(Math.max(0, stockQuantity != null ? stockQuantity : 0));
         productRepository.save(product);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật giá & trạng thái còn/đã bán cho '" + product.getName() + "'.");
+        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật giá & số lượng tồn cho '" + product.getName() + "'.");
         return "redirect:/admin/pet-listings";
+    }
+
+    private Product findPetListingById(Long id) {
+        return productRepository.findWithDetailsById(id)
+                .filter(p -> p.getProductType() == ProductType.PET)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thú cưng đang bán."));
+    }
+
+    private Category findPetCategory(Long categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục thú cưng."));
+        if (category.getProductType() != ProductType.PET) {
+            throw new IllegalArgumentException("Danh mục đã chọn không thuộc nhóm Thú cưng.");
+        }
+        return category;
+    }
+
+    private void applyPetListingFields(
+            Product product,
+            ProductPetDetail detail,
+            Category category,
+            String normalizedSku,
+            String name,
+            String brand,
+            BigDecimal price,
+            Integer stockQuantity,
+            String resolvedImageUrl,
+            boolean visible,
+            Species species,
+            String breed,
+            PetGender gender,
+            Integer ageMonths,
+            String color,
+            boolean vaccinated,
+            boolean dewormed,
+            String healthNote,
+            String shortDescription,
+            String description) {
+
+        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Giá bán phải lớn hơn hoặc bằng 0.");
+        }
+        if (ageMonths == null || ageMonths < 1) {
+            throw new IllegalArgumentException("Tuổi thú cưng phải từ 1 tháng trở lên.");
+        }
+
+        String trimmedName = name.trim();
+        String trimmedShort = trimToNull(shortDescription);
+        String trimmedDesc = trimToNull(description);
+
+        product.setCategory(category);
+        product.setSku(normalizedSku);
+        product.setName(trimmedName);
+        product.setBrand(trimToNull(brand));
+        product.setPrice(price);
+        product.setStockQuantity(Math.max(0, stockQuantity != null ? stockQuantity : 1));
+        product.setImageUrl(resolvedImageUrl);
+        product.setVisible(visible);
+        product.setShortDescription(trimmedShort);
+        product.setDescription(trimmedDesc != null ? trimmedDesc : trimmedShort);
+
+        detail.setSpecies(species);
+        detail.setBreed(breed.trim());
+        detail.setGender(gender);
+        detail.setAgeMonths(ageMonths);
+        detail.setColor(trimToNull(color));
+        detail.setVaccinated(vaccinated);
+        detail.setDewormed(dewormed);
+        detail.setHealthNote(trimToNull(healthNote));
+    }
+
+    private String resolveImageUrl(
+            MultipartFile imageFile,
+            String imageUrlInput,
+            String currentImageUrl,
+            boolean clearImage) throws IOException {
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            return saveUploadedPetImage(imageFile);
+        }
+        if (clearImage) {
+            return null;
+        }
+        String trimmedUrl = trimToNull(imageUrlInput);
+        if (trimmedUrl == null) {
+            return currentImageUrl;
+        }
+        if (!trimmedUrl.startsWith("/") && !trimmedUrl.startsWith("http://") && !trimmedUrl.startsWith("https://")) {
+            throw new IllegalArgumentException("Đường dẫn ảnh phải bắt đầu bằng '/', 'http://' hoặc 'https://'.");
+        }
+        return trimmedUrl;
+    }
+
+    private String saveUploadedPetImage(MultipartFile imageFile) throws IOException {
+        String contentType = imageFile.getContentType();
+        if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("image/")) {
+            throw new IllegalArgumentException("Tệp tải lên phải là hình ảnh hợp lệ (JPG, PNG, WEBP).");
+        }
+        String originalName = imageFile.getOriginalFilename() != null ? imageFile.getOriginalFilename() : "";
+        int dotIndex = originalName.lastIndexOf('.');
+        String ext = dotIndex >= 0 ? originalName.substring(dotIndex + 1).toLowerCase(Locale.ROOT) : "";
+        if (!ALLOWED_IMAGE_EXTENSIONS.contains(ext)) {
+            throw new IllegalArgumentException("Chỉ hỗ trợ ảnh định dạng .jpg, .jpeg, .png hoặc .webp.");
+        }
+
+        Path petsUploadDir = Paths.get(appProperties.getUpload().getDir(), "pets").toAbsolutePath().normalize();
+        Files.createDirectories(petsUploadDir);
+        String filename = UUID.randomUUID() + "." + ext;
+        Path targetPath = petsUploadDir.resolve(filename).normalize();
+        if (!targetPath.startsWith(petsUploadDir)) {
+            throw new IllegalArgumentException("Đường dẫn tệp không hợp lệ.");
+        }
+        try (InputStream inputStream = imageFile.getInputStream()) {
+            Files.copy(inputStream, targetPath, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return "/uploads/pets/" + filename;
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private String generateUniqueSlug(String name, String sku) {
@@ -141,7 +356,13 @@ public class AdminPetListingController {
                 .replaceAll("[^a-z0-9]+", "-")
                 .replaceAll("(^-|-$)", "");
         String candidate = base + "-" + sku.toLowerCase(Locale.ROOT);
-        return candidate.length() > 210 ? candidate.substring(0, 210) : candidate;
+        if (candidate.length() > 210) {
+            candidate = candidate.substring(0, 210);
+        }
+        if (!productRepository.existsBySlugIgnoreCase(candidate)) {
+            return candidate;
+        }
+        return (candidate.length() > 195 ? candidate.substring(0, 195) : candidate)
+                + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 }
-

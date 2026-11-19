@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Hình mặc định cún cưng">
+  <defs>
+    <linearGradient id="bgDog" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eaf6f0"/>
+      <stop offset="100%" stop-color="#fff4ec"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgDog)"/>
+  <circle cx="200" cy="130" r="68" fill="#ffffff" stroke="#d7ece2" stroke-width="3"/>
+  <!-- Cute puppy face -->
+  <ellipse cx="157" cy="122" rx="16" ry="30" transform="rotate(14 157 122)" fill="#d98b5f"/>
+  <ellipse cx="243" cy="122" rx="16" ry="30" transform="rotate(-14 243 122)" fill="#d98b5f"/>
+  <circle cx="200" cy="128" r="38" fill="#f7cfa8"/>
+  <ellipse cx="200" cy="142" rx="20" ry="15" fill="#fff6ed"/>
+  <circle cx="185" cy="122" r="5" fill="#21302b"/>
+  <circle cx="215" cy="122" r="5" fill="#21302b"/>
+  <circle cx="186.5" cy="120.5" r="1.6" fill="#ffffff"/>
+  <circle cx="216.5" cy="120.5" r="1.6" fill="#ffffff"/>
+  <ellipse cx="200" cy="135" rx="7" ry="5" fill="#21302b"/>
+  <path d="M193 144 Q200 151 207 144" fill="none" stroke="#21302b" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="200" cy="151" rx="4.5" ry="5.5" fill="#f07148"/>
+  <text x="200" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1b7a58">Cún Cưng</text>
+  <text x="200" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6c757d">Chưa có ảnh cún – Ảnh mặc định</text>
+</svg>
+

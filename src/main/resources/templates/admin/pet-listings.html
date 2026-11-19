@@ -3,136 +3,589 @@
       th:replace="~{layout/admin :: layout('Quản lý Thú cưng đang bán', ~{::section})}">
 <body>
 <section>
-    <div class="mb-4">
-        <h4 class="fw-bold mb-1"><i class="bi bi-hearts text-danger me-2"></i>Quản lý Thú cưng đang bán (ProductType = PET)</h4>
-        <p class="text-muted small mb-0">Đăng bán thú cưng mới kèm thông tin giống, tuổi, tiêm phòng/tẩy giun và quản lý trạng thái còn hàng / đã bán.</p>
+    <!-- Tiêu đề trang + nút Tạo mới -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="bi bi-hearts text-danger me-2"></i>Quản lý Thú cưng đang bán</h4>
+            <p class="text-muted small mb-0">
+                Quản lý thông tin, hình ảnh và tồn kho đồng bộ trực tiếp với trang bán hàng <code>/pets/{slug}</code>.
+            </p>
+        </div>
+        <button type="button" class="btn btn-success px-3 fw-semibold"
+                data-bs-toggle="modal" data-bs-target="#createPetModal">
+            <i class="bi bi-plus-circle me-1"></i>Tạo mới
+        </button>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-2"></i>Đăng bán Thú cưng mới</h5>
-        <form th:action="@{/admin/pet-listings}" method="post" class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Danh mục thú cưng *</label>
-                <select name="categoryId" class="form-select form-select-sm" required>
-                    <option th:each="c : ${petCategories}" th:value="${c.id}" th:text="${c.name}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Mã SKU *</label>
-                <input type="text" name="sku" class="form-control form-control-sm font-monospace"
-                       placeholder="PET-DOG-005" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold">Tên đăng bán *</label>
-                <input type="text" name="name" class="form-control form-control-sm"
-                       placeholder="Chó Corgi Pembroke Vàng Trắng 3 tháng" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Giá bán (VND) *</label>
-                <input type="number" name="price" min="100000" step="50000" value="8500000"
-                       class="form-control form-control-sm" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Loài *</label>
-                <select name="species" class="form-select form-select-sm" required>
-                    <option th:each="sp : ${speciesList}" th:value="${sp.name()}" th:text="${sp.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Giống (Breed) *</label>
-                <input type="text" name="breed" class="form-control form-control-sm" placeholder="Corgi Pembroke" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Giới tính *</label>
-                <select name="gender" class="form-select form-select-sm" required>
-                    <option th:each="g : ${petGenders}" th:value="${g.name()}" th:text="${g.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold">Tuổi (tháng) *</label>
-                <input type="number" name="ageMonths" min="1" max="120" value="3" class="form-control form-control-sm" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Màu lông</label>
-                <input type="text" name="color" class="form-control form-control-sm" placeholder="Vàng trắng">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label small fw-semibold">Ghi chú sức khỏe &amp; sổ tiêm</label>
-                <input type="text" name="healthNote" class="form-control form-control-sm"
-                       placeholder="Đã tiêm 2 mũi 7 bệnh, sổ sức khỏe đầy đủ">
-            </div>
-            <div class="col-md-4 d-flex align-items-end gap-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="vaccinated" value="true" id="vacCheck" checked>
-                    <label class="form-check-label small" for="vacCheck">Đã tiêm phòng</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="dewormed" value="true" id="dewCheck" checked>
-                    <label class="form-check-label small" for="dewCheck">Đã tẩy giun</label>
+    <!-- Thanh Tìm kiếm & Bộ lọc (Phần trên) -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form th:action="@{/admin/pet-listings}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="keyword" class="form-control"
+                           th:value="${keyword}" placeholder="Tên bé, SKU hoặc giống...">
                 </div>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-success btn-sm w-100">
-                    <i class="bi bi-plus-lg me-1"></i>Đăng bán
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option th:each="c : ${petCategories}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${selectedCategoryId != null and selectedCategoryId == c.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Loài</label>
+                <select name="species" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option th:each="sp : ${speciesList}"
+                            th:value="${sp.name()}"
+                            th:text="${sp.displayName}"
+                            th:selected="${selectedSpecies != null and selectedSpecies == sp}"></option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Hiển thị</label>
+                <select name="visible" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="true" th:selected="${selectedVisible != null and selectedVisible}">Đang hiện</option>
+                    <option value="false" th:selected="${selectedVisible != null and !selectedVisible}">Đang ẩn</option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Tồn kho</label>
+                <select name="stockStatus" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="IN_STOCK" th:selected="${selectedStockStatus == 'IN_STOCK'}">Còn bé (&gt; 0)</option>
+                    <option value="OUT_OF_STOCK" th:selected="${selectedStockStatus == 'OUT_OF_STOCK'}">Đã bán (0)</option>
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-1 d-flex gap-1">
+                <button type="submit" class="btn btn-cuncung btn-sm flex-grow-1" title="Áp dụng bộ lọc">
+                    <i class="bi bi-funnel"></i> Lọc
                 </button>
+                <a th:href="@{/admin/pet-listings}" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
             </div>
         </form>
     </div>
 
+    <!-- Danh sách thú cưng (Phần dưới – sắp xếp mới nhất theo createdAt ở trên) -->
     <div class="card border-0 shadow-sm rounded-4 p-4">
-        <div class="table-responsive">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="fw-bold">
+                <i class="bi bi-list-ul text-success me-1"></i>
+                Danh sách thú cưng (<span th:text="${#lists.size(petListings)}">0</span> bé)
+            </div>
+            <span class="badge bg-light text-muted border fw-normal">
+                <i class="bi bi-sort-down me-1"></i>Sắp xếp: Mới tạo gần nhất ở trên
+            </span>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(petListings)}">
             <table class="table align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>SKU</th>
+                    <th>Ảnh</th>
+                    <th>SKU / Ngày tạo</th>
                     <th>Thú cưng</th>
-                    <th>Loài / Giống / Tuổi</th>
-                    <th>Tiêm / Tẩy giun</th>
-                    <th>Giá bán &amp; Tồn kho (0/1)</th>
+                    <th>Thông tin bé</th>
+                    <th>Sức khỏe</th>
+                    <th>Giá bán &amp; Tồn kho</th>
                     <th>Hiển thị</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="p : ${petListings}">
-                    <td class="font-monospace small" th:text="${p.sku}">PET-001</td>
                     <td>
-                        <div class="fw-bold" th:text="${p.name}"></div>
-                        <div class="small text-muted" th:text="${p.category.name}"></div>
+                        <div class="rounded-3 overflow-hidden border bg-light" style="width: 58px; height: 58px;">
+                            <img th:replace="~{layout/fragments/pet-card :: petImage(${p})}">
+                        </div>
+                    </td>
+                    <td class="text-nowrap">
+                        <div class="font-monospace small fw-semibold" th:text="${p.sku}">PET-DOG-001</div>
+                        <div class="text-muted" style="font-size: 0.75rem;"
+                             th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}">18/11/2026 10:00</div>
+                    </td>
+                    <td>
+                        <div class="fw-bold">
+                            <a th:if="${p.visible}" th:href="@{/pets/{slug}(slug=${p.slug})}" target="_blank"
+                               class="text-dark text-decoration-none" th:text="${p.name}">Tên thú cưng</a>
+                            <span th:unless="${p.visible}" th:text="${p.name}">Tên thú cưng</span>
+                        </div>
+                        <div class="small text-muted">
+                            <span th:text="${p.category.name}">Chó cảnh</span>
+                            <span th:if="${p.brand != null}" th:text="' · ' + ${p.brand}"></span>
+                        </div>
                     </td>
                     <td class="small" th:if="${p.petDetail != null}">
-                        <span th:text="${p.petDetail.species.displayName}"></span> ·
-                        <span th:text="${p.petDetail.breed}"></span> ·
-                        <span th:text="${p.petDetail.ageMonths} + ' tháng'"></span>
+                        <div class="fw-semibold">
+                            <span th:text="${p.petDetail.species.displayName}">Chó</span> ·
+                            <span th:text="${p.petDetail.breed}">Poodle Tiny</span>
+                        </div>
+                        <div class="text-muted">
+                            <span th:text="${p.petDetail.gender.displayName}">Cái</span> ·
+                            <span th:text="${p.petDetail.ageMonths} + ' tháng'">3 tháng</span>
+                            <span th:if="${p.petDetail.color != null}" th:text="' · ' + ${p.petDetail.color}"></span>
+                        </div>
                     </td>
+                    <td class="small" th:if="${p.petDetail == null}">-</td>
                     <td class="small" th:if="${p.petDetail != null}">
-                        <span th:if="${p.petDetail.vaccinated}" class="badge bg-success-subtle text-success">Đã tiêm</span>
-                        <span th:if="${p.petDetail.dewormed}" class="badge bg-info-subtle text-dark">Đã tẩy giun</span>
+                        <div class="d-flex flex-wrap gap-1 mb-1">
+                            <span th:if="${p.petDetail.vaccinated}" class="badge bg-success-subtle text-success">Đã tiêm</span>
+                            <span th:unless="${p.petDetail.vaccinated}" class="badge bg-secondary-subtle text-secondary">Chưa tiêm</span>
+                            <span th:if="${p.petDetail.dewormed}" class="badge bg-info-subtle text-dark">Đã tẩy giun</span>
+                        </div>
+                        <div class="text-muted text-truncate" style="max-width: 190px;"
+                             th:if="${p.petDetail.healthNote != null}"
+                             th:title="${p.petDetail.healthNote}"
+                             th:text="${p.petDetail.healthNote}"></div>
                     </td>
-                    <td>
-                        <form th:action="@{/admin/pet-listings/{id}/update-stock-price(id=${p.id})}" method="post"
-                              class="d-flex gap-1 align-items-center">
-                            <input type="number" name="price" class="form-control form-control-sm" style="width:130px"
-                                   th:value="${p.price.longValue()}" required>
-                            <select name="stockQuantity" class="form-select form-select-sm" style="width:105px">
-                                <option value="1" th:selected="${p.stockQuantity > 0}">Còn (1)</option>
-                                <option value="0" th:selected="${p.stockQuantity == 0}">Đã bán (0)</option>
-                            </select>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
-                        </form>
+                    <td class="small" th:if="${p.petDetail == null}">-</td>
+                    <td class="text-nowrap">
+                        <div class="fw-bold text-danger"
+                             th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">8.500.000 đ</div>
+                        <span class="badge mt-1"
+                              th:classappend="${p.stockQuantity > 0 ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}"
+                              th:text="${p.stockQuantity > 0 ? 'Còn ' + p.stockQuantity + ' bé' : 'Đã bán (0)'}">Còn 1 bé</span>
                     </td>
-                    <td>
-                        <form th:action="@{/admin/pet-listings/{id}/toggle-visible(id=${p.id})}" method="post">
-                            <button type="submit" class="btn btn-sm"
-                                    th:classappend="${p.visible ? 'btn-success' : 'btn-secondary'}"
-                                    th:text="${p.visible ? 'Đang hiện' : 'Đang ẩn'}"></button>
-                        </form>
+                    <td class="text-nowrap">
+                        <span class="badge"
+                              th:classappend="${p.visible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}"
+                              th:text="${p.visible ? 'Đang hiện' : 'Đang ẩn'}">Đang hiện</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary js-edit-pet"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editPetModal"
+                                th:attr="data-id=${p.id},
+                                         data-category-id=${p.category.id},
+                                         data-sku=${p.sku},
+                                         data-name=${p.name},
+                                         data-brand=${p.brand ?: ''},
+                                         data-price=${p.price.longValue()},
+                                         data-stock=${p.stockQuantity},
+                                         data-visible=${p.visible},
+                                         data-image-url=${p.imageUrl ?: ''},
+                                         data-slug=${p.slug},
+                                         data-short-desc=${p.shortDescription ?: ''},
+                                         data-desc=${p.description ?: ''},
+                                         data-species=${p.petDetail != null ? p.petDetail.species.name() : 'DOG'},
+                                         data-breed=${p.petDetail != null ? p.petDetail.breed : ''},
+                                         data-gender=${p.petDetail != null ? p.petDetail.gender.name() : 'MALE'},
+                                         data-age=${p.petDetail != null ? p.petDetail.ageMonths : 1},
+                                         data-color=${p.petDetail != null and p.petDetail.color != null ? p.petDetail.color : ''},
+                                         data-vaccinated=${p.petDetail != null and p.petDetail.vaccinated},
+                                         data-dewormed=${p.petDetail != null and p.petDetail.dewormed},
+                                         data-health-note=${p.petDetail != null and p.petDetail.healthNote != null ? p.petDetail.healthNote : ''}">
+                            <i class="bi bi-pencil-square me-1"></i>Sửa
+                        </button>
+                        <a th:if="${p.visible}" th:href="@{/pets/{slug}(slug=${p.slug})}" target="_blank"
+                           class="btn btn-sm btn-outline-secondary" title="Xem trên trang bán hàng">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
                     </td>
                 </tr>
                 </tbody>
             </table>
         </div>
+
+        <div th:if="${#lists.isEmpty(petListings)}" class="alert alert-warning text-center mb-0">
+            Không tìm thấy thú cưng nào phù hợp với điều kiện lọc hiện tại.
+        </div>
     </div>
+
+    <!-- Modal Tạo mới Thú cưng -->
+    <div class="modal fade" id="createPetModal" tabindex="-1" aria-labelledby="createPetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form th:action="@{/admin/pet-listings}" method="post" enctype="multipart/form-data">
+                    <div class="modal-header bg-light">
+                        <h5 class="modal-title fw-bold" id="createPetModalLabel">
+                            <i class="bi bi-plus-circle text-success me-2"></i>Tạo mới Thú cưng đang bán
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-lg-8">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold">Danh mục thú cưng *</label>
+                                        <select name="categoryId" class="form-select form-select-sm" required>
+                                            <option th:each="c : ${petCategories}" th:value="${c.id}" th:text="${c.name}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Mã SKU *</label>
+                                        <input type="text" name="sku" class="form-control form-control-sm font-monospace"
+                                               placeholder="PET-DOG-005" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Trại / Thương hiệu</label>
+                                        <input type="text" name="brand" class="form-control form-control-sm"
+                                               placeholder="Cún Cưng Kennel">
+                                    </div>
+
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold">Tên đăng bán *</label>
+                                        <input type="text" name="name" class="form-control form-control-sm"
+                                               placeholder="Chó Corgi Pembroke Vàng Trắng 3 tháng tuổi" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giá bán (VNĐ) *</label>
+                                        <input type="number" name="price" min="0" step="50000" value="8500000"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Số lượng *</label>
+                                        <input type="number" name="stockQuantity" min="0" value="1"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Loài *</label>
+                                        <select name="species" id="createSpecies" class="form-select form-select-sm" required>
+                                            <option th:each="sp : ${speciesList}" th:value="${sp.name()}" th:text="${sp.displayName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giống (Breed) *</label>
+                                        <input type="text" name="breed" class="form-control form-control-sm"
+                                               placeholder="Poodle Tiny" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Giới tính *</label>
+                                        <select name="gender" class="form-select form-select-sm" required>
+                                            <option th:each="g : ${petGenders}" th:value="${g.name()}" th:text="${g.displayName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Tuổi (tháng) *</label>
+                                        <input type="number" name="ageMonths" min="1" max="120" value="3"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Màu lông</label>
+                                        <input type="text" name="color" class="form-control form-control-sm"
+                                               placeholder="Vàng trắng">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Khối Ảnh + Hiển thị -->
+                            <div class="col-lg-4">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <label class="form-label small fw-semibold d-block">Xem trước hình ảnh</label>
+                                    <img id="createImagePreview" src="/images/pets/default-dog.svg"
+                                         alt="Preview" class="admin-pet-preview mb-2">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Tải ảnh từ máy (JPG/PNG/WEBP)</label>
+                                        <input type="file" name="imageFile" id="createImageFile"
+                                               class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Hoặc đường dẫn / URL ảnh</label>
+                                        <input type="text" name="imageUrl" id="createImageUrl"
+                                               class="form-control form-control-sm" placeholder="/images/pets/poodle-tiny.jpg">
+                                    </div>
+                                    <div>
+                                        <label class="form-label small fw-semibold mb-1">Trạng thái hiển thị</label>
+                                        <select name="visible" class="form-select form-select-sm">
+                                            <option value="true" selected>Đang hiện trên web</option>
+                                            <option value="false">Tạm ẩn</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sức khỏe & Mô tả (map trực tiếp lên /pets/{slug}) -->
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Ghi chú sức khỏe &amp; sổ tiêm</label>
+                                <input type="text" name="healthNote" class="form-control form-control-sm"
+                                       placeholder="VD: Đã tiêm 2 mũi Vanguard 7 bệnh, tẩy giun 2 lần...">
+                                <div class="d-flex gap-4 mt-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="vaccinated" value="true" id="createVacCheck" checked>
+                                        <label class="form-check-label small" for="createVacCheck">Đã tiêm phòng vắc-xin</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="dewormed" value="true" id="createDewCheck" checked>
+                                        <label class="form-check-label small" for="createDewCheck">Đã tẩy giun định kỳ</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mô tả ngắn</label>
+                                <input type="text" name="shortDescription" class="form-control form-control-sm"
+                                       placeholder="Tóm tắt ngắn gọn tính cách, ngoại hình của bé...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Mô tả chi tiết (hiển thị trên trang chi tiết <code>/pets/{slug}</code>)</label>
+                                <textarea name="description" rows="3" class="form-control form-control-sm"
+                                          placeholder="Mô tả chi tiết nguồn gốc, thói quen ăn uống, đi vệ sinh, bảo hành sức khỏe..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success btn-sm px-4 fw-semibold">
+                            <i class="bi bi-check-lg me-1"></i>Đăng bán thú cưng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chỉnh sửa đầy đủ thông tin Thú cưng -->
+    <div class="modal fade" id="editPetModal" tabindex="-1" aria-labelledby="editPetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <form id="editPetForm" method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="modal-header bg-light">
+                        <h5 class="modal-title fw-bold" id="editPetModalLabel">
+                            <i class="bi bi-pencil-square text-primary me-2"></i>Cập nhật thông tin Thú cưng
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-lg-8">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold">Danh mục thú cưng *</label>
+                                        <select name="categoryId" id="editCategoryId" class="form-select form-select-sm" required>
+                                            <option th:each="c : ${petCategories}" th:value="${c.id}" th:text="${c.name}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Mã SKU *</label>
+                                        <input type="text" name="sku" id="editSku" class="form-control form-control-sm font-monospace" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Trại / Thương hiệu</label>
+                                        <input type="text" name="brand" id="editBrand" class="form-control form-control-sm">
+                                    </div>
+
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold">Tên đăng bán *</label>
+                                        <input type="text" name="name" id="editName" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giá bán (VNĐ) *</label>
+                                        <input type="number" name="price" id="editPrice" min="0" step="1000"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Số lượng *</label>
+                                        <input type="number" name="stockQuantity" id="editStock" min="0"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Loài *</label>
+                                        <select name="species" id="editSpecies" class="form-select form-select-sm" required>
+                                            <option th:each="sp : ${speciesList}" th:value="${sp.name()}" th:text="${sp.displayName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold">Giống (Breed) *</label>
+                                        <input type="text" name="breed" id="editBreed" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Giới tính *</label>
+                                        <select name="gender" id="editGender" class="form-select form-select-sm" required>
+                                            <option th:each="g : ${petGenders}" th:value="${g.name()}" th:text="${g.displayName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Tuổi (tháng) *</label>
+                                        <input type="number" name="ageMonths" id="editAge" min="1" max="120"
+                                               class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold">Màu lông</label>
+                                        <input type="text" name="color" id="editColor" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Khối Ảnh + Hiển thị -->
+                            <div class="col-lg-4">
+                                <div class="p-3 rounded-3 bg-light border h-100">
+                                    <label class="form-label small fw-semibold d-block">Hình ảnh hiện tại</label>
+                                    <img id="editImagePreview" src="/images/pets/default-pet.svg"
+                                         alt="Preview" class="admin-pet-preview mb-2">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Thay bằng file mới</label>
+                                        <input type="file" name="imageFile" id="editImageFile"
+                                               class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Hoặc đường dẫn / URL ảnh</label>
+                                        <input type="text" name="imageUrl" id="editImageUrl"
+                                               class="form-control form-control-sm" placeholder="/images/pets/...">
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="clearImage" value="true" id="editClearImage">
+                                        <label class="form-check-label small" for="editClearImage">Xóa ảnh (dùng ảnh mặc định)</label>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small fw-semibold mb-1">Trạng thái hiển thị</label>
+                                        <select name="visible" id="editVisible" class="form-select form-select-sm">
+                                            <option value="true">Đang hiện trên web</option>
+                                            <option value="false">Tạm ẩn</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sức khỏe & Mô tả -->
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Ghi chú sức khỏe &amp; sổ tiêm</label>
+                                <input type="text" name="healthNote" id="editHealthNote" class="form-control form-control-sm">
+                                <div class="d-flex gap-4 mt-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="vaccinated" value="true" id="editVaccinated">
+                                        <label class="form-check-label small" for="editVaccinated">Đã tiêm phòng vắc-xin</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="dewormed" value="true" id="editDewormed">
+                                        <label class="form-check-label small" for="editDewormed">Đã tẩy giun định kỳ</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mô tả ngắn</label>
+                                <input type="text" name="shortDescription" id="editShortDesc" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Mô tả chi tiết (hiển thị trên trang chi tiết)</label>
+                                <textarea name="description" id="editDesc" rows="3" class="form-control form-control-sm"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light justify-content-between">
+                        <a id="editViewPublicLink" href="#" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Xem trên trang bán hàng
+                        </a>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">
+                                <i class="bi bi-save me-1"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            function getDefaultImage(species) {
+                if (species === 'CAT') return '/images/pets/default-cat.svg';
+                if (species === 'DOG') return '/images/pets/default-dog.svg';
+                return '/images/pets/default-pet.svg';
+            }
+
+            function bindImagePreview(fileInput, urlInput, speciesSelect, previewImg, clearCheckbox) {
+                function refreshPreview() {
+                    if (clearCheckbox && clearCheckbox.checked) {
+                        previewImg.src = getDefaultImage(speciesSelect.value);
+                        return;
+                    }
+                    if (fileInput.files && fileInput.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) { previewImg.src = e.target.result; };
+                        reader.readAsDataURL(fileInput.files[0]);
+                        return;
+                    }
+                    const typedUrl = (urlInput.value || '').trim();
+                    previewImg.src = typedUrl || getDefaultImage(speciesSelect.value);
+                }
+
+                previewImg.onerror = function () {
+                    this.onerror = null;
+                    this.src = getDefaultImage(speciesSelect.value);
+                };
+                fileInput.addEventListener('change', function () {
+                    if (clearCheckbox) clearCheckbox.checked = false;
+                    refreshPreview();
+                });
+                urlInput.addEventListener('input', function () {
+                    if (clearCheckbox) clearCheckbox.checked = false;
+                    refreshPreview();
+                });
+                speciesSelect.addEventListener('change', refreshPreview);
+                if (clearCheckbox) {
+                    clearCheckbox.addEventListener('change', refreshPreview);
+                }
+                return refreshPreview;
+            }
+
+            bindImagePreview(
+                document.getElementById('createImageFile'),
+                document.getElementById('createImageUrl'),
+                document.getElementById('createSpecies'),
+                document.getElementById('createImagePreview'),
+                null
+            );
+
+            const refreshEditPreview = bindImagePreview(
+                document.getElementById('editImageFile'),
+                document.getElementById('editImageUrl'),
+                document.getElementById('editSpecies'),
+                document.getElementById('editImagePreview'),
+                document.getElementById('editClearImage')
+            );
+
+            document.querySelectorAll('.js-edit-pet').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const d = btn.dataset;
+                    document.getElementById('editPetForm').action = '/admin/pet-listings/' + d.id + '/update';
+                    document.getElementById('editCategoryId').value = d.categoryId;
+                    document.getElementById('editSku').value = d.sku || '';
+                    document.getElementById('editName').value = d.name || '';
+                    document.getElementById('editBrand').value = d.brand || '';
+                    document.getElementById('editPrice').value = d.price || '0';
+                    document.getElementById('editStock').value = d.stock || '0';
+                    document.getElementById('editSpecies').value = d.species || 'DOG';
+                    document.getElementById('editBreed').value = d.breed || '';
+                    document.getElementById('editGender').value = d.gender || 'MALE';
+                    document.getElementById('editAge').value = d.age || '1';
+                    document.getElementById('editColor').value = d.color || '';
+                    document.getElementById('editVaccinated').checked = d.vaccinated === 'true';
+                    document.getElementById('editDewormed').checked = d.dewormed === 'true';
+                    document.getElementById('editHealthNote').value = d.healthNote || '';
+                    document.getElementById('editShortDesc').value = d.shortDesc || '';
+                    document.getElementById('editDesc').value = d.desc || '';
+                    document.getElementById('editVisible').value = d.visible === 'true' ? 'true' : 'false';
+                    document.getElementById('editImageUrl').value = d.imageUrl || '';
+                    document.getElementById('editImageFile').value = '';
+                    document.getElementById('editClearImage').checked = false;
+
+                    const viewLink = document.getElementById('editViewPublicLink');
+                    if (d.visible === 'true' && d.slug) {
+                        viewLink.href = '/pets/' + d.slug;
+                        viewLink.classList.remove('d-none');
+                    } else {
+                        viewLink.classList.add('d-none');
+                    }
+                    refreshEditPreview();
+                });
+            });
+        })();
+    </script>
 </section>
 </body>
 </html>
-

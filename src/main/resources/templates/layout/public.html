@@ -31,64 +31,64 @@
 <!-- Navbar chính -->
 <nav class="navbar navbar-expand-lg navbar-cuncung sticky-top shadow-sm">
     <div class="container">
-        <a class="navbar-brand brand-logo fs-4" th:href="@{/}">
-            🐶 Cún Cưng <span class="fs-6 fw-normal text-muted">Pet Shop &amp; Vet Clinic</span>
+        <a class="navbar-brand brand-logo fs-4 text-nowrap me-4" th:href="@{/}">
+            🐶 Cún Cưng
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold" th:href="@{/}"><i class="bi bi-house-heart me-1"></i>Trang chủ</a>
+                    <a class="nav-link fw-semibold text-nowrap" th:href="@{/}"><i class="bi bi-house-heart me-1"></i>Trang chủ</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold" th:href="@{/pets}"><i class="bi bi-hearts me-1"></i>Thú cưng đang bán</a>
+                    <a class="nav-link fw-semibold text-nowrap" th:href="@{/pets}"><i class="bi bi-hearts me-1"></i>Thú cưng</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold" th:href="@{/products}"><i class="bi bi-bag-heart me-1"></i>Sản phẩm &amp; Phụ kiện</a>
+                    <a class="nav-link fw-semibold text-nowrap" th:href="@{/products}"><i class="bi bi-bag-heart me-1"></i>Sản phẩm</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold" th:href="@{/services}"><i class="bi bi-calendar2-check me-1"></i>Dịch vụ Khám &amp; Spa</a>
+                    <a class="nav-link fw-semibold text-nowrap" th:href="@{/services}"><i class="bi bi-calendar2-check me-1"></i>Khám &amp; Spa</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold" th:href="@{/promotions}"><i class="bi bi-ticket-perforated me-1"></i>Khuyến mãi</a>
+                    <a class="nav-link fw-semibold text-nowrap" th:href="@{/promotions}"><i class="bi bi-ticket-perforated me-1"></i>Khuyến mãi</a>
                 </li>
             </ul>
 
             <!-- Khi chưa đăng nhập -->
-            <div class="d-flex align-items-center gap-2" sec:authorize="isAnonymous()">
-                <a class="btn btn-outline-secondary btn-sm" th:href="@{/login}">
+            <div class="d-flex align-items-center gap-2 flex-shrink-0" sec:authorize="isAnonymous()">
+                <a class="btn btn-outline-secondary btn-sm text-nowrap" th:href="@{/login}">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                 </a>
-                <a class="btn btn-cuncung btn-sm" th:href="@{/register}">
+                <a class="btn btn-cuncung btn-sm text-nowrap" th:href="@{/register}">
                     <i class="bi bi-person-plus me-1"></i>Đăng ký
                 </a>
             </div>
 
             <!-- Khi đã đăng nhập -->
-            <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
-                <a sec:authorize="hasRole('ADMIN')" class="btn btn-danger btn-sm" th:href="@{/admin/dashboard}">
-                    <i class="bi bi-shield-lock me-1"></i>Quản trị Admin
+            <div class="d-flex align-items-center gap-2 flex-shrink-0" sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasRole('ADMIN')" class="btn btn-danger btn-sm text-nowrap" th:href="@{/admin/dashboard}">
+                    <i class="bi bi-shield-lock me-1"></i>Quản trị
                 </a>
-                <a sec:authorize="hasRole('DOCTOR')" class="btn btn-success btn-sm" th:href="@{/doctor/dashboard}">
+                <a sec:authorize="hasRole('DOCTOR')" class="btn btn-success btn-sm text-nowrap" th:href="@{/doctor/dashboard}">
                     <i class="bi bi-heart-pulse me-1"></i>Cổng Bác sĩ
                 </a>
-                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm" th:href="@{/account/profile}">
-                    <i class="bi bi-person-circle me-1"></i>Tài khoản của tôi
+                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/account/profile}">
+                    <i class="bi bi-person-circle me-1"></i>Tài khoản
                 </a>
-                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-warning text-dark btn-sm" th:href="@{/account/verify-phone}">
+                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-warning text-dark btn-sm text-nowrap" th:href="@{/account/verify-phone}">
                     <i class="bi bi-shield-check me-1"></i>OTP SĐT
                 </a>
 
-                <span class="small fw-semibold text-dark px-2 border-start">
+                <span class="small fw-semibold text-dark px-2 border-start text-nowrap">
                     <i class="bi bi-person-check-fill text-success me-1"></i>
                     <span sec:authentication="principal.displayName">Người dùng</span>
                 </span>
 
                 <form th:action="@{/logout}" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">
                         <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
                     </button>
                 </form>

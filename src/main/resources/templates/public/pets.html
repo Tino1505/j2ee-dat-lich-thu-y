@@ -49,48 +49,7 @@
     <!-- Danh sách thú cưng -->
     <div class="row g-4">
         <div class="col-md-6 col-lg-3" th:each="pet : ${petPage.content}">
-            <div class="card card-hover h-100 p-3 d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary-subtle text-primary"
-                          th:text="${pet.petDetail != null ? pet.petDetail.species.displayName + ' • ' + pet.petDetail.breed : pet.category.name}">
-                        Chó Poodle
-                    </span>
-                    <span class="badge"
-                          th:classappend="${pet.stockQuantity > 0 ? 'bg-success-subtle text-success' : 'bg-secondary'}"
-                          th:text="${pet.stockQuantity > 0 ? 'Còn ' + pet.stockQuantity + ' bé' : 'Đã tìm được chủ'}">
-                        Còn 2 bé
-                    </span>
-                </div>
-
-                <h6 class="fw-bold mb-2">
-                    <a th:href="@{/pets/{slug}(slug=${pet.slug})}" class="text-dark text-decoration-none" th:text="${pet.name}">
-                        Tên thú cưng
-                    </a>
-                </h6>
-
-                <div class="small text-muted mb-2" th:if="${pet.petDetail != null}">
-                    <div>Giới tính: <strong th:text="${pet.petDetail.gender.displayName}">Đực</strong> · <strong th:text="${pet.petDetail.ageMonths} + ' tháng'">3 tháng</strong></div>
-                    <div>Màu lông: <span th:text="${pet.petDetail.color}">Nâu đỏ</span></div>
-                    <div class="mt-1">
-                        <span th:if="${pet.petDetail.vaccinated}" class="badge bg-success-subtle text-success me-1">✔ Đã tiêm</span>
-                        <span th:if="${pet.petDetail.dewormed}" class="badge bg-info-subtle text-info-emphasis">✔ Đã tẩy giun</span>
-                    </div>
-                </div>
-
-                <p class="small text-secondary flex-grow-1 mb-3" th:text="${pet.shortDescription}">Mô tả ngắn</p>
-
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
-                    <span class="price-tag" th:text="${#numbers.formatDecimal(pet.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">6.500.000 đ</span>
-                    <div class="d-flex gap-1">
-                        <a th:href="@{/pets/{slug}(slug=${pet.slug})}" class="btn btn-outline-secondary btn-sm">Chi tiết</a>
-                        <form th:if="${pet.stockQuantity > 0}" th:action="@{/cart/add}" method="post">
-                            <input type="hidden" name="productId" th:value="${pet.id}">
-                            <input type="hidden" name="quantity" value="1">
-                            <button type="submit" class="btn btn-cuncung btn-sm"><i class="bi bi-cart-plus"></i></button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+            <div th:replace="~{layout/fragments/pet-card :: petCard(${pet})}"></div>
         </div>
     </div>
 

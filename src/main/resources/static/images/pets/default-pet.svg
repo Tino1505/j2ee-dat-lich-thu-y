@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Hình mặc định thú cưng">
+  <defs>
+    <linearGradient id="bgPet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eaf6f0"/>
+      <stop offset="100%" stop-color="#fff0ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgPet)"/>
+  <circle cx="200" cy="132" r="68" fill="#ffffff" stroke="#d7ece2" stroke-width="3"/>
+  <!-- Paw print -->
+  <ellipse cx="200" cy="148" rx="26" ry="22" fill="#1b7a58"/>
+  <circle cx="168" cy="116" r="10" fill="#1b7a58"/>
+  <circle cx="189" cy="103" r="10" fill="#1b7a58"/>
+  <circle cx="211" cy="103" r="10" fill="#1b7a58"/>
+  <circle cx="232" cy="116" r="10" fill="#1b7a58"/>
+  <text x="200" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1b7a58">Cún Cưng Pet Shop</text>
+  <text x="200" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#6c757d">Hình ảnh đang được cập nhật</text>
+</svg>
+
