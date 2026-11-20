@@ -36,22 +36,61 @@
     <div class="container-fluid px-4">
         <div class="row g-4">
             <div class="col-lg-3 col-xl-2">
-                <div class="card border-0 shadow-sm rounded-4 p-3">
-                    <h6 class="fw-bold text-uppercase text-muted px-2 mb-2">Quản trị cửa hàng</h6>
+                <div class="card border-0 shadow-sm rounded-4 p-3 admin-sidebar-card">
                     <nav class="nav flex-column sidebar-nav">
-                        <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-bar-chart-line me-2"></i>Dashboard</a>
-                        <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-people me-2"></i>Tài khoản &amp; Khách hàng</a>
-                        <a class="nav-link" th:href="@{/admin/doctors}"><i class="bi bi-person-vcard me-2"></i>Bác sĩ &amp; Lịch trực</a>
-                        <a class="nav-link" th:href="@{/admin/pet-listings}"><i class="bi bi-hearts me-2"></i>Thú cưng</a>
-                        <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags me-2"></i>Danh mục</a>
-                        <a class="nav-link" th:href="@{/admin/products}"><i class="bi bi-box-seam me-2"></i>Sản phẩm &amp; Tồn kho</a>
-                        <a class="nav-link" th:href="@{/admin/services}"><i class="bi bi-scissors me-2"></i>Dịch vụ &amp; Khu Spa</a>
-                        <a class="nav-link" th:href="@{/admin/appointments}"><i class="bi bi-calendar-check me-2"></i>Quản lý Lịch hẹn</a>
-                        <a class="nav-link" th:href="@{/admin/medical-records}"><i class="bi bi-file-earmark-medical me-2"></i>Hồ sơ bệnh án</a>
-                        <a class="nav-link" th:href="@{/admin/orders}"><i class="bi bi-receipt me-2"></i>Quản lý Đơn hàng</a>
-                        <a class="nav-link" th:href="@{/admin/promotions}"><i class="bi bi-percent me-2"></i>Khuyến mãi</a>
-                        <a class="nav-link" th:href="@{/admin/expenses}"><i class="bi bi-cash-stack me-2"></i>Chi phí vận hành</a>
-                        <a class="nav-link" th:href="@{/admin/reports}"><i class="bi bi-graph-up-arrow me-2"></i>Báo cáo doanh thu</a>
+                        <!-- 1. TỔNG QUAN -->
+                        <div class="sidebar-group-title">Tổng quan</div>
+                        <a class="nav-link" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-grid-1x2"></i><span>Tổng quan</span>
+                        </a>
+
+                        <!-- 2. CỬA HÀNG & BÁN HÀNG -->
+                        <div class="sidebar-group-title mt-2">Cửa hàng &amp; Bán hàng</div>
+                        <a class="nav-link" th:href="@{/admin/orders}">
+                            <i class="bi bi-receipt"></i><span>Đơn hàng</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/pet-listings}">
+                            <i class="bi bi-hearts"></i><span>Thú cưng bán</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/products}">
+                            <i class="bi bi-box-seam"></i><span>Sản phẩm</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/categories}">
+                            <i class="bi bi-tags"></i><span>Danh mục</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/promotions}">
+                            <i class="bi bi-ticket-perforated"></i><span>Khuyến mãi</span>
+                        </a>
+
+                        <!-- 3. PHÒNG KHÁM & SPA -->
+                        <div class="sidebar-group-title mt-2">Phòng khám &amp; Spa</div>
+                        <a class="nav-link" th:href="@{/admin/appointments}">
+                            <i class="bi bi-calendar2-check"></i><span>Lịch hẹn</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/services}">
+                            <i class="bi bi-scissors"></i><span>Dịch vụ &amp; Spa</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/doctors}">
+                            <i class="bi bi-person-vcard"></i><span>Bác sĩ &amp; Ca trực</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/medical-records}">
+                            <i class="bi bi-file-earmark-medical"></i><span>Bệnh án</span>
+                        </a>
+
+                        <!-- 4. TÀI CHÍNH & BÁO CÁO -->
+                        <div class="sidebar-group-title mt-2">Tài chính &amp; Báo cáo</div>
+                        <a class="nav-link" th:href="@{/admin/reports}">
+                            <i class="bi bi-graph-up-arrow"></i><span>Doanh thu</span>
+                        </a>
+                        <a class="nav-link" th:href="@{/admin/expenses}">
+                            <i class="bi bi-cash-stack"></i><span>Chi phí</span>
+                        </a>
+
+                        <!-- 5. HỆ THỐNG -->
+                        <div class="sidebar-group-title mt-2">Hệ thống</div>
+                        <a class="nav-link" th:href="@{/admin/users}">
+                            <i class="bi bi-people"></i><span>Tài khoản</span>
+                        </a>
                     </nav>
                 </div>
             </div>

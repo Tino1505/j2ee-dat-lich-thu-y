@@ -12,5 +12,17 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }, 5000);
     });
+
+    // Tự động đánh dấu active cho mục menu Sidebar đang mở (Admin / Doctor / Customer)
+    const currentPath = window.location.pathname;
+    const sidebarLinks = document.querySelectorAll(".sidebar-nav .nav-link");
+    sidebarLinks.forEach((link) => {
+        const href = link.getAttribute("href");
+        if (!href) return;
+        if (currentPath === href || (href !== "/" && currentPath.startsWith(href + "/"))) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+        }
+    });
 });
 
