@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Combo Tắm Cắt tỉa tạo kiểu và Spa">
+  <defs>
+    <linearGradient id="gfsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEADF"/>
+      <stop offset="100%" stop-color="#EAF5EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#gfsBg)"/>
+  <circle cx="330" cy="52" r="50" fill="#FFD5C0" opacity="0.55"/>
+  <circle cx="65" cy="198" r="55" fill="#CDE8D8" opacity="0.55"/>
+
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#F5C4AB" stroke-width="3"/>
+
+  <!-- Cute Styled Teddy Poodle with Bowtie -->
+  <g transform="translate(130, 48)">
+    <!-- Fluffy round ears & topknot -->
+    <circle cx="70" cy="24" r="19" fill="#E99A67"/>
+    <circle cx="34" cy="58" r="20" fill="#DC8854"/>
+    <circle cx="106" cy="58" r="20" fill="#DC8854"/>
+    <!-- Cute top bow -->
+    <polygon points="58,24 70,30 58,36" fill="#FF895C"/>
+    <polygon points="82,24 70,30 82,36" fill="#FF895C"/>
+    <circle cx="70" cy="30" r="4.5" fill="#176B50"/>
+
+    <circle cx="70" cy="62" r="35" fill="#F5B284"/>
+    <ellipse cx="70" cy="73" rx="19" ry="14" fill="#FFF8EF"/>
+    <circle cx="56" cy="57" r="5" fill="#263B35"/>
+    <circle cx="84" cy="57" r="5" fill="#263B35"/>
+    <circle cx="57.5" cy="55.5" r="1.7" fill="#FFFFFF"/>
+    <circle cx="85.5" cy="55.5" r="1.7" fill="#FFFFFF"/>
+    <ellipse cx="70" cy="67" rx="6.5" ry="4.5" fill="#263B35"/>
+    <path d="M62 75 Q70 81 78 75" fill="none" stroke="#263B35" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Body & Green Spa Bowtie -->
+    <path d="M40 124 C40 98, 100 98, 100 124 L104 142 L36 142 Z" fill="#F5B284"/>
+    <polygon points="55,100 70,108 55,116" fill="#176B50"/>
+    <polygon points="85,100 70,108 85,116" fill="#176B50"/>
+    <circle cx="70" cy="108" r="5.5" fill="#FF895C"/>
+  </g>
+
+  <!-- Grooming Scissors Badge -->
+  <g transform="translate(250, 40)">
+    <circle cx="24" cy="24" r="22" fill="#FF895C" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle cx="17" cy="30" r="4.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <circle cx="31" cy="30" r="4.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+    <line x1="20" y1="27" x2="31" y2="14" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="28" y1="27" x2="17" y2="14" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
+

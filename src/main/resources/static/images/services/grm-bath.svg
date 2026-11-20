@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Tắm sấy khử mùi và Vệ sinh tai móng">
+  <defs>
+    <linearGradient id="gbBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF0E5"/>
+      <stop offset="100%" stop-color="#FFF8EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#gbBg)"/>
+  <circle cx="65" cy="55" r="45" fill="#FFD9C4" opacity="0.55"/>
+  <circle cx="335" cy="195" r="58" fill="#D5EDE0" opacity="0.55"/>
+
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#F6CBB4" stroke-width="3"/>
+
+  <!-- Puppy in Bubble Tub -->
+  <g transform="translate(126, 48)">
+    <!-- Foam crown on head -->
+    <circle cx="62" cy="24" r="11" fill="#EAF5EC" stroke="#A7D7C2" stroke-width="1.5"/>
+    <circle cx="76" cy="20" r="14" fill="#EAF5EC" stroke="#A7D7C2" stroke-width="1.5"/>
+    <circle cx="90" cy="25" r="10" fill="#EAF5EC" stroke="#A7D7C2" stroke-width="1.5"/>
+
+    <ellipse cx="42" cy="54" rx="14" ry="24" transform="rotate(-15 42 54)" fill="#D98854"/>
+    <ellipse cx="106" cy="54" rx="14" ry="24" transform="rotate(15 106 54)" fill="#D98854"/>
+    <circle cx="74" cy="56" r="33" fill="#F4B27E"/>
+    <ellipse cx="74" cy="66" rx="18" ry="13" fill="#FFF8EF"/>
+    <circle cx="61" cy="52" r="4.5" fill="#263B35"/>
+    <circle cx="87" cy="52" r="4.5" fill="#263B35"/>
+    <ellipse cx="74" cy="61" rx="6" ry="4.5" fill="#263B35"/>
+    <path d="M67 68 Q74 74 81 68" fill="none" stroke="#263B35" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Bubble Rim & Tub -->
+    <circle cx="44" cy="96" r="11" fill="#FFFFFF" stroke="#B7E2CE" stroke-width="2"/>
+    <circle cx="62" cy="94" r="13" fill="#FFFFFF" stroke="#B7E2CE" stroke-width="2"/>
+    <circle cx="83" cy="94" r="13" fill="#FFFFFF" stroke="#B7E2CE" stroke-width="2"/>
+    <circle cx="102" cy="96" r="11" fill="#FFFFFF" stroke="#B7E2CE" stroke-width="2"/>
+    <path d="M30 100 H118 L110 134 C108 140, 40 140, 38 134 Z" fill="#FF895C"/>
+    <rect x="26" y="96" width="96" height="8" rx="4" fill="#176B50"/>
+  </g>
+
+  <!-- Floating Bubbles -->
+  <circle cx="285" cy="70" r="13" fill="#FFFFFF" stroke="#9ED5C0" stroke-width="2"/>
+  <circle cx="305" cy="96" r="8" fill="#FFFFFF" stroke="#9ED5C0" stroke-width="2"/>
+  <circle cx="105" cy="92" r="10" fill="#FFFFFF" stroke="#9ED5C0" stroke-width="2"/>
+</svg>
+

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Khám chuyên khoa Da liễu và Ký sinh trùng">
+  <defs>
+    <linearGradient id="vdBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAF5EC"/>
+      <stop offset="100%" stop-color="#EEF7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#vdBg)"/>
+  <circle cx="330" cy="55" r="52" fill="#D2EBDD" opacity="0.6"/>
+  <circle cx="70" cy="195" r="58" fill="#D2EBDD" opacity="0.5"/>
+
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#BBE0CA" stroke-width="3"/>
+
+  <!-- Cute Fluffy Poodle -->
+  <g transform="translate(132, 52)">
+    <circle cx="68" cy="26" r="18" fill="#E39563"/>
+    <circle cx="34" cy="54" r="18" fill="#D6834F"/>
+    <circle cx="102" cy="54" r="18" fill="#D6834F"/>
+    <circle cx="68" cy="58" r="35" fill="#F1A979"/>
+    <ellipse cx="68" cy="69" rx="19" ry="14" fill="#FFF8EF"/>
+    <circle cx="54" cy="53" r="5" fill="#263B35"/>
+    <circle cx="82" cy="53" r="5" fill="#263B35"/>
+    <ellipse cx="68" cy="63" rx="6.5" ry="4.5" fill="#263B35"/>
+    <path d="M61 71 Q68 77 75 71" fill="none" stroke="#263B35" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M40 120 C40 94, 96 94, 96 120 L100 138 L36 138 Z" fill="#F1A979"/>
+  </g>
+
+  <!-- Magnifying Glass / Derma Check -->
+  <g transform="translate(238, 112)">
+    <circle cx="34" cy="34" r="24" fill="#EAF5EC" stroke="#176B50" stroke-width="5"/>
+    <line x1="51" y1="51" x2="68" y2="68" stroke="#FF895C" stroke-width="7" stroke-linecap="round"/>
+    <path d="M27 34 L32 39 L43 28" fill="none" stroke="#176B50" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+

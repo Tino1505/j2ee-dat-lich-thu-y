@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Dịch vụ Spa Grooming">
+  <rect width="400" height="250" fill="#FFF3E8"/>
+  <circle cx="200" cy="125" r="76" fill="#FFFFFF" stroke="#F5C4AB" stroke-width="3"/>
+  <circle cx="200" cy="125" r="36" fill="#FF895C"/>
+  <circle cx="190" cy="130" r="10" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+  <circle cx="212" cy="116" r="7" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="212" cy="136" r="4" fill="#FFFFFF"/>
+</svg>
+

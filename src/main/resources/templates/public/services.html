@@ -3,72 +3,468 @@
       th:replace="~{layout/public :: layout('Dịch vụ Khám bệnh Thú y & Spa Grooming', ~{::section})}">
 <body>
 <section>
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">🩺 Dịch vụ Đặt lịch Đến Shop (Khám bệnh &amp; Spa Grooming)</h2>
-        <p class="text-muted small mb-0">
-            Hệ thống tách bạch rõ 2 nhóm dịch vụ: <strong>Khám bệnh thú y (cần chọn Bác sĩ)</strong> và
-            <strong>Tắm, Cắt tỉa &amp; Spa Grooming (kiểm soát theo sức chứa khu Spa, không cần bác sĩ)</strong>.
-        </p>
+
+    <!-- 1. HERO BANNER: Hình ảnh thú cưng lớn, slogan thân thiện & nút Đặt lịch nổi bật -->
+    <div class="service-hero p-4 p-lg-5 mb-5 shadow-sm">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-white border mb-3 shadow-sm">
+                    <span class="badge rounded-pill bg-success">PET CARE &amp; VET CLINIC</span>
+                    <span class="small fw-semibold text-success">Đặt lịch theo khung 30 phút · Không lo chờ đợi</span>
+                </div>
+
+                <h1 class="display-6 fw-bold mb-3" style="line-height: 1.22;">
+                    Chăm sóc bé cưng, <span style="color: var(--cc-primary);">trọn vẹn yêu thương!</span>
+                </h1>
+
+                <p class="lead text-secondary mb-4" style="font-size: 1.08rem;">
+                    Khám sức khỏe cùng <strong>Bác sĩ Thú y chuyên khoa</strong> và thư giãn <strong>Spa &amp; Grooming</strong>
+                    trong không gian sạch sẽ, an toàn. Chọn dịch vụ, chọn khung giờ trống thời gian thực chỉ trong 1 phút.
+                </p>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                    <a th:href="@{/customer/booking}" class="btn btn-accent btn-lg px-4 py-2.5 rounded-pill shadow-sm">
+                        <i class="bi bi-calendar2-check-fill me-2"></i>Đặt lịch ngay →
+                    </a>
+                    <a href="#vet-services" class="btn btn-cuncung btn-lg px-4 py-2.5 rounded-pill">
+                        <i class="bi bi-heart-pulse me-1"></i>Khám bệnh thú y
+                    </a>
+                    <a href="#spa-services" class="btn btn-outline-success btn-lg px-4 py-2.5 rounded-pill bg-white">
+                        <i class="bi bi-scissors me-1"></i>Spa &amp; Grooming
+                    </a>
+                </div>
+
+                <!-- 3 Thông số nổi bật -->
+                <div class="row g-3 pt-2">
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2 bg-white rounded-3 p-2.5 border">
+                            <span class="fs-4">👨‍⚕️</span>
+                            <div class="lh-sm">
+                                <div class="fw-bold small">Bác sĩ chuyên khoa</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Chống trùng lịch 100%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2 bg-white rounded-3 p-2.5 border">
+                            <span class="fs-4">🛁</span>
+                            <div class="lh-sm">
+                                <div class="fw-bold small" th:text="${groomingResource != null ? 'Khu Spa (' + groomingResource.capacity + ' bàn/ca)' : 'Khu Spa tiêu chuẩn'}">Khu Spa (2 bàn/ca)</div>
+                                <div class="text-muted" style="font-size: 0.75rem;"
+                                     th:text="${groomingResource != null ? 'Mở cửa ' + groomingResource.openTime + ' – ' + groomingResource.closeTime : 'Mở cửa 08:00 – 18:00'}">
+                                    Mở cửa 08:00 – 18:00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2 bg-white rounded-3 p-2.5 border">
+                            <span class="fs-4">📋</span>
+                            <div class="lh-sm">
+                                <div class="fw-bold small">Bệnh án điện tử</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Lưu lịch sử khám &amp; đơn thuốc</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center">
+                <img th:src="@{/images/services/hero-pet-care.svg}"
+                     alt="Chăm sóc thú cưng Cún Cưng"
+                     class="service-hero-img">
+            </div>
+        </div>
     </div>
 
-    <!-- Nhóm 1: Khám bệnh thú y (VET_EXAM) -->
+    <!-- 2. BẠN ĐANG TÌM DỊCH VỤ NÀO? (2 Danh mục lớn tách biệt rõ nghiệp vụ) -->
     <div class="mb-5">
-        <h4 class="fw-bold text-success mb-3">
-            <i class="bi bi-heart-pulse-fill me-2"></i>1. Dịch vụ Khám bệnh Thú y (Bác sĩ chuyên khoa trực tiếp khám)
-        </h4>
+        <div class="text-center mb-4">
+            <span class="badge badge-vet rounded-pill px-3 py-1.5 mb-2">HAI NHÓM DỊCH VỤ CHUYÊN BIỆT</span>
+            <h3 class="fw-bold mb-1">Bạn đang tìm dịch vụ nào cho bé?</h3>
+            <p class="text-muted small mb-0">
+                Lựa chọn nhóm dịch vụ phù hợp — Hệ thống tự động kiểm tra lịch Bác sĩ hoặc công suất bàn Spa theo thời gian thực
+            </p>
+        </div>
+
         <div class="row g-4">
-            <div class="col-md-4" th:each="svc : ${vetServices}">
-                <div class="card card-hover h-100 p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge badge-vet px-3 py-2" th:text="${svc.serviceType.displayName}">Khám bệnh</span>
-                        <span class="small text-muted"><i class="bi bi-clock me-1"></i><span th:text="${svc.durationMinutes}">30</span> phút</span>
+            <!-- Nhóm 1: Khám bệnh thú y -->
+            <div class="col-lg-6">
+                <div class="category-choice-card vet-theme p-4 h-100 d-flex flex-column flex-sm-row align-items-center gap-4">
+                    <img th:src="@{/images/services/cat-vet-exam.svg}"
+                         alt="Khám bệnh thú y"
+                         class="category-choice-thumb">
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="badge badge-vet rounded-pill px-3 py-1">🩺 Khám bệnh thú y</span>
+                            <span class="badge bg-white text-success border">Bắt buộc chọn Bác sĩ</span>
+                        </div>
+                        <h4 class="fw-bold mb-1">Khám bệnh &amp; Tiêm phòng Thú y</h4>
+                        <p class="small text-secondary mb-3">
+                            Bác sĩ thú y trực tiếp thăm khám, tư vấn dinh dưỡng, tiêm vắc-xin và lập hồ sơ bệnh án điện tử theo dõi sau khám.
+                        </p>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a href="#vet-services" class="btn btn-cuncung btn-sm rounded-pill px-3">
+                                Xem <span th:text="${#lists.size(vetServices)}">3</span> dịch vụ khám →
+                            </a>
+                            <a th:if="${!#lists.isEmpty(vetServices)}"
+                               th:href="@{/customer/booking(serviceId=${vetServices[0].id})}"
+                               class="btn btn-outline-success btn-sm rounded-pill px-3 bg-white">
+                                Đặt lịch khám ngay
+                            </a>
+                        </div>
                     </div>
-                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
-                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả</p>
-                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
-                        <span class="price-tag" th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">150.000 đ</span>
-                        <a th:href="@{/customer/booking(serviceId=${svc.id})}" class="btn btn-cuncung btn-sm px-3">
-                            <i class="bi bi-calendar-plus me-1"></i>Đặt lịch khám
-                        </a>
+                </div>
+            </div>
+
+            <!-- Nhóm 2: Spa & Grooming -->
+            <div class="col-lg-6">
+                <div class="category-choice-card spa-theme p-4 h-100 d-flex flex-column flex-sm-row align-items-center gap-4">
+                    <img th:src="@{/images/services/cat-spa-grooming.svg}"
+                         alt="Spa & Grooming"
+                         class="category-choice-thumb">
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="badge badge-grooming rounded-pill px-3 py-1">🛁 Spa &amp; Grooming</span>
+                            <span th:if="${groomingResource != null}" class="badge bg-white text-dark border">
+                                <i class="bi bi-people-fill text-warning me-1"></i>Tối đa <span th:text="${groomingResource.capacity}">2</span> bé/khung giờ
+                            </span>
+                        </div>
+                        <h4 class="fw-bold mb-1">Tắm, Vệ sinh &amp; Cắt tỉa Làm đẹp</h4>
+                        <p class="small text-secondary mb-3">
+                            Tắm khử mùi 2 bước, vệ sinh tai móng, cạo lông mùa nóng và cắt tỉa tạo kiểu chuẩn phom tại khu Spa chuyên dụng.
+                        </p>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a href="#spa-services" class="btn btn-accent btn-sm rounded-pill px-3">
+                                Xem <span th:text="${#lists.size(groomingServices)}">3</span> gói Spa →
+                            </a>
+                            <a th:if="${!#lists.isEmpty(groomingServices)}"
+                               th:href="@{/customer/booking(serviceId=${groomingServices[0].id})}"
+                               class="btn btn-outline-dark btn-sm rounded-pill px-3 bg-white">
+                                Đặt lịch Spa ngay
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Nhóm 2: Dịch vụ Spa Grooming (GROOMING) -->
-    <div class="mb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold text-danger mb-0">
-                <i class="bi bi-scissors me-2"></i>2. Dịch vụ Tắm, Cắt tỉa &amp; Spa Grooming
-            </h4>
-            <span th:if="${groomingResource != null}" class="badge bg-warning text-dark px-3 py-2">
-                Khu phục vụ: <span th:text="${groomingResource.name}">Khu Spa</span> ·
-                Giờ mở cửa: <span th:text="${groomingResource.openTime} + ' – ' + ${groomingResource.closeTime}">08:00 – 18:00</span> ·
-                Sức chứa: <span th:text="${groomingResource.capacity}">2</span> chỗ đồng thời
-            </span>
+    <!-- 3. DANH SÁCH DỊCH VỤ NỔI BẬT (Thẻ dịch vụ có ảnh, mô tả ngắn 2 dòng, giá & thời lượng) -->
+
+    <!-- 3.1. Nhóm Khám bệnh Thú y (VET_EXAM) -->
+    <div id="vet-services" class="mb-5 pt-2">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <span class="badge badge-vet rounded-pill px-3 py-1 mb-2">NHÓM 1 · PHÒNG KHÁM THÚ Y</span>
+                <h3 class="fw-bold mb-1">
+                    <i class="bi bi-heart-pulse-fill text-success me-2"></i>Dịch vụ Khám bệnh Thú y
+                </h3>
+                <p class="text-muted small mb-0">
+                    Bác sĩ chuyên khoa trực tiếp thăm khám · Hệ thống khóa chống đặt trùng lịch Bác sĩ ở cùng khung giờ
+                </p>
+            </div>
+            <a th:href="@{/customer/booking}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                <i class="bi bi-calendar2-week me-1"></i>Xem khung giờ trống của Bác sĩ
+            </a>
         </div>
 
         <div class="row g-4">
-            <div class="col-md-4" th:each="svc : ${groomingServices}">
-                <div class="card card-hover h-100 p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge badge-grooming px-3 py-2" th:text="${svc.serviceType.displayName}">Spa Grooming</span>
-                        <span class="small text-muted"><i class="bi bi-clock me-1"></i><span th:text="${svc.durationMinutes}">60</span> phút</span>
+            <div class="col-md-6 col-lg-4" th:each="svc : ${vetServices}">
+                <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3.2. Nhóm Dịch vụ Spa & Grooming (GROOMING) -->
+    <div id="spa-services" class="mb-5 pt-2">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <span class="badge badge-grooming rounded-pill px-3 py-1 mb-2">NHÓM 2 · KHU VỰC SPA GROOMING</span>
+                <h3 class="fw-bold mb-1">
+                    <i class="bi bi-scissors me-2" style="color: var(--cc-accent);"></i>Dịch vụ Tắm, Cắt tỉa &amp; Spa Grooming
+                </h3>
+                <p class="text-muted small mb-0">
+                    Chăm sóc da lông nhẹ nhàng bằng sản phẩm chuyên dụng · Không yêu cầu chọn bác sĩ, kiểm soát theo sức chứa khu Spa
+                </p>
+            </div>
+
+            <div th:if="${groomingResource != null}" class="bg-white border rounded-pill px-3 py-2 small shadow-sm">
+                <i class="bi bi-shop text-success me-1"></i>
+                <strong th:text="${groomingResource.name}">Khu Spa Cún Cưng</strong> ·
+                <span class="text-muted">Mở cửa:</span>
+                <strong th:text="${groomingResource.openTime} + ' – ' + ${groomingResource.closeTime}">08:00 – 18:00</strong> ·
+                <span class="badge bg-warning text-dark ms-1">
+                    Sức chứa: <span th:text="${groomingResource.capacity}">2</span> chỗ đồng thời
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="svc : ${groomingServices}">
+                <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. QUY TRÌNH ĐẶT LỊCH 4 BƯỚC TRỰC QUAN -->
+    <div class="mb-5 py-4 px-3 px-lg-4 rounded-4" style="background-color: var(--cc-mint-soft); border: 1px solid #cfe6d8;">
+        <div class="text-center mb-4">
+            <span class="badge bg-success rounded-pill px-3 py-1.5 mb-2">ĐẶT LỊCH NHANH CHÓNG</span>
+            <h3 class="fw-bold mb-1">Quy trình đặt lịch chăm sóc tại Cún Cưng</h3>
+            <p class="text-muted small mb-0">Chỉ với 4 bước đơn giản để giữ chỗ trước cho bé cưng mà không phải chờ đợi</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <div class="booking-step-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="booking-step-number">1</span>
+                        <i class="bi bi-list-check fs-3 text-success"></i>
                     </div>
-                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
-                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả</p>
-                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
-                        <span class="price-tag" th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">180.000 đ</span>
-                        <a th:href="@{/customer/booking(serviceId=${svc.id})}" class="btn btn-accent btn-sm px-3">
-                            <i class="bi bi-calendar2-heart me-1"></i>Đặt lịch Spa
-                        </a>
+                    <h6 class="fw-bold mb-1">Chọn Dịch vụ</h6>
+                    <p class="small text-secondary mb-0">
+                        Chọn gói <strong>Khám bệnh thú y</strong> hoặc <strong>Spa Grooming</strong> phù hợp với nhu cầu và thời lượng (30 – 90 phút).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="booking-step-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="booking-step-number">2</span>
+                        <i class="bi bi-hearts fs-3 text-danger"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1">Chọn Thú cưng</h6>
+                    <p class="small text-secondary mb-0">
+                        Chọn bé cưng trong hồ sơ cá nhân của bạn để Bác sĩ và nhân viên Spa nắm rõ giống loài, cân nặng &amp; lưu ý riêng.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="booking-step-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="booking-step-number">3</span>
+                        <i class="bi bi-clock-history fs-3" style="color: var(--cc-accent);"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1">Chọn Bác sĩ / Khung giờ</h6>
+                    <p class="small text-secondary mb-0">
+                        Chọn Bác sĩ phụ trách (đối với Khám bệnh) hoặc Khu Spa và xem sơ đồ các khung giờ 30 phút còn trống trong ngày.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="booking-step-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="booking-step-number">4</span>
+                        <i class="bi bi-patch-check-fill fs-3 text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1">Xác nhận Lịch hẹn</h6>
+                    <p class="small text-secondary mb-0">
+                        Ghi chú triệu chứng hoặc kiểu cắt tỉa mong muốn và bấm xác nhận. Bạn có thể theo dõi trạng thái lịch hẹn mọi lúc.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. VÌ SAO CHỌN CÚN CƯNG? & ĐỘI NGŨ BÁC SĨ CHUYÊN KHOA -->
+    <div class="mb-5">
+        <div class="row g-4 align-items-stretch">
+            <!-- Cột trái: 4 Lý do chọn Cún Cưng -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <span class="badge badge-vet rounded-pill px-3 py-1.5 mb-2 align-self-start">CAM KẾT CHẤT LƯỢNG</span>
+                    <h4 class="fw-bold mb-3">Vì sao khách hàng tin chọn Cún Cưng?</h4>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="why-us-icon"><i class="bi bi-person-check-fill"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Đội ngũ Bác sĩ có chứng chỉ hành nghề</h6>
+                            <p class="small text-secondary mb-0">Tận tâm thăm khám nội khoa, ngoại khoa, da liễu và tư vấn phác đồ tiêm phòng rõ ràng.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="why-us-icon"><i class="bi bi-calendar2-range-fill"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Đặt lịch thông minh · Không trùng giờ</h6>
+                            <p class="small text-secondary mb-0">Kiểm tra khung giờ trống thời gian thực, khóa chống trùng lịch Bác sĩ và kiểm soát số bàn Spa.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="why-us-icon"><i class="bi bi-droplet-half"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Quy trình Spa sạch sẽ &amp; nhẹ nhàng</h6>
+                            <p class="small text-secondary mb-0">Sử dụng sữa tắm thảo mộc khử mùi, khử trùng bàn cắt tỉa sau mỗi ca phục vụ.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <div class="why-us-icon"><i class="bi bi-journal-medical"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Minh bạch chi phí &amp; Hồ sơ sức khỏe</h6>
+                            <p class="small text-secondary mb-0">Giá niêm yết rõ ràng, lưu trữ toàn bộ chẩn đoán, đơn thuốc và ngày tái khám trực tuyến.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Đội ngũ Bác sĩ Thú y (dữ liệu thực từ DB) -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <span class="badge badge-grooming rounded-pill px-3 py-1.5 mb-1">ĐỘI NGŨ BÁC SĨ THÚ Y</span>
+                            <h4 class="fw-bold mb-0">Bác sĩ trực tiếp phụ trách Khám bệnh</h4>
+                        </div>
+                        <span class="small text-muted">
+                            <i class="bi bi-clock me-1"></i>Ca sáng 08:00–12:00 · Ca chiều 13:30–17:30
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6" th:each="doc : ${doctors}">
+                            <div class="p-3 rounded-4 border h-100 d-flex flex-column" style="background-color: #fbfdfc;">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <h6 class="fw-bold text-success mb-1" th:text="${doc.user.fullName}">BS. Nguyễn Quang Minh</h6>
+                                        <div class="small fw-semibold text-dark" th:text="${doc.specialization}">Nội khoa &amp; Tiêm phòng</div>
+                                    </div>
+                                    <span class="badge badge-vet rounded-pill"
+                                          th:text="${doc.yearsOfExperience} + ' năm KN'">8 năm KN</span>
+                                </div>
+
+                                <p class="small text-secondary flex-grow-1 mb-2" th:text="${doc.bio}">
+                                    Tiểu sử bác sĩ chuyên khoa thú y...
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                                    <span class="small text-muted">
+                                        <i class="bi bi-award text-warning me-1"></i>
+                                        <code th:text="${doc.licenseNumber}">CCHN-TY-2018-015</code>
+                                    </span>
+                                    <a th:href="@{/customer/booking(doctorId=${doc.id})}"
+                                       class="btn btn-cuncung btn-sm rounded-pill px-3">
+                                        Đặt lịch BS →
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- 6. ĐÁNH GIÁ KHÁCH HÀNG & HÌNH ẢNH THÚ CƯNG -->
+    <div class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge badge-grooming rounded-pill px-3 py-1.5 mb-2">KHÁCH HÀNG NÓI GÌ VỀ CÚN CƯNG</span>
+            <h3 class="fw-bold mb-1">Niềm vui của các bé cưng sau mỗi lần đến Shop</h3>
+            <p class="text-muted small mb-0">Hơn 500+ lượt đặt lịch khám sức khỏe và làm đẹp thú cưng hài lòng tại TP.HCM</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="review-card shadow-sm d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="@{/images/pets/poodle-tiny.jpg}"
+                             alt="Bé Milo"
+                             class="review-pet-avatar"
+                             onerror="this.onerror=null;this.src='/images/pets/default-dog.svg';">
+                        <div>
+                            <div class="fw-bold">Anh Lê Hoàng Nam &amp; Bé Milo</div>
+                            <div class="small text-muted">Poodle Toy · Dịch vụ Khám tổng quát</div>
+                        </div>
+                    </div>
+                    <div class="text-warning small mb-2">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="small text-secondary mb-0 flex-grow-1">
+                        "Đặt lịch khám online cho bé Milo rất tiện, chọn trước BS. Minh lúc 09:00 nên tới nơi được khám ngay không phải đợi. Bác sĩ khám kỹ và có lưu bệnh án điện tử trên web để mình tiện theo dõi đơn thuốc."
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card shadow-sm d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="@{/images/pets/corgi-pembroke.jpg}"
+                             alt="Bé Bơ"
+                             class="review-pet-avatar"
+                             onerror="this.onerror=null;this.src='/images/pets/default-dog.svg';">
+                        <div>
+                            <div class="fw-bold">Chị Phạm Thu Hà &amp; Bé Bơ</div>
+                            <div class="small text-muted">Corgi Pembroke · Tiêm phòng &amp; Tắm Spa</div>
+                        </div>
+                    </div>
+                    <div class="text-warning small mb-2">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="small text-secondary mb-0 flex-grow-1">
+                        "Khu Spa giới hạn 2 bé mỗi khung giờ nên nhân viên chăm sóc cho Bơ rất kỹ, sấy lông bông mượt và thơm cực lâu. Bảng giá niêm yết rõ ràng ngay từ lúc đặt lịch."
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-card shadow-sm d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img th:src="@{/images/pets/default-cat.svg}"
+                             alt="Bé Tuyết"
+                             class="review-pet-avatar">
+                        <div>
+                            <div class="fw-bold">Bé Tuyết &amp; Bé Miu</div>
+                            <div class="small text-muted">Mèo Ba Tư · Combo Tắm + Cắt tỉa Spa</div>
+                        </div>
+                    </div>
+                    <div class="text-warning small mb-2">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="small text-secondary mb-0 flex-grow-1">
+                        "Lông bé Tuyết khá dài dễ rối nhưng các bạn Groomer chải gỡ rối và cắt tỉa gọn vùng bụng, bàn chân rất khéo. Bé đi Spa về ngoan và sạch sẽ hẳn."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. BANNER CTA ĐẶT LỊCH CUỐI TRANG -->
+    <div class="cta-booking-banner p-4 p-lg-5 shadow-sm text-center text-lg-start">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 mb-2 fw-bold">
+                    <i class="bi bi-stars me-1"></i>CHĂM SÓC THÚ CƯNG CHUYÊN NGHIỆP
+                </span>
+                <h3 class="fw-bold text-white mb-2">Đặt lịch chăm sóc cho bé ngay hôm nay!</h3>
+                <p class="mb-0 text-white-50">
+                    Chọn dịch vụ, chọn bác sĩ hoặc khung giờ Spa còn trống và để Cún Cưng chăm sóc người bạn nhỏ của bạn chu đáo nhất.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a th:href="@{/customer/booking}" class="btn btn-accent btn-lg px-4 py-3 rounded-pill shadow">
+                    <i class="bi bi-calendar2-heart-fill me-2"></i>Đặt lịch ngay →
+                </a>
+            </div>
+        </div>
+    </div>
+
 </section>
 </body>
 </html>
-

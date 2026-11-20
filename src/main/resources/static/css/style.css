@@ -1,19 +1,23 @@
 /* =====================================================================
    Cún Cưng – Pet Care & Veterinary Booking System
+   Phong cách: Modern Pet Care – Friendly – Clean – Premium
    Bảng màu chủ đạo:
-   - Kem ấm (Background) : #FFFBF5
-   - Xanh lá thú y       : #1B7A58
-   - Cam san hô điểm nhấn: #F07148
+   - Kem ấm (Background) : #FFF8EF
+   - Xanh lá thú y       : #176B50
+   - Xanh nhạt (Mint)    : #EAF5EC
+   - Cam san hô điểm nhấn: #FF895C
+   - Xanh than (Text)    : #263B35
    ===================================================================== */
 
 :root {
-    --cc-bg-cream: #fffbf5;
-    --cc-primary: #1b7a58;
-    --cc-primary-dark: #135a40;
-    --cc-accent: #f07148;
+    --cc-bg-cream: #fff8ef;
+    --cc-primary: #176b50;
+    --cc-primary-dark: #11523d;
+    --cc-accent: #ff895c;
+    --cc-accent-dark: #e06a3e;
     --cc-accent-soft: #fff0ea;
-    --cc-mint-soft: #eaf6f0;
-    --cc-text-main: #21302b;
+    --cc-mint-soft: #eaf5ec;
+    --cc-text-main: #263b35;
 }
 
 body {
@@ -40,11 +44,16 @@ main {
     letter-spacing: -0.3px;
 }
 
+.text-accent-dark {
+    color: #c9562c;
+}
+
 .btn-cuncung {
     background-color: var(--cc-primary);
     color: #ffffff;
     border-color: var(--cc-primary);
     font-weight: 600;
+    transition: all 0.2s ease;
 }
 
 .btn-cuncung:hover,
@@ -52,6 +61,7 @@ main {
     background-color: var(--cc-primary-dark);
     border-color: var(--cc-primary-dark);
     color: #ffffff;
+    transform: translateY(-1px);
 }
 
 .btn-accent {
@@ -59,33 +69,245 @@ main {
     color: #ffffff;
     border-color: var(--cc-accent);
     font-weight: 600;
+    transition: all 0.2s ease;
 }
 
 .btn-accent:hover,
 .btn-accent:focus {
-    background-color: #d95d35;
-    border-color: #d95d35;
+    background-color: var(--cc-accent-dark);
+    border-color: var(--cc-accent-dark);
     color: #ffffff;
+    transform: translateY(-1px);
 }
 
 .hero-banner {
-    background: linear-gradient(135deg, #eaf6f0 0%, #fff0ea 100%);
+    background: linear-gradient(135deg, #eaf5ec 0%, #fff8ef 55%, #fff0ea 100%);
+    border-radius: 1.5rem;
+    border: 1px solid #d4eadc;
+}
+
+.service-hero {
+    background: linear-gradient(135deg, #eaf5ec 0%, #fff8ef 60%, #ffefe6 100%);
+    border-radius: 1.5rem;
+    border: 1px solid #cfe7d9;
+    position: relative;
+    overflow: hidden;
+}
+
+.service-hero-img {
+    width: 100%;
+    max-width: 490px;
+    height: auto;
     border-radius: 1.25rem;
-    border: 1px solid #d7ece2;
+    display: block;
+    margin: 0 auto;
 }
 
 .card-hover {
-    border: 1px solid #ece7df;
-    border-radius: 1rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    border: 1px solid #ece5dc;
+    border-radius: 1.15rem;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     background: #ffffff;
 }
 
 .card-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(27, 122, 88, 0.09);
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(23, 107, 80, 0.11);
+    border-color: #cfe6d8;
 }
 
+/* =====================================================================
+   Service Category Choice Cards (Khám bệnh Thú y vs Spa & Grooming)
+   ===================================================================== */
+.category-choice-card {
+    border-radius: 1.25rem;
+    border: 1.5px solid #dbece1;
+    background: #ffffff;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+}
+
+.category-choice-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(23, 107, 80, 0.12);
+}
+
+.category-choice-card.vet-theme {
+    background: linear-gradient(145deg, #ffffff 0%, #f1f9f4 100%);
+    border-color: #c8e5d3;
+}
+
+.category-choice-card.spa-theme {
+    background: linear-gradient(145deg, #ffffff 0%, #fff5ee 100%);
+    border-color: #f6d5c4;
+}
+
+.category-choice-thumb {
+    width: 128px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 1rem;
+    flex-shrink: 0;
+}
+
+/* =====================================================================
+   Service Cards (Thẻ Dịch vụ Khám & Spa có ảnh đại diện)
+   ===================================================================== */
+.service-card-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--cc-mint-soft);
+    border-bottom: 1px solid #eef2ef;
+}
+
+.service-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-card-img {
+    transform: scale(1.05);
+}
+
+.service-card-badges {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    pointer-events: none;
+}
+
+.service-duration-pill {
+    position: absolute;
+    bottom: 0.65rem;
+    right: 0.75rem;
+    background: rgba(38, 59, 53, 0.85);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+}
+
+.service-card-title {
+    color: var(--cc-text-main);
+    font-size: 1.12rem;
+    line-height: 1.35;
+}
+
+.service-card-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.7rem;
+    line-height: 1.35rem;
+}
+
+.badge-vet {
+    background-color: #eaf5ec;
+    color: #176b50;
+    font-weight: 700;
+    border: 1px solid #c3e2cf;
+}
+
+.badge-grooming {
+    background-color: #fff0ea;
+    color: #c95227;
+    font-weight: 700;
+    border: 1px solid #f7cdb9;
+}
+
+.badge-popular {
+    background-color: #ff895c;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.73rem;
+}
+
+/* =====================================================================
+   4-Step Booking Process, Why Choose Us, Reviews & Bottom CTA
+   ===================================================================== */
+.booking-step-card {
+    background: #ffffff;
+    border: 1px solid #e3ede7;
+    border-radius: 1.15rem;
+    padding: 1.35rem;
+    position: relative;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(23, 107, 80, 0.08);
+}
+
+.booking-step-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--cc-mint-soft);
+    color: var(--cc-primary);
+    font-weight: 800;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #c4e3d0;
+}
+
+.why-us-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 1rem;
+    background-color: var(--cc-mint-soft);
+    color: var(--cc-primary);
+    font-size: 1.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.review-card {
+    background: #ffffff;
+    border: 1px solid #ece5dc;
+    border-radius: 1.15rem;
+    padding: 1.35rem;
+    height: 100%;
+}
+
+.review-pet-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cc-accent);
+    background-color: var(--cc-mint-soft);
+}
+
+.cta-booking-banner {
+    background: linear-gradient(135deg, #176b50 0%, #11523d 100%);
+    color: #ffffff;
+    border-radius: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* =====================================================================
+   Pet Cards & Admin Pet Thumbnails
+   ===================================================================== */
 .pet-card {
     cursor: pointer;
 }
@@ -137,22 +359,10 @@ main {
     background-color: var(--cc-mint-soft);
 }
 
-.badge-vet {
-    background-color: #e6f4ee;
-    color: #135a40;
-    font-weight: 600;
-}
-
-.badge-grooming {
-    background-color: #fff0ea;
-    color: #c44c27;
-    font-weight: 600;
-}
-
 .price-tag {
     color: var(--cc-accent);
-    font-weight: 700;
-    font-size: 1.1rem;
+    font-weight: 800;
+    font-size: 1.15rem;
 }
 
 .sidebar-nav .nav-link {
@@ -183,4 +393,3 @@ main {
 .footer-cuncung a:hover {
     color: #ffffff;
 }
-

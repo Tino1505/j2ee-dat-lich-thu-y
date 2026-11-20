@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Fragment hiển thị hình ảnh dịch vụ có fallback thông minh theo mã dịch vụ & nhóm dịch vụ -->
+<img th:fragment="serviceImage(svc)"
+     class="service-card-img"
+     th:src="@{${(svc.imageUrl != null and !#strings.isEmpty(#strings.trim(svc.imageUrl)))
+        ? svc.imageUrl
+        : (svc.code == 'VET_GENERAL' ? '/images/services/vet-general.svg'
+            : (svc.code == 'VET_VACCINE' ? '/images/services/vet-vaccine.svg'
+                : (svc.code == 'VET_DERMA' ? '/images/services/vet-derma.svg'
+                    : (svc.code == 'GRM_BATH' ? '/images/services/grm-bath.svg'
+                        : (svc.code == 'GRM_FULL_SPA' ? '/images/services/grm-full-spa.svg'
+                            : (svc.code == 'GRM_SHAVE' ? '/images/services/grm-shave.svg'
+                                : (svc.serviceType.name() == 'VET_EXAM'
+                                    ? '/images/services/default-vet.svg'
+                                    : '/images/services/default-grooming.svg')))))))}}"
+     th:alt="${svc.name}"
+     onerror="this.onerror=null;this.src='/images/services/default-vet.svg';">
+
+<!-- Fragment Thẻ Dịch vụ chuẩn Modern Pet Care -->
+<div th:fragment="serviceCard(svc)" class="card card-hover service-card h-100 overflow-hidden d-flex flex-column">
+    <div class="service-card-img-wrap">
+        <img th:replace="~{layout/fragments/service-card :: serviceImage(${svc})}">
+
+        <!-- Nhãn phân loại & điểm nhấn góc trên ảnh -->
+        <div class="service-card-badges">
+            <span class="badge rounded-pill px-3 py-2 shadow-sm"
+                  th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}">
+                <i class="bi me-1"
+                   th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'bi-heart-pulse-fill' : 'bi-sparkles'}"></i>
+                <span th:text="${svc.serviceType.displayName}">Khám bệnh</span>
+            </span>
+
+            <span th:if="${svc.code == 'VET_GENERAL' or svc.code == 'GRM_BATH' or svc.code == 'GRM_FULL_SPA'}"
+                  class="badge rounded-pill badge-popular px-2.5 py-1.5 shadow-sm">
+                <i class="bi bi-star-fill me-1"></i>Yêu thích
+            </span>
+        </div>
+
+        <!-- Thời lượng ở góc dưới phải ảnh -->
+        <span class="service-duration-pill">
+            <i class="bi bi-clock-history me-1"></i><span th:text="${svc.durationMinutes}">30</span> phút
+        </span>
+    </div>
+
+    <div class="card-body p-4 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-semibold"
+                  th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'text-success' : 'text-accent-dark'}">
+                <i class="bi me-1"
+                   th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'bi-person-badge' : 'bi-shop-window'}"></i>
+                <span th:text="${svc.serviceType.name() == 'VET_EXAM' ? 'Bác sĩ chuyên khoa trực tiếp khám' : 'Phục vụ tại Khu Spa Cún Cưng'}">
+                    Bác sĩ chuyên khoa
+                </span>
+            </span>
+        </div>
+
+        <h5 class="fw-bold mb-2 service-card-title" th:text="${svc.name}">Tên dịch vụ</h5>
+
+        <p class="small text-secondary service-card-desc flex-grow-1 mb-3"
+           th:title="${svc.description}"
+           th:text="${svc.description}">
+            Mô tả ngắn gọn dịch vụ chăm sóc thú cưng...
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+            <div>
+                <div class="text-muted" style="font-size: 0.72rem;">Chi phí trọn gói</div>
+                <span class="price-tag fs-5"
+                      th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</span>
+            </div>
+
+            <a th:href="@{/customer/booking(serviceId=${svc.id})}"
+               class="btn btn-sm px-3 py-2 rounded-pill fw-semibold"
+               th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'btn-cuncung' : 'btn-accent'}">
+                <i class="bi me-1"
+                   th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'bi-calendar2-plus' : 'bi-calendar2-heart'}"></i>
+                <span th:text="${svc.serviceType.name() == 'VET_EXAM' ? 'Đặt lịch khám' : 'Đặt lịch Spa'}">Đặt lịch ngay</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+

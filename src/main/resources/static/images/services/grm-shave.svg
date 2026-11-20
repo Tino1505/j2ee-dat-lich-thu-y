@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Cạo lông vệ sinh và Dưỡng lông chuyên sâu">
+  <defs>
+    <linearGradient id="gsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3E8"/>
+      <stop offset="100%" stop-color="#EAF5EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#gsBg)"/>
+  <circle cx="72" cy="58" r="48" fill="#FFE0CC" opacity="0.55"/>
+  <circle cx="332" cy="196" r="56" fill="#D1EADD" opacity="0.6"/>
+
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#F5C4AB" stroke-width="3"/>
+
+  <!-- Cute White Persian Cat Groomed -->
+  <g transform="translate(128, 54)">
+    <polygon points="36,42 28,12 58,28" fill="#E8DDD3" stroke="#CBB9A8" stroke-width="2"/>
+    <polygon points="104,42 112,12 82,28" fill="#E8DDD3" stroke="#CBB9A8" stroke-width="2"/>
+    <ellipse cx="70" cy="58" rx="38" ry="34" fill="#FFFDF9" stroke="#D9CBBF" stroke-width="2"/>
+    <circle cx="54" cy="54" r="5" fill="#263B35"/>
+    <circle cx="86" cy="54" r="5" fill="#263B35"/>
+    <circle cx="52.5" cy="52.5" r="1.7" fill="#FFFFFF"/>
+    <circle cx="84.5" cy="52.5" r="1.7" fill="#FFFFFF"/>
+    <polygon points="66,61 74,61 70,66" fill="#FF895C"/>
+    <path d="M62 70 Q70 76 78 70" fill="none" stroke="#263B35" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Neat Cape -->
+    <path d="M38 118 C38 92, 102 92, 102 118 L106 136 L34 136 Z" fill="#176B50"/>
+    <path d="M52 98 Q70 110 88 98" fill="none" stroke="#FF895C" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sparkle Stars -->
+  <path d="M275 52 L279 64 L291 68 L279 72 L275 84 L271 72 L259 68 L271 64 Z" fill="#FF895C"/>
+  <path d="M115 72 L117.5 80 L125.5 82.5 L117.5 85 L115 93 L112.5 85 L104.5 82.5 L112.5 80 Z" fill="#176B50"/>
+</svg>
+

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Tiêm phòng vắc-xin thú cưng">
+  <defs>
+    <linearGradient id="vvBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E1F3EC"/>
+      <stop offset="100%" stop-color="#FFF8EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#vvBg)"/>
+  <circle cx="65" cy="52" r="50" fill="#CBE7DC" opacity="0.5"/>
+  <circle cx="340" cy="200" r="60" fill="#FFE4D6" opacity="0.55"/>
+
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#BBE0CA" stroke-width="3"/>
+
+  <!-- Cute Cat & Puppy Shield -->
+  <g transform="translate(128, 56)">
+    <polygon points="34,42 26,12 56,28" fill="#7E97A6"/>
+    <polygon points="102,42 110,12 80,28" fill="#7E97A6"/>
+    <ellipse cx="68" cy="58" rx="38" ry="34" fill="#93ABB9"/>
+    <ellipse cx="68" cy="68" rx="20" ry="14" fill="#EBF2F6"/>
+    <circle cx="52" cy="53" r="5" fill="#263B35"/>
+    <circle cx="84" cy="53" r="5" fill="#263B35"/>
+    <circle cx="50.5" cy="51.5" r="1.7" fill="#FFFFFF"/>
+    <circle cx="82.5" cy="51.5" r="1.7" fill="#FFFFFF"/>
+    <polygon points="64,61 72,61 68,66" fill="#FF895C"/>
+    <path d="M60 70 Q68 76 76 70" fill="none" stroke="#263B35" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M38 118 C38 92, 98 92, 98 118 L102 134 L34 134 Z" fill="#93ABB9"/>
+  </g>
+
+  <!-- Protection Shield & Syringe Icon -->
+  <g transform="translate(248, 118)">
+    <path d="M36 8 L64 18 V42 C64 62, 36 74, 36 74 C36 74, 8 62, 8 42 V18 Z" fill="#176B50" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M26 41 L33 48 L48 33" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+

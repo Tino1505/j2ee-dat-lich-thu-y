@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Khám tổng quát và Tư vấn sức khỏe">
+  <defs>
+    <linearGradient id="vgBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5F4EB"/>
+      <stop offset="100%" stop-color="#F6FBF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#vgBg)"/>
+  <circle cx="345" cy="42" r="55" fill="#CDE8D8" opacity="0.5"/>
+  <circle cx="52" cy="210" r="65" fill="#CDE8D8" opacity="0.45"/>
+
+  <!-- Main Illustration Card -->
+  <circle cx="200" cy="122" r="78" fill="#FFFFFF" stroke="#BBE0CA" stroke-width="3"/>
+
+  <!-- Cute Dog on Exam Table -->
+  <g transform="translate(132, 56)">
+    <ellipse cx="32" cy="40" rx="15" ry="28" transform="rotate(-15 32 40)" fill="#D98854"/>
+    <ellipse cx="104" cy="40" rx="15" ry="28" transform="rotate(15 104 40)" fill="#D98854"/>
+    <circle cx="68" cy="54" r="38" fill="#F4B27E"/>
+    <ellipse cx="68" cy="67" rx="21" ry="15" fill="#FFF8EF"/>
+    <circle cx="53" cy="49" r="5" fill="#263B35"/>
+    <circle cx="83" cy="49" r="5" fill="#263B35"/>
+    <circle cx="54.5" cy="47.5" r="1.7" fill="#FFFFFF"/>
+    <circle cx="84.5" cy="47.5" r="1.7" fill="#FFFFFF"/>
+    <ellipse cx="68" cy="59" rx="7" ry="5" fill="#263B35"/>
+    <path d="M59 68 Q68 75 77 68" fill="none" stroke="#263B35" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Body & Heartbeat Stethoscope -->
+    <path d="M36 116 C36 90, 100 90, 100 116 L104 134 L32 134 Z" fill="#F4B27E"/>
+    <path d="M52 102 Q68 118 84 102" fill="none" stroke="#176B50" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="68" cy="118" r="8" fill="#FF895C" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+
+  <!-- Heartbeat Pulse Badge -->
+  <g transform="translate(254, 42)">
+    <rect x="0" y="0" width="84" height="38" rx="19" fill="#176B50"/>
+    <polyline points="14,19 26,19 32,10 40,28 47,15 53,19 70,19" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+

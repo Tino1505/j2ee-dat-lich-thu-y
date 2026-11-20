@@ -3,11 +3,56 @@
       th:replace="~{layout/customer :: layout('Đặt lịch Khám bệnh & Spa Grooming', ~{::section})}">
 <body>
 <section>
-    <div class="mb-3">
-        <h4 class="fw-bold mb-1">📅 Đặt lịch hẹn Đến Shop (Khám bệnh &amp; Spa Grooming)</h4>
-        <p class="text-muted small mb-0">
-            Hệ thống kiểm tra khung giờ trống thời gian thực (bước 30 phút) và khóa bi quan chống đặt trùng lịch đồng thời.
-        </p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">📅 Đặt lịch hẹn Đến Shop (Khám bệnh &amp; Spa Grooming)</h4>
+            <p class="text-muted small mb-0">
+                Hệ thống kiểm tra khung giờ trống thời gian thực (bước 30 phút) và khóa bi quan chống đặt trùng lịch đồng thời.
+            </p>
+        </div>
+        <a th:href="@{/services}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Xem bảng dịch vụ
+        </a>
+    </div>
+
+    <!-- Thanh quy trình 4 bước đặt lịch -->
+    <div class="row g-2 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
+                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">1</span>
+                <div class="small lh-sm">
+                    <div class="fw-bold">Chọn dịch vụ</div>
+                    <div class="text-muted" style="font-size: 0.73rem;">Khám bệnh / Spa</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
+                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">2</span>
+                <div class="small lh-sm">
+                    <div class="fw-bold">Chọn thú cưng</div>
+                    <div class="text-muted" style="font-size: 0.73rem;">Hồ sơ bé cưng</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
+                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">3</span>
+                <div class="small lh-sm">
+                    <div class="fw-bold">Bác sĩ &amp; Giờ hẹn</div>
+                    <div class="text-muted" style="font-size: 0.73rem;">Khung 30 phút trống</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
+                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">4</span>
+                <div class="small lh-sm">
+                    <div class="fw-bold">Xác nhận</div>
+                    <div class="text-muted" style="font-size: 0.73rem;">Hoàn tất đặt lịch</div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div th:if="${!user.phoneVerified}" class="alert alert-warning d-flex justify-content-between align-items-center">

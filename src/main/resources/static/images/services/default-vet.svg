@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Dịch vụ Khám bệnh Thú y">
+  <rect width="400" height="250" fill="#EAF5EC"/>
+  <circle cx="200" cy="125" r="76" fill="#FFFFFF" stroke="#BBE0CA" stroke-width="3"/>
+  <circle cx="200" cy="125" r="36" fill="#176B50"/>
+  <path d="M200 105 V145 M180 125 H220" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+</svg>
+

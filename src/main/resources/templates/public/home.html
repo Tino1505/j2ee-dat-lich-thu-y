@@ -89,41 +89,21 @@
 
     <!-- Khu vực 3: Dịch vụ Khám bệnh thú y & Spa Grooming -->
     <div id="sec-services" class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
             <div>
                 <h3 class="fw-bold mb-0">🩺 Dịch vụ Đặt lịch Đến Shop (Khám bệnh &amp; Spa Grooming)</h3>
                 <p class="text-muted small mb-0">
                     Khám bệnh thú y có Bác sĩ chuyên khoa phụ trách · Dịch vụ Tắm, Cắt tỉa &amp; Spa kiểm soát theo số chỗ khu Grooming
                 </p>
             </div>
+            <a th:href="@{/services}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                Xem chi tiết Khám &amp; Spa →
+            </a>
         </div>
 
         <div class="row g-4">
             <div class="col-md-6 col-lg-4" th:each="svc : ${services}">
-                <div class="card card-hover h-100 p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge px-3 py-2"
-                              th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
-                              th:text="${svc.serviceType.displayName}">
-                            Khám bệnh thú y
-                        </span>
-                        <span class="small text-muted">
-                            <i class="bi bi-stopwatch me-1"></i><span th:text="${svc.durationMinutes}">30</span> phút
-                        </span>
-                    </div>
-
-                    <h5 class="fw-bold mb-2" th:text="${svc.name}">Tên dịch vụ</h5>
-                    <p class="small text-secondary flex-grow-1 mb-3" th:text="${svc.description}">Mô tả dịch vụ</p>
-
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
-                        <span class="price-tag"
-                              th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">150.000 đ</span>
-                        <span class="small text-muted"
-                              th:text="${svc.serviceType.name() == 'VET_EXAM' ? '👨‍⚕️ Chọn bác sĩ' : '🛁 Khu Spa (2 chỗ/khung)'}">
-                            Chọn bác sĩ
-                        </span>
-                    </div>
-                </div>
+                <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
             </div>
         </div>
     </div>

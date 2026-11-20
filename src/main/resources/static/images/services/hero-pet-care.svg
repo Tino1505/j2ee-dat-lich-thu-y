@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" width="600" height="420" role="img" aria-label="Chăm sóc thú cưng Cún Cưng">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAF5EC"/>
+      <stop offset="60%" stop-color="#FFF8EF"/>
+      <stop offset="100%" stop-color="#FFEFE7"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF895C"/>
+      <stop offset="100%" stop-color="#F06A3B"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D8463"/>
+      <stop offset="100%" stop-color="#176B50"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#176B50" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Soft background card -->
+  <rect width="600" height="420" rx="28" fill="url(#heroBg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="480" cy="95" r="78" fill="#D5EDE0" opacity="0.55"/>
+  <circle cx="115" cy="315" r="65" fill="#FFE2D4" opacity="0.6"/>
+  <circle cx="300" cy="215" r="155" fill="#FFFFFF" stroke="#D5EDE0" stroke-width="3" filter="url(#softShadow)"/>
+
+  <!-- Vet Cross Badge Top Right -->
+  <g transform="translate(455, 45)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="96" height="44" rx="22" fill="#FFFFFF" stroke="#D5EDE0" stroke-width="1.5"/>
+    <circle cx="24" cy="22" r="14" fill="url(#greenGrad)"/>
+    <path d="M24 15 V29 M17 22 H31" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <text x="44" y="20" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#176B50">CHUYÊN KHOA</text>
+    <text x="44" y="32" font-family="Segoe UI, sans-serif" font-size="10" font-weight="600" fill="#647A73">Thú y &amp; Spa</text>
+  </g>
+
+  <!-- Cute Golden/Corgi Dog (Left side of center circle) -->
+  <g transform="translate(155, 108)">
+    <!-- Ears -->
+    <ellipse cx="38" cy="48" rx="22" ry="40" transform="rotate(-18 38 48)" fill="#E08B55"/>
+    <ellipse cx="132" cy="48" rx="22" ry="40" transform="rotate(18 132 48)" fill="#E08B55"/>
+    <ellipse cx="40" cy="50" rx="12" ry="25" transform="rotate(-18 40 50)" fill="#F9C9A7"/>
+    <ellipse cx="130" cy="50" rx="12" ry="25" transform="rotate(18 130 50)" fill="#F9C9A7"/>
+    <!-- Body -->
+    <path d="M35 155 C35 115, 135 115, 135 155 L142 205 C142 215, 28 215, 28 205 Z" fill="#F2A66B"/>
+    <path d="M58 145 C58 130, 112 130, 112 145 L116 205 L54 205 Z" fill="#FFF8EF"/>
+    <!-- Stethoscope / Collar -->
+    <path d="M46 142 Q85 162 124 142" fill="none" stroke="#176B50" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="85" cy="166" r="11" fill="url(#accentGrad)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M85 161 C82 158, 78 161, 81 165 L85 170 L89 165 C92 161, 88 158, 85 161 Z" fill="#FFFFFF"/>
+    <!-- Head -->
+    <circle cx="85" cy="82" r="56" fill="#F5B17B"/>
+    <!-- White blaze & muzzle -->
+    <path d="M85 35 C76 55, 73 72, 85 88 C97 72, 94 55, 85 35 Z" fill="#FFF8EF"/>
+    <ellipse cx="85" cy="100" rx="32" ry="24" fill="#FFF8EF"/>
+    <!-- Eyes -->
+    <circle cx="62" cy="76" r="7.5" fill="#263B35"/>
+    <circle cx="108" cy="76" r="7.5" fill="#263B35"/>
+    <circle cx="64.5" cy="73.5" r="2.5" fill="#FFFFFF"/>
+    <circle cx="110.5" cy="73.5" r="2.5" fill="#FFFFFF"/>
+    <!-- Cheeks -->
+    <ellipse cx="48" cy="92" rx="9" ry="5.5" fill="#FF895C" opacity="0.45"/>
+    <ellipse cx="122" cy="92" rx="9" ry="5.5" fill="#FF895C" opacity="0.45"/>
+    <!-- Nose & Smile -->
+    <ellipse cx="85" cy="91" rx="10" ry="7.5" fill="#263B35"/>
+    <ellipse cx="83" cy="89" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.6"/>
+    <path d="M73 103 Q85 114 97 103" fill="none" stroke="#263B35" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M79 109 Q85 123 91 109 Z" fill="#FF895C"/>
+    <!-- Paws -->
+    <ellipse cx="55" cy="206" rx="18" ry="11" fill="#FFF8EF" stroke="#E08B55" stroke-width="2"/>
+    <ellipse cx="115" cy="206" rx="18" ry="11" fill="#FFF8EF" stroke="#E08B55" stroke-width="2"/>
+  </g>
+
+  <!-- Cute British Shorthair Cat (Right side of center circle) -->
+  <g transform="translate(302, 138)">
+    <!-- Tail -->
+    <path d="M122 155 Q158 135 148 102" fill="none" stroke="#7E97A6" stroke-width="16" stroke-linecap="round"/>
+    <!-- Ears -->
+    <polygon points="26,56 18,10 60,34" fill="#7E97A6" stroke="#7E97A6" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="118,56 126,10 84,34" fill="#7E97A6" stroke="#7E97A6" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="30,50 24,20 53,36" fill="#F7B7A3"/>
+    <polygon points="114,50 120,20 91,36" fill="#F7B7A3"/>
+    <!-- Body -->
+    <path d="M28 130 C28 100, 116 100, 116 130 L122 176 C122 184, 22 184, 22 176 Z" fill="#93ABB9"/>
+    <ellipse cx="72" cy="154" rx="24" ry="26" fill="#EBF2F6"/>
+    <!-- Spa Towel / Ribbon -->
+    <path d="M36 121 Q72 136 108 121" fill="none" stroke="#FF895C" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="72" cy="129" r="7" fill="#FFD166" stroke="#FFFFFF" stroke-width="2"/>
+    <!-- Head -->
+    <ellipse cx="72" cy="72" rx="52" ry="46" fill="#93ABB9"/>
+    <ellipse cx="72" cy="84" rx="26" ry="18" fill="#EBF2F6"/>
+    <!-- Eyes -->
+    <circle cx="51" cy="68" r="7.5" fill="#263B35"/>
+    <circle cx="93" cy="68" r="7.5" fill="#263B35"/>
+    <circle cx="49" cy="65.5" r="2.5" fill="#FFFFFF"/>
+    <circle cx="91" cy="65.5" r="2.5" fill="#FFFFFF"/>
+    <!-- Cheeks -->
+    <ellipse cx="36" cy="80" rx="8" ry="5" fill="#FF895C" opacity="0.45"/>
+    <ellipse cx="108" cy="80" rx="8" ry="5" fill="#FF895C" opacity="0.45"/>
+    <!-- Whiskers -->
+    <line x1="12" y1="74" x2="32" y2="78" stroke="#5A7180" stroke-width="2" stroke-linecap="round"/>
+    <line x1="10" y1="84" x2="32" y2="84" stroke="#5A7180" stroke-width="2" stroke-linecap="round"/>
+    <line x1="132" y1="74" x2="112" y2="78" stroke="#5A7180" stroke-width="2" stroke-linecap="round"/>
+    <line x1="134" y1="84" x2="112" y2="84" stroke="#5A7180" stroke-width="2" stroke-linecap="round"/>
+    <!-- Nose & Mouth -->
+    <polygon points="67,76 77,76 72,82" fill="#FF895C"/>
+    <path d="M63 87 Q68 92 72 86 Q76 92 81 87" fill="none" stroke="#263B35" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Paws -->
+    <ellipse cx="48" cy="176" rx="15" ry="9.5" fill="#EBF2F6" stroke="#7E97A6" stroke-width="2"/>
+    <ellipse cx="96" cy="176" rx="15" ry="9.5" fill="#EBF2F6" stroke="#7E97A6" stroke-width="2"/>
+  </g>
+
+  <!-- Floating Bubbles & Hearts -->
+  <circle cx="445" cy="155" r="14" fill="#FFFFFF" stroke="#9ED5C0" stroke-width="2" opacity="0.9"/>
+  <circle cx="440" cy="150" r="3.5" fill="#9ED5C0"/>
+  <circle cx="470" cy="185" r="9" fill="#FFFFFF" stroke="#9ED5C0" stroke-width="2" opacity="0.85"/>
+  <path d="M300 72 C294 63, 281 67, 286 79 L300 93 L314 79 C319 67, 306 63, 300 72 Z" fill="url(#accentGrad)"/>
+
+  <!-- Bottom Floating Trust Pill -->
+  <g transform="translate(115, 345)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="370" height="52" rx="26" fill="#FFFFFF" stroke="#D5EDE0" stroke-width="1.5"/>
+    <circle cx="28" cy="26" r="16" fill="#EAF5EC"/>
+    <text x="28" y="31" text-anchor="middle" font-size="16">🩺</text>
+    <text x="54" y="23" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#263B35">Đặt lịch Khám Thú y &amp; Spa Grooming 30 phút/ca</text>
+    <text x="54" y="39" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#176B50">✔ Bác sĩ chuyên khoa   ·   ✔ Không lo chờ đợi</text>
+  </g>
+</svg>
+

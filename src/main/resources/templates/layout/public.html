@@ -109,30 +109,39 @@
 <footer class="footer-cuncung py-4 mt-auto">
     <div class="container">
         <div class="row g-4">
-            <div class="col-md-5">
-                <h5 class="fw-bold text-white mb-2">🐶 Hệ thống Thú cưng &amp; Phòng khám Thú y Cún Cưng</h5>
+            <div class="col-md-4">
+                <h5 class="fw-bold text-white mb-2">🐶 Cún Cưng Pet Care &amp; Clinic</h5>
                 <p class="small mb-2">
-                    Chuyên cung cấp thú cưng thuần chủng, thức ăn &amp; phụ kiện chính hãng,
-                    dịch vụ khám chữa bệnh thú y và Spa Grooming đặt lịch trước không lo chờ đợi.
+                    Phòng khám Thú y, Spa Grooming và Siêu thị Thú cưng — Chăm sóc bé cưng trọn vẹn yêu thương.
                 </p>
                 <div class="small">
-                    <div><i class="bi bi-telephone-fill me-2"></i>Hotline đặt lịch &amp; tư vấn: <strong>1900 6868 – 0909 000 001</strong></div>
-                    <div><i class="bi bi-envelope-fill me-2"></i>Email: <strong>cskh@cuncung.vn</strong></div>
+                    <div class="mb-1"><i class="bi bi-geo-alt-fill text-warning me-2"></i>475A Điện Biên Phủ, Q. Bình Thạnh, TP.HCM</div>
+                    <div class="mb-1"><i class="bi bi-telephone-fill text-warning me-2"></i>Hotline: <strong>1900 6868 – 0909 000 001</strong></div>
+                    <div><i class="bi bi-clock-fill text-info me-2"></i>Giờ hoạt động: <strong>08:00 – 20:00 (Thứ 2 – CN)</strong></div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <h6 class="fw-bold text-white mb-2">Hai nhóm giao dịch chính</h6>
+            <div class="col-md-4">
+                <h6 class="fw-bold text-white mb-2">Dịch vụ &amp; Mua sắm</h6>
                 <ul class="list-unstyled small mb-0">
-                    <li class="mb-1"><i class="bi bi-truck me-1"></i><strong>Giao hàng (COD):</strong> Mua thú cưng &amp; phụ kiện giao tận nơi (phí ship 30.000đ)</li>
-                    <li class="mb-1"><i class="bi bi-shop me-1"></i><strong>Đến shop nhận hàng:</strong> Chọn khung giờ hẹn 30 phút, miễn phí ship</li>
-                    <li><i class="bi bi-heart-pulse me-1"></i><strong>Đặt lịch Đến shop:</strong> Khám bệnh cùng Bác sĩ &amp; Dịch vụ Spa Grooming</li>
+                    <li class="mb-1">
+                        <a th:href="@{/services}"><i class="bi bi-heart-pulse me-2"></i>Khám bệnh Thú y &amp; Spa Grooming</a>
+                    </li>
+                    <li class="mb-1">
+                        <a th:href="@{/pets}"><i class="bi bi-hearts me-2"></i>Thú cưng thuần chủng (COD / Nhận tại shop)</a>
+                    </li>
+                    <li class="mb-1">
+                        <a th:href="@{/products}"><i class="bi bi-bag-heart me-2"></i>Thức ăn, Phụ kiện &amp; Chăm sóc</a>
+                    </li>
+                    <li>
+                        <a th:href="@{/customer/booking}"><i class="bi bi-calendar2-check me-2"></i>Đặt lịch hẹn Online (Khung 30 phút)</a>
+                    </li>
                 </ul>
             </div>
             <div class="col-md-4">
                 <h6 class="fw-bold text-white mb-2">Tài khoản Demo (Mật khẩu: <code>Test@123</code>)</h6>
                 <ul class="list-unstyled small mb-0">
-                    <li><span class="badge bg-danger me-1">ADMIN</span> <code>admin@cuncung.vn</code></li>
-                    <li><span class="badge bg-info text-dark me-1">DOCTOR</span> <code>bs.minh@cuncung.vn</code> | <code>bs.lan@cuncung.vn</code></li>
+                    <li class="mb-1"><span class="badge bg-danger me-1">ADMIN</span> <code>admin@cuncung.vn</code></li>
+                    <li class="mb-1"><span class="badge bg-info text-dark me-1">DOCTOR</span> <code>bs.minh@cuncung.vn</code> | <code>bs.lan@cuncung.vn</code></li>
                     <li><span class="badge bg-success me-1">CUSTOMER</span> <code>khach1@cuncung.vn</code> | <code>khach3@cuncung.vn</code></li>
                 </ul>
             </div>
