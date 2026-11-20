@@ -7,15 +7,15 @@
      class="service-card-img"
      th:src="@{${(svc.imageUrl != null and !#strings.isEmpty(#strings.trim(svc.imageUrl)))
         ? svc.imageUrl
-        : (svc.code == 'VET_GENERAL' ? '/images/services/vet-general.svg'
-            : (svc.code == 'VET_VACCINE' ? '/images/services/vet-vaccine.svg'
+        : (svc.code == 'VET_GENERAL' ? '/images/services/vet-general.jpg'
+            : (svc.code == 'VET_VACCINE' ? '/images/services/vet-vaccine.jpg'
                 : (svc.code == 'VET_DERMA' ? '/images/services/vet-derma.svg'
-                    : (svc.code == 'GRM_BATH' ? '/images/services/grm-bath.svg'
+                    : (svc.code == 'GRM_BATH' ? '/images/services/grm-bath.jpg'
                         : (svc.code == 'GRM_FULL_SPA' ? '/images/services/grm-full-spa.svg'
                             : (svc.code == 'GRM_SHAVE' ? '/images/services/grm-shave.svg'
                                 : (svc.serviceType.name() == 'VET_EXAM'
-                                    ? '/images/services/default-vet.svg'
-                                    : '/images/services/default-grooming.svg')))))))}}"
+                                    ? '/images/services/cat-vet-exam.jpg'
+                                    : '/images/services/cat-spa-grooming.jpg')))))))}}"
      th:alt="${svc.name}"
      onerror="this.onerror=null;this.src='/images/services/default-vet.svg';">
 
