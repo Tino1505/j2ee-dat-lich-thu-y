@@ -6,6 +6,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Kiểm thử tự động phân quyền Spring Security cho 3 vai trò (ADMIN, DOCTOR, CUSTOMER).
@@ -374,6 +377,131 @@ class SecurityAccessTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Thông tin Lịch hẹn &amp; Dịch vụ")))
                 .andExpect(content().string(containsString("Thao tác Quản lý Trạng thái Lịch hẹn")));
+    }
+
+    @Test
+    @DisplayName("BE-04: Đăng nhập sai chuyển hướng lỗi, đăng nhập đúng điều hướng theo vai trò và đăng xuất thành công")
+    void be04LoginAndLogoutShouldWorkByRole() throws Exception {
+        // Sai mật khẩu -> /login?error=true
+        mockMvc.perform(post("/login")
+                        .param("email", "admin@cuncung.vn")
+                        .param("password", "SaiMatKhau@999")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error=true"));
+
+        // Đăng nhập đúng ADMIN -> /admin/dashboard
+        mockMvc.perform(post("/login")
+                        .param("email", "admin@cuncung.vn")
+                        .param("password", "Test@123")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/dashboard"));
+
+        // Đăng nhập đúng DOCTOR -> /doctor/dashboard
+        mockMvc.perform(post("/login")
+                        .param("email", "bs.minh@cuncung.vn")
+                        .param("password", "Test@123")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/doctor/dashboard"));
+
+        // Đăng xuất -> /login?logout=true
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        mockMvc.perform(post("/logout")
+                        .with(user(new CustomUserDetails(customer)))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout=true"));
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("BE-06: Khách hàng xem, cập nhật thông tin cá nhân hợp lệ và nhận lỗi validation khi nhập sai")
+    void be06CustomerProfileUpdateAndValidationShouldWork() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/account/profile").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(customer.getEmail())));
+
+        // Cập nhật hợp lệ (giữ nguyên SĐT để không reset OTP)
+        mockMvc.perform(post("/account/profile")
+                        .param("fullName", "Khách Hàng Kiểm Thử")
+                        .param("phone", customer.getPhone())
+                        .param("address", "123 Điện Biên Phủ, Bình Thạnh, TP.HCM")
+                        .with(user(customerPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/account/profile"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        // Gửi dữ liệu sai validation (SĐT rỗng) -> trả về form kèm lỗi
+        mockMvc.perform(post("/account/profile")
+                        .param("fullName", "A")
+                        .param("phone", "")
+                        .with(user(customerPrincipal))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("is-invalid")));
+    }
+
+    @Test
+    @DisplayName("BE-07: Khách hàng xem chi tiết thú cưng của mình (200) và bị chặn 403 khi xem thú cưng của khách khác")
+    void be07PetDetailOwnershipShouldBeEnforced() throws Exception {
+        User khach1 = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        User khach2 = userRepository.findByEmailIgnoreCase("khach2@cuncung.vn").orElseThrow();
+
+        // Pet #1 thuộc khach1 -> khach1 xem được (200)
+        mockMvc.perform(get("/customer/pets/1").with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Hồ sơ thú cưng")));
+
+        // khach2 cố truy cập Pet #1 của khach1 -> 403 Forbidden
+        mockMvc.perform(get("/customer/pets/1").with(user(new CustomUserDetails(khach2))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("BE-10: Bác sĩ đăng ký ca làm việc hợp lệ, bị từ chối khi trùng giờ hoặc giờ kết thúc <= giờ bắt đầu")
+    void be10DoctorShiftManagementShouldValidateProperly() throws Exception {
+        User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();
+        CustomUserDetails doctorPrincipal = new CustomUserDetails(doctor);
+
+        // Đăng ký ca Chủ Nhật (dayOfWeek=7) buổi tối 18:00 - 20:00 (chưa có trong seed) -> thành công
+        mockMvc.perform(post("/doctor/schedule/shifts")
+                        .param("dayOfWeek", "7")
+                        .param("startTime", "18:00")
+                        .param("endTime", "20:00")
+                        .with(user(doctorPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/doctor/schedule"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        // Thử đăng ký trùng giờ Chủ Nhật 19:00 - 21:00 -> bị từ chối
+        mockMvc.perform(post("/doctor/schedule/shifts")
+                        .param("dayOfWeek", "7")
+                        .param("startTime", "19:00")
+                        .param("endTime", "21:00")
+                        .with(user(doctorPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/doctor/schedule"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        // Giờ kết thúc <= giờ bắt đầu -> bị từ chối
+        mockMvc.perform(post("/doctor/schedule/shifts")
+                        .param("dayOfWeek", "7")
+                        .param("startTime", "15:00")
+                        .param("endTime", "14:00")
+                        .with(user(doctorPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/doctor/schedule"))
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 }
 

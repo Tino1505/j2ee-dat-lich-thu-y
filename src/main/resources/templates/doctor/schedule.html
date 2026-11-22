@@ -89,6 +89,7 @@
                             <th>Giờ bắt đầu</th>
                             <th>Giờ kết thúc</th>
                             <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -101,16 +102,51 @@
                                     <span th:if="${s.active}" class="badge bg-success">Đang áp dụng</span>
                                     <span th:unless="${s.active}" class="badge bg-secondary">Tạm tắt</span>
                                 </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <form th:action="@{/doctor/schedule/shifts/{id}/toggle(id=${s.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                                    th:text="${s.active ? 'Tắt' : 'Bật'}">Tắt</button>
+                                        </form>
+                                        <form th:action="@{/doctor/schedule/shifts/{id}/delete(id=${s.id})}" method="post"
+                                              onsubmit="return confirm('Xóa ca làm việc này?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Xóa ca">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         </th:block>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="alert alert-light border small mb-0 mt-2">
-                    <i class="bi bi-info-circle text-primary me-1"></i>
-                    Ca trực cố định hàng tuần được quản lý chung bởi Quản trị viên phòng khám. Khi bận đột xuất hoặc nghỉ phép, bạn hãy đăng ký ở khung bên phải.
-                </div>
+                <hr class="my-3">
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-plus-circle text-success me-1"></i><span th:text="#{doctor.schedule.shift.add.title}">Đăng ký ca làm việc mới</span>
+                </h6>
+                <form th:action="@{/doctor/schedule/shifts}" th:object="${scheduleForm}" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Thứ</label>
+                        <select class="form-select form-select-sm" th:field="*{dayOfWeek}" required>
+                            <th:block th:each="entry : ${dayNames}">
+                                <option th:value="${entry.key}" th:text="${entry.value}">Thứ Hai</option>
+                            </th:block>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Bắt đầu</label>
+                        <input type="time" class="form-control form-control-sm" th:field="*{startTime}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Kết thúc</label>
+                        <input type="time" class="form-control form-control-sm" th:field="*{endTime}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success btn-sm w-100">Thêm</button>
+                    </div>
+                </form>
             </div>
         </div>
 

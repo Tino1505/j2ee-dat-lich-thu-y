@@ -4,7 +4,6 @@ import com.cuncung.dto.request.PasswordChangeRequest;
 import com.cuncung.dto.request.ProfileUpdateRequest;
 import com.cuncung.entity.CustomerProfile;
 import com.cuncung.entity.User;
-import com.cuncung.exception.BusinessException;
 import com.cuncung.repository.AppointmentRepository;
 import com.cuncung.repository.CustomerProfileRepository;
 import com.cuncung.repository.OrderRepository;

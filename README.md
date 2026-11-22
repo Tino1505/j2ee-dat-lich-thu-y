@@ -36,6 +36,9 @@
 | [13-giai-doan-8-chuc-nang-admin.md](docs/13-giai-doan-8-chuc-nang-admin.md) | Giai đoạn 8: Cổng Quản trị 13 mô-đun, Đơn hàng, Tồn kho, Báo cáo Lợi nhuận ròng |
 | [14-giai-doan-9-kiem-thu-va-hoan-thien.md](docs/14-giai-doan-9-kiem-thu-va-hoan-thien.md) | Giai đoạn 9: Bộ 30 test case Unit, Security & Concurrency Integration Test |
 | [15-bao-cao-tong-ket-do-an-j2ee.md](docs/15-bao-cao-tong-ket-do-an-j2ee.md) | Giai đoạn 10: Báo cáo tổng kết đồ án môn học J2EE |
+| [16-backend-coding-convention.md](docs/16-backend-coding-convention.md) | BE-01: Tài liệu kiến trúc Backend, quy ước đặt tên, exception & hướng dẫn tạo module mới |
+| [17-data-dictionary-va-erd.md](docs/17-data-dictionary-va-erd.md) | BE-02: Biểu đồ ERD & Data Dictionary chi tiết cho 10 bảng cốt lõi Đặt lịch khám thú y |
+| [18-be-integration-test-report.md](docs/18-be-integration-test-report.md) | BE-18: Báo cáo kiểm thử tích hợp 7 kịch bản đặt lịch & tổng kết 54/54 test PASS |
 | [diagrams/use-case.puml](docs/diagrams/use-case.puml) | Use Case Diagram dạng PlantUML |
 
 ## Công nghệ

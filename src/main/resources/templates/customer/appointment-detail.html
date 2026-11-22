@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout(#{customer.appointment.detail.title}, ~{::section})}">
+<body>
+<section>
+    <div th:replace="~{layout/fragments/ui-components :: breadcrumb(@{/customer/appointments}, #{customer.appointments.title}, ${appointment.code})}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-calendar2-check text-success me-2"></i>
+                <span th:text="#{customer.appointment.detail.title}">Chi tiết lịch hẹn</span>
+                <span class="font-monospace text-primary ms-1" th:text="${appointment.code}">APT-0001</span>
+            </h2>
+            <div class="mt-1">
+                <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${appointment.status})}"></span>
+            </div>
+        </div>
+        <a th:href="@{/customer/appointments}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-success me-2"></i>Thông tin đặt lịch</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-4 text-muted">Dịch vụ</dt>
+                    <dd class="col-8 fw-semibold" th:text="${appointment.service.name}">Khám tổng quát</dd>
+
+                    <dt class="col-4 text-muted">Thú cưng</dt>
+                    <dd class="col-8">
+                        <a th:href="@{/customer/pets/{id}(id=${appointment.pet.id})}" class="fw-semibold text-decoration-none"
+                           th:text="${appointment.pet.name}">Milo</a>
+                        (<span th:text="${appointment.pet.species.displayName}">Chó</span>)
+                    </dd>
+
+                    <dt class="col-4 text-muted">Bác sĩ / Khu vực</dt>
+                    <dd class="col-8">
+                        <span th:if="${appointment.doctor != null}" th:text="${appointment.doctor.user.fullName}">BS. Minh</span>
+                        <span th:if="${appointment.doctor == null and appointment.resource != null}" th:text="${appointment.resource.name}">Khu Grooming</span>
+                    </dd>
+
+                    <dt class="col-4 text-muted">Thời gian khám</dt>
+                    <dd class="col-8 font-monospace fw-semibold"
+                        th:text="${#temporals.format(appointment.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(appointment.endAt, 'HH:mm')}">
+                        23/11/2026 09:00 – 09:30
+                    </dd>
+
+                    <dt class="col-4 text-muted">Chi phí dự kiến</dt>
+                    <dd class="col-8 fw-bold text-success"
+                        th:text="${#numbers.formatDecimal(appointment.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">200,000 đ</dd>
+
+                    <dt class="col-4 text-muted">Ghi chú của bạn</dt>
+                    <dd class="col-8" th:text="${appointment.customerNote ?: 'Không có ghi chú'}">Ghi chú</dd>
+
+                    <th:block th:if="${appointment.cancelReason != null}">
+                        <dt class="col-4 text-danger">Lý do hủy</dt>
+                        <dd class="col-8 text-danger mb-0" th:text="${appointment.cancelReason}">Bận đột xuất</dd>
+                    </th:block>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-medical text-primary me-2"></i>Hồ sơ khám &amp; Thao tác</h5>
+
+                <div th:if="${appointment.medicalRecord != null}" class="alert alert-success rounded-3">
+                    <div class="fw-semibold mb-1">Đã có hồ sơ khám bệnh <span class="font-monospace" th:text="'#' + ${appointment.medicalRecord.code}">#MR-0001</span></div>
+                    <p class="small mb-2" th:text="${appointment.medicalRecord.diagnosis}">Chẩn đoán</p>
+                    <a th:href="@{/customer/medical-records/{id}(id=${appointment.medicalRecord.id})}" class="btn btn-sm btn-success">
+                        <i class="bi bi-eye me-1"></i>Xem chi tiết hồ sơ khám
+                    </a>
+                </div>
+
+                <div th:if="${appointment.status.name() == 'PENDING' or appointment.status.name() == 'CONFIRMED'}" class="mt-2">
+                    <form th:action="@{/customer/appointments/{id}/cancel(id=${appointment.id})}" method="post"
+                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch hẹn này không?');">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Lý do hủy (tùy chọn)</label>
+                            <input type="text" name="cancelReason" class="form-control form-control-sm" placeholder="VD: Bận đột xuất">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                            <i class="bi bi-x-circle me-1"></i>Hủy lịch hẹn này
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

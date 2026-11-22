@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout(#{customer.pet.detail.title}, ~{::section})}">
+<body>
+<section>
+    <div th:replace="~{layout/fragments/ui-components :: breadcrumb(@{/customer/pets}, #{customer.pets.title}, ${pet.name})}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-heart-pulse text-success me-2"></i><span th:text="${pet.name}">Milo</span>
+            </h2>
+            <p class="text-muted mb-0" th:text="#{customer.pet.detail.subtitle}">Thông tin chi tiết thú cưng và lịch sử khám bệnh</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/customer/booking(petId=${pet.id})}" class="btn btn-success">
+                <i class="bi bi-calendar-plus me-1"></i>Đặt lịch khám cho bé
+            </a>
+            <a th:href="@{/customer/pets}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-success me-2"></i>Hồ sơ thú cưng</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Loài</dt>
+                    <dd class="col-7 fw-semibold" th:text="${pet.species.displayName}">Chó</dd>
+
+                    <dt class="col-5 text-muted">Giống</dt>
+                    <dd class="col-7" th:text="${pet.breed ?: 'Chưa cập nhật'}">Poodle</dd>
+
+                    <dt class="col-5 text-muted">Giới tính</dt>
+                    <dd class="col-7" th:text="${pet.gender.displayName}">Đực</dd>
+
+                    <dt class="col-5 text-muted">Ngày sinh</dt>
+                    <dd class="col-7" th:text="${pet.birthDate != null ? #temporals.format(pet.birthDate, 'dd/MM/yyyy') : 'Chưa cập nhật'}">01/01/2024</dd>
+
+                    <dt class="col-5 text-muted">Cân nặng</dt>
+                    <dd class="col-7 fw-semibold text-success" th:text="${pet.weightKg != null ? pet.weightKg + ' kg' : 'Chưa cập nhật'}">4.5 kg</dd>
+
+                    <dt class="col-5 text-muted">Màu lông</dt>
+                    <dd class="col-7" th:text="${pet.color ?: 'Chưa cập nhật'}">Nâu đỏ</dd>
+
+                    <dt class="col-5 text-muted">Triệt sản</dt>
+                    <dd class="col-7">
+                        <span th:if="${pet.neutered}" class="badge bg-success-subtle text-success">Đã triệt sản</span>
+                        <span th:unless="${pet.neutered}" class="badge bg-light text-secondary border">Chưa triệt sản</span>
+                    </dd>
+
+                    <dt class="col-5 text-muted">Ghi chú</dt>
+                    <dd class="col-7 mb-0" th:text="${pet.notes ?: 'Không có ghi chú đặc biệt.'}">Ghi chú</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-file-medical text-primary me-2"></i>Lịch sử khám bệnh (<span th:text="${#lists.size(medicalRecords)}">0</span>)
+                </h5>
+
+                <div th:if="${#lists.isEmpty(medicalRecords)}">
+                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-file-medical', 'Chưa có hồ sơ khám bệnh', #{customer.pet.detail.empty.records})}"></div>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(medicalRecords)}" class="d-flex flex-column gap-3">
+                    <th:block th:each="mr : ${medicalRecords}">
+                        <div class="border rounded-3 p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-primary-subtle text-primary font-monospace" th:text="'#' + ${mr.code}">#MR-0001</span>
+                                <small class="text-muted" th:text="${#temporals.format(mr.createdAt, 'dd/MM/yyyy HH:mm')}">22/11/2026</small>
+                            </div>
+                            <div class="small fw-semibold mb-1">
+                                Chẩn đoán: <span class="text-dark" th:text="${mr.diagnosis}">Viêm da nhẹ</span>
+                            </div>
+                            <div class="small text-muted" th:if="${mr.treatment != null}">
+                                Điều trị: <span th:text="${mr.treatment}">Thuốc bôi</span>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

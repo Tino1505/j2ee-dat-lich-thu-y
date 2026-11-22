@@ -59,18 +59,27 @@
         </div>
     </div>
 
-    <!-- UI-14: Biểu đồ thống kê tỷ lệ trạng thái Lịch khám & Spa -->
+    <!-- UI-14 & BE-17: Biểu đồ thống kê tỷ lệ trạng thái Lịch khám & Spa (kèm lọc khoảng thời gian) -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h6 class="fw-bold mb-0">
                 <i class="bi bi-bar-chart-fill text-success me-2"></i><span th:text="#{admin.dashboard.chart.title}">Biểu đồ thống kê trạng thái Lịch khám &amp; Spa</span>
             </h6>
-            <div class="d-flex flex-wrap gap-3 small">
-                <span><span class="badge bg-warning text-dark me-1" th:text="${pendingAppointments ?: 0}">0</span>Chờ xác nhận</span>
-                <span><span class="badge bg-info text-dark me-1" th:text="${confirmedAppointments ?: 0}">0</span>Đã xác nhận</span>
-                <span><span class="badge bg-success me-1" th:text="${completedAppointments ?: 0}">0</span>Đã hoàn thành</span>
-                <span><span class="badge bg-secondary me-1" th:text="${cancelledAppointments ?: 0}">0</span>Đã hủy / Vắng mặt</span>
-            </div>
+            <form th:action="@{/admin/dashboard}" method="get" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="date" name="fromDate" class="form-control form-control-sm" style="width: auto;" th:value="${fromDate}">
+                <span class="small text-muted">→</span>
+                <input type="date" name="toDate" class="form-control form-control-sm" style="width: auto;" th:value="${toDate}">
+                <button type="submit" class="btn btn-sm btn-success">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a th:if="${fromDate != null or toDate != null}" th:href="@{/admin/dashboard}" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
+            </form>
+        </div>
+        <div class="d-flex flex-wrap gap-3 small mb-3">
+            <span><span class="badge bg-warning text-dark me-1" th:text="${pendingAppointments ?: 0}">0</span>Chờ xác nhận</span>
+            <span><span class="badge bg-info text-dark me-1" th:text="${confirmedAppointments ?: 0}">0</span>Đã xác nhận</span>
+            <span><span class="badge bg-success me-1" th:text="${completedAppointments ?: 0}">0</span>Đã hoàn thành</span>
+            <span><span class="badge bg-secondary me-1" th:text="${cancelledAppointments ?: 0}">0</span>Đã hủy / Vắng mặt</span>
         </div>
         <div class="progress rounded-pill" style="height: 20px;" th:if="${totalAppointments != null and totalAppointments > 0}">
             <div class="progress-bar bg-warning text-dark fw-semibold"

@@ -4,12 +4,15 @@ import com.cuncung.dto.request.BookingRequest;
 import com.cuncung.dto.response.TimeSlotView;
 import com.cuncung.entity.Appointment;
 import com.cuncung.entity.DoctorProfile;
+import com.cuncung.entity.MedicalRecord;
 import com.cuncung.entity.Pet;
 import com.cuncung.entity.ServiceItem;
 import com.cuncung.entity.User;
 import com.cuncung.entity.enums.AppointmentStatus;
 import com.cuncung.entity.enums.ServiceType;
+import com.cuncung.exception.AccessDeniedBusinessException;
 import com.cuncung.exception.BusinessException;
+import com.cuncung.exception.ResourceNotFoundException;
 import com.cuncung.repository.AppointmentRepository;
 import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.repository.MedicalRecordRepository;
@@ -208,6 +211,18 @@ public class BookingController {
         return "customer/appointments";
     }
 
+    @GetMapping("/appointments/{id}")
+    public String appointmentDetail(@PathVariable Long id, Model model) {
+        Long userId = currentUser.requireUserId();
+        Appointment appointment = appointmentRepository.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + id));
+        if (!appointment.getCustomer().getId().equals(userId)) {
+            throw new AccessDeniedBusinessException("Bạn không có quyền xem lịch hẹn của tài khoản khác.");
+        }
+        model.addAttribute("appointment", appointment);
+        return "customer/appointment-detail";
+    }
+
     @PostMapping("/appointments/{id}/cancel")
     public String cancelAppointment(
             @PathVariable Long id,
@@ -227,6 +242,18 @@ public class BookingController {
         Long userId = currentUser.requireUserId();
         model.addAttribute("records", medicalRecordRepository.findByAppointment_Customer_IdOrderByCreatedAtDesc(userId));
         return "customer/medical-records";
+    }
+
+    @GetMapping("/medical-records/{id}")
+    public String medicalRecordDetail(@PathVariable Long id, Model model) {
+        Long userId = currentUser.requireUserId();
+        MedicalRecord record = medicalRecordRepository.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ khám bệnh #" + id));
+        if (!record.getAppointment().getCustomer().getId().equals(userId)) {
+            throw new AccessDeniedBusinessException("Bạn không có quyền xem hồ sơ khám bệnh của khách hàng khác.");
+        }
+        model.addAttribute("record", record);
+        return "customer/medical-record-detail";
     }
 }
 

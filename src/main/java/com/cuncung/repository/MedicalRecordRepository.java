@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MedicalRecordRepository extends JpaRepository<MedicalRecord, Long> {
 
     @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.customer", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
+    Optional<MedicalRecord> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.customer", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
     Optional<MedicalRecord> findByAppointment_Id(Long appointmentId);
 
     @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.service", "appointment.doctor", "appointment.doctor.user"})

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/customer :: layout(#{customer.mr.detail.title}, ~{::section})}">
+<body>
+<section>
+    <div th:replace="~{layout/fragments/ui-components :: breadcrumb(@{/customer/medical-records}, #{customer.mr.title}, ${record.code})}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-file-earmark-medical text-primary me-2"></i>
+                <span th:text="#{customer.mr.detail.title}">Chi tiết hồ sơ khám bệnh</span>
+                <span class="font-monospace text-primary ms-1" th:text="'#' + ${record.code}">#MR-0001</span>
+            </h2>
+            <p class="text-muted small mb-0">
+                Ngày khám: <span class="fw-semibold" th:text="${#temporals.format(record.appointment.startAt, 'dd/MM/yyyy HH:mm')}">22/11/2026 09:00</span>
+            </p>
+        </div>
+        <a th:href="@{/customer/medical-records}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại hồ sơ khám
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="row g-3 pb-3 mb-3 border-bottom small">
+            <div class="col-md-4">
+                <div class="text-muted">Thú cưng</div>
+                <div class="fw-bold fs-6" th:text="${record.appointment.pet.name}">Milo</div>
+                <div class="text-muted" th:text="${record.appointment.pet.species.displayName}">Chó</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted">Bác sĩ phụ trách</div>
+                <div class="fw-bold fs-6" th:text="${record.appointment.doctor != null ? record.appointment.doctor.user.fullName : '—'}">BS. Minh</div>
+                <div class="text-muted" th:text="${record.appointment.doctor != null ? record.appointment.doctor.specialization : ''}">Nội khoa</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted">Chỉ số sinh hiệu</div>
+                <div>
+                    <span class="badge bg-info-subtle text-info-emphasis me-1" th:if="${record.weightKg != null}"
+                          th:text="'Cân nặng: ' + ${record.weightKg} + ' kg'">4.5 kg</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis" th:if="${record.temperatureC != null}"
+                          th:text="'Thân nhiệt: ' + ${record.temperatureC} + ' °C'">38.5 °C</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-secondary">Triệu chứng lâm sàng</h6>
+                <p class="mb-0" th:text="${record.symptoms}">Triệu chứng</p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-primary">Chẩn đoán của bác sĩ</h6>
+                <p class="fw-semibold mb-0" th:text="${record.diagnosis}">Chẩn đoán</p>
+            </div>
+            <div class="col-12">
+                <h6 class="fw-bold text-success">Phác đồ điều trị &amp; Đơn thuốc</h6>
+                <p class="mb-0" th:text="${record.treatment ?: 'Không có đơn thuốc đặc biệt.'}">Điều trị</p>
+            </div>
+            <div class="col-md-8">
+                <h6 class="fw-bold text-secondary">Dặn dò chủ nuôi</h6>
+                <p class="mb-0" th:text="${record.notes ?: 'Chăm sóc bình thường tại nhà.'}">Dặn dò</p>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold text-warning-emphasis">Ngày hẹn tái khám</h6>
+                <p class="fw-semibold mb-0"
+                   th:text="${record.followUpDate != null ? #temporals.format(record.followUpDate, 'dd/MM/yyyy') : 'Không yêu cầu tái khám'}">
+                    30/11/2026
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

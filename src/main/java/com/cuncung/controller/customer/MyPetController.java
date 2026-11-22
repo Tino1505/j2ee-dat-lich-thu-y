@@ -1,10 +1,12 @@
 package com.cuncung.controller.customer;
 
 import com.cuncung.dto.request.PetRequest;
+import com.cuncung.entity.Pet;
 import com.cuncung.entity.enums.PetGender;
 import com.cuncung.entity.enums.Species;
 import com.cuncung.exception.BusinessException;
 import com.cuncung.security.CurrentUser;
+import com.cuncung.service.MedicalRecordService;
 import com.cuncung.service.PetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class MyPetController {
 
     private final CurrentUser currentUser;
     private final PetService petService;
+    private final MedicalRecordService medicalRecordService;
 
     @GetMapping
     public String myPets(Model model) {
@@ -42,6 +45,15 @@ public class MyPetController {
             model.addAttribute("petRequest", defaultForm);
         }
         return "customer/pets";
+    }
+
+    @GetMapping("/{id}")
+    public String petDetail(@PathVariable Long id, Model model) {
+        Long userId = currentUser.requireUserId();
+        Pet pet = petService.requireOwnedPet(id, userId);
+        model.addAttribute("pet", pet);
+        model.addAttribute("medicalRecords", medicalRecordService.getRecordsByPet(pet.getId()));
+        return "customer/pet-detail";
     }
 
     @PostMapping
