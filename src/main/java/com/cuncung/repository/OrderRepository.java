@@ -18,13 +18,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByCode(String code);
 
-    @EntityGraph(attributePaths = {"customer", "promotion", "items", "items.product"})
+    @EntityGraph(attributePaths = {"customer", "promotion", "items", "items.product", "items.product.petDetail"})
     Optional<Order> findWithDetailsById(Long id);
 
     @EntityGraph(attributePaths = {"items", "promotion"})
     List<Order> findByCustomer_IdOrderByCreatedAtDesc(Long customerId);
 
-    @EntityGraph(attributePaths = {"customer", "promotion"})
+    @EntityGraph(attributePaths = {"customer", "promotion", "items"})
     List<Order> findAllByOrderByCreatedAtDesc();
 
     @EntityGraph(attributePaths = {"customer", "promotion"})

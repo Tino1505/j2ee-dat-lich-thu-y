@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 1. Fragment Badge Trạng thái Lịch hẹn (UI-13: PENDING, CONFIRMED, COMPLETED, CANCELLED, NO_SHOW) -->
+<span th:fragment="appointmentStatusBadge(status)"
+      class="badge rounded-pill px-3 py-1.5"
+      th:classappend="${status.name() == 'COMPLETED' ? 'bg-success'
+          : (status.name() == 'CONFIRMED' ? 'bg-info text-dark'
+          : (status.name() == 'PENDING' ? 'bg-warning text-dark'
+          : (status.name() == 'NO_SHOW' ? 'bg-danger-subtle text-danger border border-danger-subtle'
+          : 'bg-secondary')))}"
+      th:text="${status.displayName}">
+    Chờ xác nhận
+</span>
+
+<!-- 2. Fragment Empty State dùng chung (UI-13) -->
+<div th:fragment="emptyState(iconClass, title, description)"
+     class="text-center py-4 text-muted">
+    <i class="bi fs-2 d-block mb-2" th:classappend="${iconClass}"></i>
+    <div class="fw-semibold text-dark mb-1" th:text="${title}">Chưa có dữ liệu</div>
+    <div class="small" th:text="${description}">Không tìm thấy bản ghi nào phù hợp.</div>
+</div>
+
+<!-- 3. Fragment Breadcrumb điều hướng dùng chung (UI-12 & UI-13) -->
+<nav th:fragment="breadcrumb(parentUrl, parentLabel, currentLabel)" aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item">
+            <a th:href="@{${parentUrl}}" class="text-decoration-none text-muted" th:text="${parentLabel}">Danh sách</a>
+        </li>
+        <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page" th:text="${currentLabel}">Chi tiết</li>
+    </ol>
+</nav>
+
+</body>
+</html>
+

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Sản phẩm và Phụ kiện Thú cưng">
+  <defs>
+    <linearGradient id="bgProd" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAF5EC"/>
+      <stop offset="100%" stop-color="#FFF4EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgProd)"/>
+  <circle cx="200" cy="138" r="78" fill="#FFFFFF" stroke="#D5EDE0" stroke-width="3"/>
+  <!-- Cute Pet Food Bag & Bowl -->
+  <rect x="155" y="75" width="76" height="96" rx="12" fill="#176B50"/>
+  <rect x="163" y="85" width="60" height="38" rx="8" fill="#FFF8EF"/>
+  <!-- Paw icon on bag -->
+  <circle cx="193" cy="106" r="8" fill="#FF895C"/>
+  <circle cx="182" cy="96" r="3.5" fill="#FF895C"/>
+  <circle cx="193" cy="93" r="3.5" fill="#FF895C"/>
+  <circle cx="204" cy="96" r="3.5" fill="#FF895C"/>
+  <text x="193" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">PET CARE</text>
+  <!-- Pet Bowl -->
+  <path d="M205 162 H265 L257 184 C255 189, 215 189, 213 184 Z" fill="#FF895C" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="200" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#176B50">Cún Cưng Pet Shop</text>
+  <text x="200" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#6c757d">Thức ăn &amp; Phụ kiện chính hãng</text>
+</svg>
+

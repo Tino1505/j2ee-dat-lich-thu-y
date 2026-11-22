@@ -55,10 +55,10 @@ public class AdminDoctorController {
 
     @GetMapping
     public String listDoctors(Model model) {
-        List<DoctorProfile> doctors = doctorProfileRepository.findAll();
+        List<DoctorProfile> doctors = doctorProfileRepository.findAllByOrderByIdAsc();
         model.addAttribute("doctors", doctors);
         model.addAttribute("dayNames", DAY_NAMES);
-        model.addAttribute("schedules", doctorScheduleRepository.findAll());
+        model.addAttribute("schedules", doctorScheduleRepository.findAllByOrderByDoctor_IdAscDayOfWeekAscStartTimeAsc());
         return "admin/doctors";
     }
 
@@ -148,6 +148,35 @@ public class AdminDoctorController {
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "Đã cập nhật trạng thái nhận lịch của " + doctor.getUser().getFullName() + ".");
+        return "redirect:/admin/doctors";
+    }
+
+    @PostMapping("/{id}/update")
+    @Transactional
+    public String updateDoctor(
+            @PathVariable Long id,
+            @RequestParam("fullName") String fullName,
+            @RequestParam("phone") String phone,
+            @RequestParam("specialization") String specialization,
+            @RequestParam("yearsOfExperience") Integer yearsOfExperience,
+            @RequestParam(name = "bio", required = false) String bio,
+            RedirectAttributes redirectAttributes) {
+
+        DoctorProfile doctor = doctorProfileRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bác sĩ."));
+        User user = doctor.getUser();
+        user.setFullName(fullName.trim());
+        user.setPhone(phone.trim());
+        userRepository.save(user);
+
+        doctor.setSpecialization(specialization.trim());
+        doctor.setYearsOfExperience(yearsOfExperience != null ? yearsOfExperience : 0);
+        doctor.setBio(bio != null && !bio.isBlank() ? bio.trim() : null);
+        doctorProfileRepository.save(doctor);
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Đã cập nhật thông tin hồ sơ Bác sĩ '" + user.getFullName() + "' thành công.");
         return "redirect:/admin/doctors";
     }
 

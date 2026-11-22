@@ -14,42 +14,85 @@
     <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white">
         <div class="row g-4">
             <div class="col-lg-5">
-                <div class="p-5 rounded-4 bg-light border text-center h-100 d-flex flex-column justify-content-center">
-                    <div class="display-1 mb-2">🛍️</div>
-                    <span class="badge bg-secondary mx-auto px-3 py-2" th:text="${product.category.name}">Danh mục</span>
-                    <div class="small text-muted mt-2 font-monospace" th:text="'Mã SKU: ' + ${product.sku}">GDS-001</div>
+                <div class="rounded-4 overflow-hidden bg-light border text-center h-100 d-flex flex-column justify-content-between">
+                    <div class="pet-card-img-wrap flex-grow-1">
+                        <img th:replace="~{layout/fragments/pet-card :: productImage(${product})}">
+                    </div>
+                    <div class="p-3 bg-white border-top">
+                        <span class="badge bg-success px-3 py-2 rounded-pill" th:text="${product.category.name}">Danh mục</span>
+                        <div class="small text-muted mt-2 font-monospace" th:text="'Mã SKU: ' + ${product.sku}">GDS-001</div>
+                    </div>
                 </div>
             </div>
 
             <div class="col-lg-7">
-                <div class="small text-muted mb-1" th:if="${product.brand != null}">
-                    Thương hiệu: <strong class="text-dark" th:text="${product.brand}">Royal Canin</strong>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge badge-vet rounded-pill px-3 py-1" th:if="${product.brand != null}">
+                        Thương hiệu: <strong th:text="${product.brand}">Royal Canin</strong>
+                    </span>
+                    <span class="text-warning small">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <span class="text-muted ms-1">(Hàng chính hãng 100%)</span>
+                    </span>
                 </div>
+
                 <h2 class="fw-bold mb-2" th:text="${product.name}">Tên sản phẩm</h2>
-                <div class="fs-3 fw-bold text-danger mb-3"
+                <div class="fs-3 fw-bold mb-3" style="color: var(--cc-accent);"
                      th:text="${#numbers.formatDecimal(product.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</div>
 
                 <div class="mb-3">
-                    <span class="badge bg-success-subtle text-success px-3 py-2"
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill"
                           th:if="${product.stockQuantity > 0}"
-                          th:text="'Còn hàng (' + ${product.stockQuantity} + ' sản phẩm)'">Còn hàng</span>
-                    <span class="badge bg-danger px-3 py-2" th:if="${product.stockQuantity <= 0}">Tạm hết hàng</span>
+                          th:text="'✔ Còn hàng (' + ${product.stockQuantity} + ' sản phẩm trong kho)'">Còn hàng</span>
+                    <span class="badge bg-danger px-3 py-2 rounded-pill" th:if="${product.stockQuantity <= 0}">Tạm hết hàng</span>
                 </div>
 
                 <p class="text-secondary mb-4" th:text="${product.description ?: product.shortDescription}">Mô tả chi tiết</p>
 
-                <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" class="d-flex gap-2 align-items-center">
+                <!-- Bộ nút tăng/giảm số lượng & Thêm vào giỏ hàng chuẩn UI Mockup -->
+                <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" class="d-flex flex-wrap gap-3 align-items-center mb-4">
                     <input type="hidden" name="productId" th:value="${product.id}">
-                    <input type="number" name="quantity" value="1" min="1" th:max="${product.stockQuantity}"
-                           class="form-control" style="width: 90px;">
-                    <button type="submit" class="btn btn-cuncung btn-lg px-4">
-                        <i class="bi bi-cart-plus me-1"></i>Thêm vào giỏ hàng
+                    <div class="input-group" style="width: 140px;">
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="const q=this.parentElement.querySelector('input'); if(q.value>1) q.value=parseInt(q.value)-1;">-</button>
+                        <input type="number" name="quantity" value="1" min="1" th:max="${product.stockQuantity}"
+                               class="form-control text-center fw-bold">
+                        <button type="button" class="btn btn-outline-secondary"
+                                th:attr="data-max=${product.stockQuantity}"
+                                onclick="const q=this.parentElement.querySelector('input'); const m=parseInt(this.dataset.max); if(parseInt(q.value)<m) q.value=parseInt(q.value)+1;">+</button>
+                    </div>
+                    <button type="submit" class="btn btn-cuncung btn-lg px-4 rounded-pill shadow-sm">
+                        <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ hàng
                     </button>
                 </form>
+
+                <!-- Thông tin 2 hình thức nhận hàng -->
+                <div class="p-3 rounded-4 border" style="background-color: var(--cc-mint-soft);">
+                    <div class="small fw-bold text-success mb-2">
+                        <i class="bi bi-shield-check me-1"></i>Hỗ trợ 2 hình thức nhận hàng tiện lợi tại Cún Cưng:
+                    </div>
+                    <div class="row g-2 small">
+                        <div class="col-sm-6">
+                            <div class="p-2 rounded-3 bg-white border h-100">
+                                <strong>🏪 Hẹn đến shop nhận (IN_STORE)</strong>
+                                <div class="text-muted">Chọn khung giờ 30 phút (08:00–20:00), <strong class="text-success">Miễn phí ship (0đ)</strong>.</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-2 rounded-3 bg-white border h-100">
+                                <strong>🚚 Giao hàng tận nơi (DELIVERY)</strong>
+                                <div class="text-muted">Thanh toán tiền mặt khi nhận hàng (COD), phí giao cố định <strong>30.000đ</strong>.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 </body>
 </html>
-

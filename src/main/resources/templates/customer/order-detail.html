@@ -5,12 +5,79 @@
 <section>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <span class="badge bg-info text-dark mb-1" th:text="${order.status.displayName}">Trạng thái</span>
+            <span class="badge mb-1"
+                  th:classappend="${(order.status.name() == 'DELIVERED' or order.status.name() == 'COMPLETED') ? 'bg-success'
+                      : (order.status.name() == 'CANCELLED' ? 'bg-secondary'
+                      : (order.status.name() == 'PENDING' ? 'bg-warning text-dark'
+                      : (order.status.name() == 'SHIPPING' ? 'bg-primary' : 'bg-info text-dark')))}"
+                  th:text="${order.status.displayName}">Trạng thái</span>
             <h4 class="fw-bold mb-0">Đơn hàng <span class="font-monospace" th:text="${order.code}">ORD-001</span></h4>
         </div>
         <a th:href="@{/customer/orders}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>Danh sách đơn hàng
         </a>
+    </div>
+
+    <!-- Thanh tiến trình trạng thái đơn hàng theo luồng DELIVERY vs IN_STORE -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-3" th:if="${order.status.name() != 'CANCELLED'}">
+        <div th:if="${order.fulfillmentMethod.name() == 'DELIVERY'}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${order.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-success'}">1</span>
+                <span class="fw-semibold">Chờ xác nhận</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${(order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPING' or order.status.name() == 'DELIVERED') ? 'bg-success' : 'bg-secondary-subtle text-dark'}">2</span>
+                <span class="fw-semibold">Đã xác nhận</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${(order.status.name() == 'SHIPPING' or order.status.name() == 'DELIVERED') ? 'bg-primary' : 'bg-secondary-subtle text-dark'}">3</span>
+                <span class="fw-semibold">Đang giao hàng</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${order.status.name() == 'DELIVERED' ? 'bg-success' : 'bg-secondary-subtle text-dark'}">4</span>
+                <span class="fw-semibold">Đã giao (DELIVERED)</span>
+            </div>
+        </div>
+
+        <div th:if="${order.fulfillmentMethod.name() == 'IN_STORE'}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${order.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-success'}">1</span>
+                <span class="fw-semibold">Chờ xác nhận</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${(order.status.name() == 'CONFIRMED' or order.status.name() == 'COMPLETED') ? 'bg-success' : 'bg-secondary-subtle text-dark'}">2</span>
+                <span class="fw-semibold">Shop đang giữ hàng tại quầy (CONFIRMED)</span>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill"
+                      th:classappend="${order.status.name() == 'COMPLETED' ? 'bg-success' : 'bg-secondary-subtle text-dark'}">3</span>
+                <span class="fw-semibold">Khách đã nhận tại shop (COMPLETED)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo nếu đơn hàng đã bị hủy -->
+    <div class="alert alert-secondary rounded-4 mb-3 small" th:if="${order.status.name() == 'CANCELLED'}">
+        <div class="fw-bold"><i class="bi bi-x-octagon me-1"></i>Đơn hàng đã hủy (đã hoàn trả tồn kho &amp; lượt dùng mã giảm giá)</div>
+        <div th:if="${order.cancelReason != null and !#strings.isEmpty(order.cancelReason)}">
+            Lý do hủy: <strong th:text="${order.cancelReason}">Đặt nhầm</strong>
+        </div>
+        <div th:if="${order.cancelledAt != null}" class="text-muted">
+            Thời gian hủy: <span th:text="${#temporals.format(order.cancelledAt, 'dd/MM/yyyy HH:mm')}"></span>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
@@ -27,6 +94,9 @@
                     <div th:if="${order.pickupAt != null}">
                         Giờ hẹn đến shop nhận: <strong class="text-success" th:text="${#temporals.format(order.pickupAt, 'dd/MM/yyyy HH:mm')}">13/11/2026 10:00</strong>
                     </div>
+                    <div th:if="${order.note != null and !#strings.isEmpty(order.note)}">
+                        Ghi chú: <span class="text-muted" th:text="${order.note}"></span>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6">
@@ -34,6 +104,11 @@
                     <div class="fw-bold mb-1">Thanh toán &amp; Tổng cộng</div>
                     <div>Phương thức: <strong th:text="${order.paymentMethod.displayName}">COD</strong></div>
                     <div>Trạng thái TT: <strong th:text="${order.paymentStatus.displayName}">Chưa thanh toán</strong></div>
+                    <div th:if="${order.promotion != null}">
+                        Mã giảm giá:
+                        <span class="badge bg-success-subtle text-success border border-success-subtle"
+                              th:text="${order.promotion.code}">WELCOME10</span>
+                    </div>
                     <div>Tạm tính: <span th:text="${#numbers.formatDecimal(order.subtotal, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
                     <div>Giảm giá khuyến mãi: <span class="text-success" th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
                     <div>Phí giao hàng: <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span></div>
@@ -57,7 +132,14 @@
                 </thead>
                 <tbody>
                 <tr th:each="item : ${order.items}">
-                    <td class="fw-semibold" th:text="${item.productName}">Sản phẩm</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-3 overflow-hidden border bg-light flex-shrink-0" style="width: 44px; height: 44px;">
+                                <img th:replace="~{layout/fragments/pet-card :: productImage(${item.product})}">
+                            </div>
+                            <span class="fw-semibold" th:text="${item.productName}">Sản phẩm</span>
+                        </div>
+                    </td>
                     <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</td>
                     <td th:text="${item.quantity}">1</td>
                     <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(item.lineTotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">385.000 đ</td>
@@ -70,6 +152,15 @@
         <div class="mt-4 pt-3 border-top"
              th:if="${(order.fulfillmentMethod.name() == 'DELIVERY' and order.status.name() == 'PENDING')
                      or (order.fulfillmentMethod.name() == 'IN_STORE' and (order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED'))}">
+            <div class="small text-muted mb-2">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                <span th:if="${order.fulfillmentMethod.name() == 'DELIVERY'}">
+                    Đơn giao hàng tận nơi đang ở trạng thái <strong>Chờ xác nhận (PENDING)</strong> — bạn có thể hủy trực tuyến và hệ thống sẽ hoàn lại tồn kho &amp; mã giảm giá ngay lập tức (BR-ORD-05).
+                </span>
+                <span th:if="${order.fulfillmentMethod.name() == 'IN_STORE'}">
+                    Đơn hẹn nhận tại shop có thể hủy trước khi nhận hàng (<strong>Chờ xác nhận</strong> hoặc <strong>Đã xác nhận</strong>) để shop hoàn lại tồn kho &amp; mã giảm giá (BR-ORD-13).
+                </span>
+            </div>
             <form th:action="@{/customer/orders/{id}/cancel(id=${order.id})}" method="post" class="row g-2 align-items-center"
                   onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Tồn kho và mã giảm giá sẽ được hoàn lại.');">
                 <div class="col-md-8">
@@ -94,4 +185,3 @@
 </section>
 </body>
 </html>
-

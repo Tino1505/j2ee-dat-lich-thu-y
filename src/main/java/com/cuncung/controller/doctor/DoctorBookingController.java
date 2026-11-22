@@ -169,6 +169,12 @@ public class DoctorBookingController {
         if (bookingForm.getServiceId() != null && bookingForm.getBookingDate() != null) {
             slots = availabilityService.getSlotsForDate(
                     bookingForm.getServiceId(), doctor.getId(), bookingForm.getBookingDate());
+            if (bookingForm.getStartTime() == null) {
+                slots.stream()
+                        .filter(TimeSlotView::available)
+                        .findFirst()
+                        .ifPresent(first -> bookingForm.setStartTime(first.startTime()));
+            }
         }
 
         model.addAttribute("doctor", doctor);

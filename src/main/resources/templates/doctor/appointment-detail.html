@@ -3,35 +3,42 @@
       th:replace="~{layout/doctor :: layout('Chi tiết ca khám & Bệnh án', ~{::section})}">
 <body>
 <section>
+    <nav th:replace="~{layout/fragments/ui-components :: breadcrumb('/doctor/appointments', 'Lịch khám được phân công', 'Ca khám ' + ${appointment.code})}"></nav>
+
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
             <a class="text-decoration-none small text-muted" th:href="@{/doctor/appointments}">
-                <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách lịch khám
+                <i class="bi bi-arrow-left me-1"></i><span th:text="#{doctor.detail.back}">Quay lại danh sách lịch khám</span>
             </a>
-            <h4 class="fw-bold mb-0 mt-1">
-                Ca khám <span class="font-monospace text-success" th:text="${appointment.code}">APT-001</span>
-            </h4>
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <h4 class="fw-bold mb-0">
+                    Ca khám <span class="font-monospace text-success" th:text="${appointment.code}">APT-001</span>
+                </h4>
+                <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${appointment.status})}"></span>
+            </div>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <form th:if="${appointment.status.name() == 'PENDING'}"
                   th:action="@{/doctor/appointments/{id}/confirm(id=${appointment.id})}" method="post">
-                <button type="submit" class="btn btn-success btn-sm">
+                <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
                     <i class="bi bi-check-circle me-1"></i>Xác nhận lịch khám (CONFIRMED)
                 </button>
             </form>
             <form th:if="${appointment.status.name() == 'CONFIRMED'}"
                   th:action="@{/doctor/appointments/{id}/no-show(id=${appointment.id})}" method="post"
                   onsubmit="return confirm('Xác nhận đánh dấu khách vắng mặt (NO_SHOW)?');">
-                <button type="submit" class="btn btn-outline-warning btn-sm">
+                <button type="submit" class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3">
                     <i class="bi bi-person-x me-1"></i>Đánh dấu Vắng mặt
                 </button>
             </form>
             <form th:if="${appointment.status.name() == 'PENDING' or appointment.status.name() == 'CONFIRMED'}"
                   th:action="@{/doctor/appointments/{id}/cancel(id=${appointment.id})}" method="post"
-                  class="d-inline-flex gap-1"
+                  class="d-inline-flex gap-1 align-items-center"
                   onsubmit="return confirm('Xác nhận hủy lịch khám này?');">
-                <input type="hidden" name="cancelReason" value="Bác sĩ hủy lịch theo yêu cầu chuyên môn">
-                <button type="submit" class="btn btn-outline-danger btn-sm">
+                <input type="text" name="cancelReason" class="form-control form-control-sm"
+                       style="width: 190px;" placeholder="Lý do hủy lịch..."
+                       value="Bác sĩ hủy lịch theo yêu cầu chuyên môn">
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 text-nowrap">
                     <i class="bi bi-x-circle me-1"></i>Hủy lịch
                 </button>
             </form>
@@ -40,75 +47,125 @@
 
     <div class="row g-4">
         <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-success me-2"></i>Thông tin lịch hẹn &amp; Thú cưng</h5>
-                <dl class="row small mb-0">
-                    <dt class="col-5 text-muted">Trạng thái:</dt>
-                    <dd class="col-7">
-                        <span class="badge"
-                              th:classappend="${appointment.status.name() == 'COMPLETED' ? 'bg-success' : (appointment.status.name() == 'CONFIRMED' ? 'bg-info text-dark' : (appointment.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary'))}"
-                              th:text="${appointment.status.displayName}"></span>
-                    </dd>
+            <!-- Thẻ Thông tin Thú cưng & Lịch hẹn chuẩn UI Mockup -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                    <img th:src="@{${appointment.pet.species.name() == 'CAT' ? '/images/pets/default-cat.svg' : '/images/pets/default-dog.svg'}}"
+                         th:alt="${appointment.pet.name}"
+                         style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cc-primary); background: var(--cc-mint-soft);">
+                    <div>
+                        <span class="badge badge-vet rounded-pill mb-1" th:text="${appointment.pet.species.displayName}">Chó</span>
+                        <h5 class="fw-bold mb-0" th:text="${appointment.pet.name}">Milo</h5>
+                        <div class="small text-muted">
+                            <span th:text="${appointment.pet.gender.displayName}">Đực</span>
+                            <span th:if="${appointment.pet.breed != null}" th:text="' · ' + ${appointment.pet.breed}"> · Poodle Toy</span>
+                            <span th:if="${appointment.pet.weightKg != null}" th:text="' · ' + ${appointment.pet.weightKg} + ' kg'"> · 4.2 kg</span>
+                        </div>
+                    </div>
+                </div>
 
-                    <dt class="col-5 text-muted">Dịch vụ:</dt>
-                    <dd class="col-7 fw-semibold" th:text="${appointment.service.name}"></dd>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Dịch vụ khám:</dt>
+                    <dd class="col-7 fw-bold text-dark" th:text="${appointment.service.name}"></dd>
 
                     <dt class="col-5 text-muted">Thời gian khám:</dt>
-                    <dd class="col-7 font-monospace"
+                    <dd class="col-7 font-monospace fw-semibold"
                         th:text="${#temporals.format(appointment.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(appointment.endAt, 'HH:mm')}"></dd>
 
                     <dt class="col-5 text-muted">Phí dịch vụ:</dt>
-                    <dd class="col-7 fw-bold text-success"
-                        th:text="${#numbers.formatDecimal(appointment.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></dd>
+                    <dd class="col-7 fw-bold" style="color: var(--cc-accent);"
+                        th:text="${#numbers.formatDecimal(appointment.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"></dd>
 
                     <dt class="col-5 text-muted">Chủ nuôi:</dt>
                     <dd class="col-7">
                         <div class="fw-semibold" th:text="${appointment.customer.fullName ?: appointment.customer.email}"></div>
-                        <div class="text-muted" th:text="${appointment.customer.phone}"></div>
+                        <div class="text-muted font-monospace" th:text="${appointment.customer.phone}"></div>
+                        <div class="text-muted small" th:text="${appointment.customer.email}"></div>
                     </dd>
 
-                    <dt class="col-5 text-muted">Thú cưng:</dt>
+                    <dt class="col-5 text-muted">Triệu chứng ban đầu / Ghi chú:</dt>
                     <dd class="col-7">
-                        <div class="fw-bold text-primary" th:text="${appointment.pet.name}"></div>
-                        <div th:text="${appointment.pet.species.displayName} + ' · ' + ${appointment.pet.gender.displayName}"></div>
-                        <div class="text-muted" th:if="${appointment.pet.breed != null}" th:text="'Giống: ' + ${appointment.pet.breed}"></div>
-                        <div class="text-muted" th:if="${appointment.pet.weightKg != null}" th:text="'Cân nặng gần nhất: ' + ${appointment.pet.weightKg} + ' kg'"></div>
+                        <span th:if="${appointment.customerNote != null and !#strings.isEmpty(appointment.customerNote)}"
+                              class="text-dark" th:text="${appointment.customerNote}"></span>
+                        <span th:if="${appointment.customerNote == null or #strings.isEmpty(appointment.customerNote)}"
+                              class="text-muted fst-italic">Không có ghi chú</span>
                     </dd>
 
-                    <dt class="col-5 text-muted">Ghi chú từ khách:</dt>
-                    <dd class="col-7" th:text="${appointment.customerNote ?: 'Không có ghi chú'}"></dd>
+                    <dt class="col-5 text-muted" th:if="${appointment.cancelReason != null}">Lý do hủy:</dt>
+                    <dd class="col-7 text-danger" th:if="${appointment.cancelReason != null}" th:text="${appointment.cancelReason}"></dd>
                 </dl>
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4 p-4">
+            <!-- Tiền sử bệnh án của thú cưng -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                 <h5 class="fw-bold mb-3">
-                    <i class="bi bi-clock-history text-primary me-2"></i>Tiền sử khám bệnh của <span th:text="${appointment.pet.name}"></span>
+                    <i class="bi bi-clock-history text-primary me-2"></i><span th:text="#{doctor.detail.history.title}">Tiền sử khám bệnh của thú cưng</span>
+                    (<span class="text-success" th:text="${appointment.pet.name}"></span>)
                 </h5>
-                <div th:if="${#lists.isEmpty(petHistory)}" class="text-muted small">
-                    Thú cưng này chưa có hồ sơ bệnh án nào trước đây tại phòng khám.
+                <div th:if="${#lists.isEmpty(petHistory)}">
+                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-journal-x', #{doctor.detail.history.empty.title}, #{doctor.detail.history.empty.desc})}"></div>
                 </div>
                 <div th:unless="${#lists.isEmpty(petHistory)}" class="vstack gap-3">
-                    <div th:each="h : ${petHistory}" class="border rounded-3 p-3 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="badge bg-success font-monospace" th:text="${h.code}">MR-001</span>
-                            <span class="small text-muted" th:text="${#temporals.format(h.appointment.startAt, 'dd/MM/yyyy')}"></span>
+                    <th:block th:each="h : ${petHistory}">
+                        <div class="border rounded-3 p-3" style="background-color: #fbfdfc;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-success font-monospace" th:text="'#' + ${h.code}">#MR-001</span>
+                                <span class="small text-muted font-monospace" th:text="${#temporals.format(h.appointment.startAt, 'dd/MM/yyyy')}"></span>
+                            </div>
+                            <div class="small mb-1"><strong>Triệu chứng:</strong> <span th:text="${h.symptoms}"></span></div>
+                            <div class="small mb-1"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${h.diagnosis}"></span></div>
+                            <div class="small" th:if="${h.treatment != null}"><strong>Điều trị:</strong> <span th:text="${h.treatment}"></span></div>
                         </div>
-                        <div class="small"><strong>Triệu chứng:</strong> <span th:text="${h.symptoms}"></span></div>
-                        <div class="small"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${h.diagnosis}"></span></div>
-                        <div class="small" th:if="${h.treatment != null}"><strong>Điều trị:</strong> <span th:text="${h.treatment}"></span></div>
-                    </div>
+                    </th:block>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+            <!-- Form Lập / Cập nhật Hồ sơ bệnh án (#MR) - Ticket UI-11 -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-journal-medical text-success me-2"></i>
-                        <span th:text="${existingRecord != null ? 'Cập nhật Hồ sơ bệnh án (' + existingRecord.code + ')' : 'Lập Hồ sơ bệnh án mới'}"></span>
+                        <span th:if="${existingRecord != null}" th:text="'Hồ sơ bệnh án #' + ${existingRecord.code}">Hồ sơ bệnh án</span>
+                        <span th:unless="${existingRecord != null}" th:text="#{doctor.mr.create.title}">Lập Hồ sơ bệnh án mới</span>
                     </h5>
-                    <span th:if="${existingRecord != null}" class="badge bg-success">Đã lưu bệnh án</span>
+                    <span th:if="${existingRecord != null}" class="badge bg-success rounded-pill px-3 py-1.5">
+                        <i class="bi bi-check2-all me-1"></i><span th:text="#{doctor.mr.saved.badge}">Đã lưu bệnh án</span>
+                    </span>
+                </div>
+
+                <!-- Thông tin Thú cưng & Ngày khám ngay đầu form (UI-11) -->
+                <div class="p-2.5 px-3 rounded-3 bg-light border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                    <div>
+                        <strong>Thú cưng:</strong>
+                        <span class="text-success fw-bold" th:text="${appointment.pet.name}">Milo</span>
+                        (<span class="text-muted" th:text="${appointment.pet.species.displayName}">Chó</span>)
+                    </div>
+                    <div>
+                        <strong>Ngày khám:</strong>
+                        <span class="font-monospace fw-semibold"
+                              th:text="${#temporals.format(appointment.startAt, 'dd/MM/yyyy HH:mm')}">13/11/2026 09:00</span>
+                    </div>
+                </div>
+
+                <!-- Hộp xem lại thông tin bệnh án đã lưu sau khi hoàn thành (UI-11) -->
+                <div th:if="${existingRecord != null}"
+                     class="p-3 rounded-3 border mb-3 small" style="background-color: #f4fbf6; border-color: #bfe0cc !important;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                        <span class="fw-bold text-success">
+                            <i class="bi bi-file-earmark-check-fill me-1"></i>
+                            Đã lưu hồ sơ <span class="font-monospace" th:text="'#' + ${existingRecord.code}">#MR-001</span>
+                        </span>
+                        <a th:href="@{/doctor/history}" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2.5">
+                            Xem toàn bộ lịch sử bệnh án →
+                        </a>
+                    </div>
+                    <div class="mb-1"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${existingRecord.diagnosis}"></span></div>
+                    <div th:if="${existingRecord.followUpDate != null}" class="text-success">
+                        <i class="bi bi-calendar-event me-1"></i>Ngày hẹn tái khám:
+                        <strong th:text="${#temporals.format(existingRecord.followUpDate, 'dd/MM/yyyy')}"></strong>
+                    </div>
                 </div>
 
                 <div th:if="${appointment.status.name() != 'CONFIRMED' and appointment.status.name() != 'COMPLETED'}"
@@ -121,52 +178,82 @@
                 <form th:if="${appointment.status.name() == 'CONFIRMED' or appointment.status.name() == 'COMPLETED'}"
                       th:action="@{/doctor/appointments/{id}/medical-record(id=${appointment.id})}"
                       th:object="${recordForm}" method="post">
+                    <!-- Khung tổng hợp lỗi validation form bệnh án (UI-11) -->
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
+                        <div class="fw-bold mb-1">
+                            <i class="bi bi-exclamation-octagon-fill me-1"></i>Vui lòng kiểm tra lại thông tin hồ sơ bệnh án:
+                        </div>
+                        <ul class="mb-0 ps-3">
+                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
+                        </ul>
+                    </div>
+
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Cân nặng lúc khám (kg)</label>
-                            <input type="number" step="0.1" min="0.1" max="120" class="form-control"
-                                   th:field="*{weightKg}" placeholder="VD: 4.5">
+                            <label class="form-label small fw-semibold">Cân nặng lúc khám (kg)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-speedometer2 text-success"></i></span>
+                                <input type="number" step="0.1" min="0.1" max="120" class="form-control"
+                                       th:field="*{weightKg}" placeholder="VD: 4.5">
+                                <span class="input-group-text bg-light small">kg</span>
+                            </div>
                             <div class="text-danger small" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Thân nhiệt (°C)</label>
-                            <input type="number" step="0.1" min="35.0" max="43.0" class="form-control"
-                                   th:field="*{temperatureC}" placeholder="VD: 38.5">
+                            <label class="form-label small fw-semibold">Thân nhiệt (°C)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-thermometer-half text-danger"></i></span>
+                                <input type="number" step="0.1" min="35.0" max="43.0" class="form-control"
+                                       th:field="*{temperatureC}" placeholder="VD: 38.5">
+                                <span class="input-group-text bg-light small">°C</span>
+                            </div>
                             <div class="text-danger small" th:if="${#fields.hasErrors('temperatureC')}" th:errors="*{temperatureC}"></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Triệu chứng lâm sàng *</label>
+                            <label class="form-label small fw-semibold">Triệu chứng lâm sàng <span class="text-danger">*</span></label>
                             <textarea class="form-control" rows="2" th:field="*{symptoms}"
-                                      placeholder="Mô tả biểu hiện lâm sàng khi khám..." required></textarea>
+                                      placeholder="Mô tả biểu hiện lâm sàng khi khám (tim phổi, tiêu hóa, da lông, niêm mạc)..." required></textarea>
                             <div class="text-danger small" th:if="${#fields.hasErrors('symptoms')}" th:errors="*{symptoms}"></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Chẩn đoán của Bác sĩ *</label>
+                            <label class="form-label small fw-semibold">Chẩn đoán của Bác sĩ <span class="text-danger">*</span></label>
                             <textarea class="form-control" rows="2" th:field="*{diagnosis}"
-                                      placeholder="Kết luận chẩn đoán bệnh..." required></textarea>
+                                      placeholder="Kết luận chẩn đoán bệnh chính thức..." required></textarea>
                             <div class="text-danger small" th:if="${#fields.hasErrors('diagnosis')}" th:errors="*{diagnosis}"></div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Phác đồ điều trị &amp; Đơn thuốc</label>
+                            <label class="form-label small fw-semibold">Phương pháp điều trị &amp; Đơn thuốc</label>
                             <textarea class="form-control" rows="3" th:field="*{treatment}"
-                                      placeholder="Thuốc tiêm, thuốc uống, liều lượng..."></textarea>
+                                      placeholder="Thuốc tiêm, thuốc uống, liều lượng và số ngày sử dụng..."></textarea>
                             <div class="text-danger small" th:if="${#fields.hasErrors('treatment')}" th:errors="*{treatment}"></div>
                         </div>
-                        <div class="col-md-8">
-                            <label class="form-label fw-semibold">Lời dặn chủ nuôi</label>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Lời dặn chủ nuôi</label>
                             <input type="text" class="form-control" th:field="*{notes}"
                                    placeholder="Chế độ ăn uống, kiêng tắm, theo dõi tại nhà...">
                             <div class="text-danger small" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Ngày hẹn tái khám</label>
-                            <input type="date" class="form-control" th:field="*{followUpDate}">
+                        <div class="col-md-5">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-semibold mb-0">Ngày hẹn tái khám</label>
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-1.5 js-followup-days"
+                                            style="font-size: 0.7rem;" data-days="3">+3N</button>
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-1.5 js-followup-days"
+                                            style="font-size: 0.7rem;" data-days="7">+7N</button>
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-1.5 js-followup-days"
+                                            style="font-size: 0.7rem;" data-days="14">+14N</button>
+                                </div>
+                            </div>
+                            <input type="date" class="form-control" th:field="*{followUpDate}"
+                                   th:attr="data-base-date=${#temporals.format(appointment.startAt, 'yyyy-MM-dd')}">
                             <div class="text-danger small" th:if="${#fields.hasErrors('followUpDate')}" th:errors="*{followUpDate}"></div>
                         </div>
                         <div class="col-12 pt-2">
-                            <button type="submit" class="btn btn-success px-4">
+                            <button type="submit" class="btn btn-cuncung px-4 py-2 rounded-pill shadow-sm">
                                 <i class="bi bi-check2-circle me-1"></i>
-                                <span th:text="${existingRecord != null ? 'Cập nhật Hồ sơ bệnh án' : 'Lưu bệnh án &amp; Hoàn thành ca khám'}"></span>
+                                <span th:if="${existingRecord != null}" th:text="#{doctor.mr.submit.update}">Cập nhật Hồ sơ bệnh án</span>
+                                <span th:unless="${existingRecord != null}" th:text="#{doctor.mr.submit.create}">Lưu bệnh án &amp; Hoàn thành ca khám</span>
                             </button>
                         </div>
                     </div>
@@ -174,7 +261,25 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const followUpInput = document.getElementById("followUpDate");
+            document.querySelectorAll(".js-followup-days").forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    if (!followUpInput) return;
+                    const baseStr = followUpInput.getAttribute("data-base-date");
+                    const baseDate = baseStr ? new Date(baseStr + "T00:00:00") : new Date();
+                    const days = parseInt(btn.getAttribute("data-days") || "7", 10);
+                    baseDate.setDate(baseDate.getDate() + days);
+                    const yyyy = baseDate.getFullYear();
+                    const mm = String(baseDate.getMonth() + 1).padStart(2, "0");
+                    const dd = String(baseDate.getDate()).padStart(2, "0");
+                    followUpInput.value = `${yyyy}-${mm}-${dd}`;
+                });
+            });
+        });
+    </script>
 </section>
 </body>
 </html>
-

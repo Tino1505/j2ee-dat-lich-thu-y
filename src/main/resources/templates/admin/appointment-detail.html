@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin :: layout('Chi tiết Lịch hẹn ' + ${appointment.code}, ~{::section})}">
+<body>
+<section>
+    <nav th:replace="~{layout/fragments/ui-components :: breadcrumb('/admin/appointments', 'Quản lý Lịch hẹn Khám & Spa', 'Chi tiết lịch hẹn ' + ${appointment.code})}"></nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <h4 class="fw-bold mb-0">
+                Lịch hẹn <span class="font-monospace text-success" th:text="${appointment.code}">APT-001</span>
+            </h4>
+            <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${appointment.status})}"></span>
+        </div>
+        <a th:href="@{/admin/appointments}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin lịch, Khách hàng, Thú cưng, Bác sĩ / Khu vực -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <h6 class="fw-bold text-success mb-3">
+                    <i class="bi bi-calendar2-check me-2"></i><span th:text="#{admin.detail.info.title}">Thông tin Lịch hẹn &amp; Dịch vụ</span>
+                </h6>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Mã lịch hẹn:</dt>
+                    <dd class="col-sm-8 font-monospace fw-bold" th:text="${appointment.code}">APT-001</dd>
+
+                    <dt class="col-sm-4 text-muted">Dịch vụ:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge rounded-pill me-1"
+                              th:classappend="${appointment.service.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
+                              th:text="${appointment.service.serviceType.displayName}">Khám bệnh</span>
+                        <strong th:text="${appointment.service.name}">Khám tổng quát</strong>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Ngày &amp; Giờ hẹn:</dt>
+                    <dd class="col-sm-8 font-monospace fw-semibold"
+                        th:text="${#temporals.format(appointment.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(appointment.endAt, 'HH:mm')}">
+                        13/11/2026 09:00 – 09:30
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Chi phí dịch vụ:</dt>
+                    <dd class="col-sm-8 fw-bold" style="color: var(--cc-accent);"
+                        th:text="${#numbers.formatDecimal(appointment.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</dd>
+
+                    <dt class="col-sm-4 text-muted">Phân công phụ trách:</dt>
+                    <dd class="col-sm-8">
+                        <span th:if="${appointment.doctor != null}">
+                            <i class="bi bi-person-badge text-success me-1"></i>Bác sĩ:
+                            <strong th:text="${appointment.doctor.user.fullName}">BS. Nguyễn Quang Minh</strong>
+                            (<span class="text-muted" th:text="${appointment.doctor.specialization}">Nội khoa</span>)
+                        </span>
+                        <span th:if="${appointment.resource != null}">
+                            <i class="bi bi-shop text-warning me-1"></i>Khu vực Spa:
+                            <strong th:text="${appointment.resource.name}">Khu vực Spa Grooming</strong>
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Ghi chú của khách:</dt>
+                    <dd class="col-sm-8">
+                        <span th:if="${appointment.customerNote != null and !#strings.isEmpty(appointment.customerNote)}"
+                              th:text="${appointment.customerNote}"></span>
+                        <span th:if="${appointment.customerNote == null or #strings.isEmpty(appointment.customerNote)}"
+                              class="text-muted fst-italic">Không có ghi chú</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted" th:if="${appointment.cancelReason != null}">Lý do hủy:</dt>
+                    <dd class="col-sm-8 text-danger" th:if="${appointment.cancelReason != null}"
+                        th:text="${appointment.cancelReason}"></dd>
+                </dl>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-person-circle text-primary me-2"></i>Thông tin Khách hàng</h6>
+                        <div class="small">
+                            <div class="mb-1">Họ tên: <strong th:text="${appointment.customer.fullName ?: appointment.customer.email}">Lê Hoàng Nam</strong></div>
+                            <div class="mb-1">Số điện thoại: <span class="font-monospace fw-semibold" th:text="${appointment.customer.phone}">0901234567</span></div>
+                            <div>Email: <span class="text-muted" th:text="${appointment.customer.email}">khach1@cuncung.vn</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-heart-pulse text-danger me-2"></i>Thông tin Thú cưng</h6>
+                        <div class="d-flex align-items-center gap-3 small">
+                            <img th:src="@{${appointment.pet.species.name() == 'CAT' ? '/images/pets/default-cat.svg' : '/images/pets/default-dog.svg'}}"
+                                 th:alt="${appointment.pet.name}"
+                                 style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1.5px solid #c8e5d3;">
+                            <div>
+                                <div class="fw-bold text-dark fs-6" th:text="${appointment.pet.name}">Milo</div>
+                                <div class="text-muted">
+                                    <span th:text="${appointment.pet.species.displayName}">Chó</span>
+                                    <span th:if="${appointment.pet.breed != null}" th:text="' · ' + ${appointment.pet.breed}"> · Poodle Toy</span>
+                                </div>
+                                <div th:if="${appointment.pet.weightKg != null}" class="text-success"
+                                     th:text="'Cân nặng: ' + ${appointment.pet.weightKg} + ' kg'">4.2 kg</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Thao tác quản lý trạng thái & Hồ sơ bệnh án (#MR) -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-sliders text-primary me-2"></i><span th:text="#{admin.detail.action.title}">Thao tác Quản lý Trạng thái Lịch hẹn</span>
+                </h6>
+                <form th:action="@{/admin/appointments/{id}/status(id=${appointment.id})}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Chuyển trạng thái lịch hẹn</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option th:each="st : ${statuses}"
+                                    th:value="${st.name()}"
+                                    th:selected="${appointment.status == st}"
+                                    th:text="${st.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Lý do hủy / Ghi chú điều phối (nếu chọn Đã hủy)</label>
+                        <input type="text" name="cancelReason" class="form-control form-control-sm"
+                               th:value="${appointment.cancelReason}"
+                               placeholder="VD: Khách gọi báo đổi ngày / Bác sĩ bận đột xuất">
+                    </div>
+                    <button type="submit" class="btn btn-cuncung btn-sm w-100 py-2 rounded-pill">
+                        <i class="bi bi-check2-circle me-1"></i>Cập nhật Trạng thái Lịch hẹn
+                    </button>
+                </form>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" th:if="${appointment.medicalRecord != null}">
+                <h6 class="fw-bold text-success mb-2">
+                    <i class="bi bi-file-earmark-medical me-1"></i>Hồ sơ bệnh án
+                    <span class="font-monospace" th:text="'#' + ${appointment.medicalRecord.code}">#MR-001</span>
+                </h6>
+                <div class="small">
+                    <div class="mb-1"><strong>Triệu chứng:</strong> <span th:text="${appointment.medicalRecord.symptoms}"></span></div>
+                    <div class="mb-1"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${appointment.medicalRecord.diagnosis}"></span></div>
+                    <div class="mb-1" th:if="${appointment.medicalRecord.treatment != null}">
+                        <strong>Điều trị:</strong> <span th:text="${appointment.medicalRecord.treatment}"></span>
+                    </div>
+                    <div th:if="${appointment.medicalRecord.followUpDate != null}" class="text-success fw-semibold mt-2">
+                        <i class="bi bi-calendar-event me-1"></i>Hẹn tái khám:
+                        <span th:text="${#temporals.format(appointment.medicalRecord.followUpDate, 'dd/MM/yyyy')}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
+

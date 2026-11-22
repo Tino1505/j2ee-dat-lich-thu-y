@@ -38,13 +38,29 @@ public class AdminOrderController {
             @RequestParam(name = "method", required = false) FulfillmentMethod methodFilter,
             Model model) {
 
-        List<Order> orders = orderRepository.findAllByOrderByCreatedAtDesc()
-                .stream()
+        List<Order> allOrders = orderRepository.findAllByOrderByCreatedAtDesc();
+
+        long totalOrdersCount = allOrders.size();
+        long inStoreOrdersCount = allOrders.stream()
+                .filter(o -> o.getFulfillmentMethod() == FulfillmentMethod.IN_STORE)
+                .count();
+        long deliveryOrdersCount = allOrders.stream()
+                .filter(o -> o.getFulfillmentMethod() == FulfillmentMethod.DELIVERY)
+                .count();
+        long pendingOrdersCount = allOrders.stream()
+                .filter(o -> o.getStatus() == OrderStatus.PENDING)
+                .count();
+
+        List<Order> orders = allOrders.stream()
                 .filter(o -> statusFilter == null || o.getStatus() == statusFilter)
                 .filter(o -> methodFilter == null || o.getFulfillmentMethod() == methodFilter)
                 .toList();
 
         model.addAttribute("orders", orders);
+        model.addAttribute("totalOrdersCount", totalOrdersCount);
+        model.addAttribute("inStoreOrdersCount", inStoreOrdersCount);
+        model.addAttribute("deliveryOrdersCount", deliveryOrdersCount);
+        model.addAttribute("pendingOrdersCount", pendingOrdersCount);
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("methods", FulfillmentMethod.values());
         model.addAttribute("selectedStatus", statusFilter);

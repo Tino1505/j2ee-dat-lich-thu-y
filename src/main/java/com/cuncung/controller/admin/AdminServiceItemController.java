@@ -48,6 +48,7 @@ public class AdminServiceItemController {
             @RequestParam("price") BigDecimal price,
             @RequestParam("durationMinutes") Integer durationMinutes,
             @RequestParam(name = "description", required = false) String description,
+            @RequestParam(name = "imageUrl", required = false) String imageUrl,
             RedirectAttributes redirectAttributes) {
 
         String normalizedCode = code.trim().toUpperCase();
@@ -70,6 +71,7 @@ public class AdminServiceItemController {
         service.setPrice(price);
         service.setDurationMinutes(durationMinutes);
         service.setDescription(description != null && !description.isBlank() ? description.trim() : null);
+        service.setImageUrl(imageUrl != null && !imageUrl.isBlank() ? imageUrl.trim() : null);
         service.setActive(true);
 
         if (serviceType == ServiceType.GROOMING) {

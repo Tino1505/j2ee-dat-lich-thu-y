@@ -15,6 +15,7 @@ import com.cuncung.security.CurrentUser;
 import com.cuncung.service.AppointmentService;
 import com.cuncung.service.MedicalRecordService;
 import jakarta.validation.Valid;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -46,25 +47,53 @@ public class DoctorAppointmentController {
     private final MedicalRecordRepository medicalRecordRepository;
     private final AppointmentService appointmentService;
     private final MedicalRecordService medicalRecordService;
+    private final Clock clock;
 
     @GetMapping
     public String listAppointments(
             @RequestParam(name = "status", required = false) AppointmentStatus statusFilter,
             @RequestParam(name = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFilter,
+            @RequestParam(name = "keyword", required = false) String keyword,
             Model model) {
 
         DoctorProfile doctor = requireCurrentDoctor();
-        List<Appointment> appointments = appointmentRepository.findByDoctor_IdOrderByStartAtDesc(doctor.getId())
-                .stream()
+        LocalDate today = LocalDate.now(clock);
+        List<Appointment> allDoctorAppointments = appointmentRepository.findByDoctor_IdOrderByStartAtDesc(doctor.getId());
+
+        long todayCount = allDoctorAppointments.stream()
+                .filter(a -> a.getStartAt().toLocalDate().equals(today))
+                .count();
+        long pendingCount = allDoctorAppointments.stream()
+                .filter(a -> a.getStatus() == AppointmentStatus.PENDING)
+                .count();
+        long confirmedCount = allDoctorAppointments.stream()
+                .filter(a -> a.getStatus() == AppointmentStatus.CONFIRMED)
+                .count();
+
+        String normalizedKeyword = keyword != null && !keyword.isBlank() ? keyword.trim().toLowerCase() : null;
+
+        List<Appointment> appointments = allDoctorAppointments.stream()
                 .filter(a -> statusFilter == null || a.getStatus() == statusFilter)
                 .filter(a -> dateFilter == null || a.getStartAt().toLocalDate().equals(dateFilter))
+                .filter(a -> normalizedKeyword == null
+                        || (a.getCode() != null && a.getCode().toLowerCase().contains(normalizedKeyword))
+                        || (a.getCustomer() != null && a.getCustomer().getFullName() != null
+                                && a.getCustomer().getFullName().toLowerCase().contains(normalizedKeyword))
+                        || (a.getPet() != null && a.getPet().getName() != null
+                                && a.getPet().getName().toLowerCase().contains(normalizedKeyword)))
                 .toList();
 
         model.addAttribute("doctor", doctor);
+        model.addAttribute("today", today);
+        model.addAttribute("totalCount", allDoctorAppointments.size());
+        model.addAttribute("todayCount", todayCount);
+        model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("confirmedCount", confirmedCount);
         model.addAttribute("appointments", appointments);
         model.addAttribute("statuses", AppointmentStatus.values());
         model.addAttribute("selectedStatus", statusFilter);
         model.addAttribute("selectedDate", dateFilter);
+        model.addAttribute("keyword", keyword != null ? keyword.trim() : "");
         return "doctor/appointments";
     }
 

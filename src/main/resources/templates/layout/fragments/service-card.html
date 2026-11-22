@@ -72,13 +72,18 @@
                       th:text="${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</span>
             </div>
 
-            <a th:href="@{/customer/booking(serviceId=${svc.id})}"
+            <a th:if="${svc.active}"
+               th:href="@{/customer/booking(serviceId=${svc.id})}"
                class="btn btn-sm px-3 py-2 rounded-pill fw-semibold"
                th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'btn-cuncung' : 'btn-accent'}">
                 <i class="bi me-1"
                    th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'bi-calendar2-plus' : 'bi-calendar2-heart'}"></i>
                 <span th:text="${svc.serviceType.name() == 'VET_EXAM' ? 'Đặt lịch khám' : 'Đặt lịch Spa'}">Đặt lịch ngay</span>
             </a>
+            <button th:unless="${svc.active}" type="button"
+                    class="btn btn-sm btn-secondary px-3 py-2 rounded-pill fw-semibold" disabled>
+                <i class="bi bi-slash-circle me-1"></i>Tạm ngưng
+            </button>
         </div>
     </div>
 </div>

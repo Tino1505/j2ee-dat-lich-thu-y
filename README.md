@@ -42,6 +42,64 @@
 
 Java 21 · Spring Boot 3.5.16 · Maven · Spring MVC · Spring Data JPA / Hibernate · Spring Security · Thymeleaf · Bootstrap 5 · Microsoft SQL Server · SSMS 20 · JUnit 5 · Mockito.
 
+## Cấu trúc dự án (Project Structure)
+
+```text
+2410060219-cun-cung/
+├── database/                              # Script SQL khởi tạo SQL Server (chạy theo thứ tự 00 → 03)
+│   ├── 00_create_login.sql                # Tạo SQL Login cuncung_app
+│   ├── 01_create_database.sql             # Tạo database CunCungDB & cấp quyền
+│   ├── 02_schema.sql                      # Tạo 23 bảng, khóa chính/ngoại, ràng buộc & index
+│   └── 03_seed_data.sql                   # Nạp dữ liệu mẫu (tài khoản, thú cưng, dịch vụ, lịch hẹn...)
+├── docs/                                  # Tài liệu phân tích, thiết kế & báo cáo 10 giai đoạn
+│   ├── 01-tong-quan-va-phan-tich-nghiep-vu.md ... 15-bao-cao-tong-ket-do-an-j2ee.md
+│   └── diagrams/use-case.puml             # Biểu đồ Use Case (PlantUML)
+├── src/
+│   ├── main/
+│   │   ├── java/com/cuncung/
+│   │   │   ├── CunCungApplication.java    # Entry point Spring Boot
+│   │   │   ├── config/                    # Cấu hình Web MVC, Upload, Resource, Scheduling (4 files)
+│   │   │   ├── controller/                # Tầng điều khiển Spring MVC (35 files)
+│   │   │   │   ├── publicsite/            # Trang công khai: Trang chủ, Dịch vụ, Sản phẩm, Auth (6)
+│   │   │   │   ├── customer/              # Cổng Khách hàng: Đặt lịch, Lịch hẹn, Thú cưng, Giỏ hàng, Đơn hàng (8)
+│   │   │   │   ├── doctor/                # Cổng Bác sĩ: Dashboard, Lịch trực, Lịch khám, Bệnh án (7)
+│   │   │   │   └── admin/                 # Cổng Quản trị: Dashboard, Bác sĩ, Lịch hẹn, Đơn hàng, Kho, Báo cáo (14)
+│   │   │   ├── dto/                       # Data Transfer Objects (14 files)
+│   │   │   │   ├── request/               # Form/Request DTO có Bean Validation (11)
+│   │   │   │   └── response/              # View/Response DTO, khung giờ khám (3)
+│   │   │   ├── entity/                    # JPA Entities ánh xạ 23 bảng SQL + enums/ (38 files)
+│   │   │   │   └── enums/                 # Trạng thái lịch hẹn, đơn hàng, vai trò, loại dịch vụ... (13)
+│   │   │   ├── exception/                 # Custom Exceptions & GlobalExceptionHandler (7 files)
+│   │   │   ├── repository/                # Spring Data JPA Repositories & @EntityGraph (24 files)
+│   │   │   ├── security/                  # Spring Security 6, BCrypt, phân quyền 3 role (6 files)
+│   │   │   ├── service/                   # Tầng nghiệp vụ & xử lý chống trùng lịch bác sĩ (17 files)
+│   │   │   │   └── sms/                   # Dịch vụ gửi / giả lập mã OTP (2)
+│   │   │   └── validation/                # Custom Bean Validation annotations & validators (5 files)
+│   │   └── resources/
+│   │       ├── application.properties     # Cấu hình chung (DB qua env, JPA validate, UTF-8, Thymeleaf)
+│   │       ├── application-dev.properties # Cấu hình profile phát triển local (dev)
+│   │       ├── messages.properties        # Message bundle tiếng Việt UTF-8 cho Thymeleaf #{...}
+│   │       ├── static/                    # Tài nguyên tĩnh (css/, js/, images/)
+│   │       └── templates/                 # Giao diện Thymeleaf + Bootstrap 5
+│   │           ├── layout/                # Layout chung & fragments tái sử dụng (navbar, footer, ui-components)
+│   │           ├── public/                # Trang chủ, danh sách dịch vụ, sản phẩm, thú cưng (7)
+│   │           ├── auth/                  # Đăng nhập, đăng ký, quên mật khẩu / OTP (3)
+│   │           ├── customer/              # Giao diện đặt lịch, lịch hẹn, hồ sơ thú cưng, đơn hàng (9)
+│   │           ├── doctor/                # Giao diện Dashboard, ca trực, lịch khám, hồ sơ bệnh án (7)
+│   │           ├── admin/                 # Giao diện quản trị hệ thống (14)
+│   │           └── error/                 # Trang lỗi 403, 404, 500 (3)
+│   └── test/java/com/cuncung/             # Bộ kiểm thử tự động JUnit 5 & Mockito (9 lớp test)
+│       ├── CunCungApplicationTests.java   # Kiểm tra khởi tạo Spring Context
+│       ├── controller/admin/              # Test Controller quản trị
+│       ├── security/                      # SecurityAccessTest (phân quyền & render giao diện 3 role)
+│       ├── service/                       # Unit Test: Appointment, MedicalRecord, Order, Promotion
+│       └── integration/                   # Concurrency Test: chống double booking & tranh chấp tồn kho
+├── pom.xml                                # Khai báo Maven, Spring Boot 3.5.16, Java 21 & dependencies
+└── README.md                              # Tài liệu hướng dẫn tổng quan & cài đặt
+```
+
+> Xem chi tiết hơn về quy ước kiến trúc và lộ trình tại [docs/05-cau-truc-source-va-lo-trinh.md](docs/05-cau-truc-source-va-lo-trinh.md).
+
 ## Hướng dẫn cài đặt & chạy dự án (cho người mới bắt đầu)
 
 Hướng dẫn chi tiết từng bước từ lúc máy chưa có source code cho đến khi kết nối xong SQL Server và mở được website tại `http://localhost:8080` (áp dụng trên Windows 10/11).

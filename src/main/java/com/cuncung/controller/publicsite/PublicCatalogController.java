@@ -1,5 +1,6 @@
 package com.cuncung.controller.publicsite;
 
+import com.cuncung.entity.ServiceItem;
 import com.cuncung.entity.enums.ServiceType;
 import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.repository.PromotionRepository;
@@ -7,13 +8,15 @@ import com.cuncung.repository.ServiceItemRepository;
 import com.cuncung.repository.ServiceResourceRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Controller phục vụ trang giới thiệu Dịch vụ Khám & Spa (/services) và trang Khuyến mãi (/promotions).
+ * Controller phục vụ trang giới thiệu Dịch vụ Khám & Spa (/services) – Ticket UI-02
+ * và trang Khuyến mãi (/promotions).
  */
 @Controller
 @RequiredArgsConstructor
@@ -27,8 +30,17 @@ public class PublicCatalogController {
 
     @GetMapping("/services")
     public String servicesPage(Model model) {
-        model.addAttribute("vetServices", serviceItemRepository.findByServiceTypeAndActiveTrueOrderByPriceAsc(ServiceType.VET_EXAM));
-        model.addAttribute("groomingServices", serviceItemRepository.findByServiceTypeAndActiveTrueOrderByPriceAsc(ServiceType.GROOMING));
+        List<ServiceItem> allServices = serviceItemRepository.findAllByOrderByServiceTypeAscNameAsc();
+        List<ServiceItem> vetServices = allServices.stream()
+                .filter(s -> s.getServiceType() == ServiceType.VET_EXAM)
+                .toList();
+        List<ServiceItem> groomingServices = allServices.stream()
+                .filter(s -> s.getServiceType() == ServiceType.GROOMING)
+                .toList();
+
+        model.addAttribute("services", allServices);
+        model.addAttribute("vetServices", vetServices);
+        model.addAttribute("groomingServices", groomingServices);
         model.addAttribute("doctors", doctorProfileRepository.findByAcceptingAppointmentsTrueAndUser_EnabledTrueOrderByIdAsc());
         serviceResourceRepository.findByCode("GROOMING_AREA")
                 .ifPresent(res -> model.addAttribute("groomingResource", res));

@@ -135,12 +135,15 @@
                                 <div class="col-6 col-md-4" th:each="slot, stat : ${slots}">
                                     <input type="radio" class="btn-check" th:field="*{startTime}"
                                            th:id="${'slot_' + stat.index}"
-                                           th:value="${slot.startTime}"
+                                           th:value="${#temporals.format(slot.startTime, 'HH:mm')}"
                                            th:disabled="${!slot.available}" required>
-                                    <label class="btn btn-sm w-100 text-start"
+                                    <label class="btn btn-sm w-100 text-start p-2 rounded-3"
                                            th:classappend="${slot.available ? 'btn-outline-success' : 'btn-outline-secondary disabled'}"
                                            th:for="${'slot_' + stat.index}">
-                                        <div class="fw-bold font-monospace" th:text="${slot.label}">08:00 - 08:30</div>
+                                        <div class="fw-bold font-monospace">
+                                            <i class="bi me-1" th:classappend="${slot.available ? 'bi-clock' : 'bi-lock-fill'}"></i>
+                                            <span th:text="${#temporals.format(slot.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(slot.endTime, 'HH:mm')}">08:00 – 08:30</span>
+                                        </div>
                                         <div class="small" th:text="${slot.reason}">Còn trống</div>
                                     </label>
                                 </div>

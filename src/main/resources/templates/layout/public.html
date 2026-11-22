@@ -59,6 +59,9 @@
 
             <!-- Khi chưa đăng nhập -->
             <div class="d-flex align-items-center gap-2 flex-shrink-0" sec:authorize="isAnonymous()">
+                <a class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/cart}">
+                    <i class="bi bi-cart3 me-1"></i>Giỏ hàng
+                </a>
                 <a class="btn btn-outline-secondary btn-sm text-nowrap" th:href="@{/login}">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                 </a>
@@ -74,6 +77,9 @@
                 </a>
                 <a sec:authorize="hasRole('DOCTOR')" class="btn btn-success btn-sm text-nowrap" th:href="@{/doctor/dashboard}">
                     <i class="bi bi-heart-pulse me-1"></i>Cổng Bác sĩ
+                </a>
+                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/cart}">
+                    <i class="bi bi-cart3 me-1"></i>Giỏ hàng
                 </a>
                 <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/account/profile}">
                     <i class="bi bi-person-circle me-1"></i>Tài khoản

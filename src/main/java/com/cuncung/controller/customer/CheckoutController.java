@@ -16,6 +16,7 @@ import com.cuncung.service.OrderService;
 import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -51,6 +52,7 @@ public class CheckoutController {
             return "redirect:/cart";
         }
 
+        List<LocalDateTime> pickupSlots = orderService.generateAvailablePickupSlots();
         if (!model.containsAttribute("checkoutRequest")) {
             CustomerProfile profile = customerProfileRepository.findByUser_Id(user.getId())
                     .orElseGet(CustomerProfile::new);
@@ -59,10 +61,13 @@ public class CheckoutController {
             form.setReceiverPhone(user.getPhone() != null ? user.getPhone() : "");
             form.setShippingAddress(profile.getAddress());
             form.setFulfillmentMethod(FulfillmentMethod.DELIVERY);
+            if (!pickupSlots.isEmpty()) {
+                form.setPickupAt(pickupSlots.getFirst());
+            }
             model.addAttribute("checkoutRequest", form);
         }
 
-        populateCheckoutModel(model, user, cart);
+        populateCheckoutModel(model, user, cart, pickupSlots);
         return "customer/checkout";
     }
 
@@ -75,9 +80,10 @@ public class CheckoutController {
 
         User user = currentUser.requireUser();
         Cart cart = cartService.getOrCreateCart(user.getId());
+        List<LocalDateTime> pickupSlots = orderService.generateAvailablePickupSlots();
 
         if (bindingResult.hasErrors()) {
-            populateCheckoutModel(model, user, cart);
+            populateCheckoutModel(model, user, cart, pickupSlots);
             return "customer/checkout";
         }
 
@@ -89,17 +95,17 @@ public class CheckoutController {
             return "redirect:/customer/orders/" + order.getId();
         } catch (BusinessException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
-            populateCheckoutModel(model, user, cart);
+            populateCheckoutModel(model, user, cart, pickupSlots);
             return "customer/checkout";
         }
     }
 
-    private void populateCheckoutModel(Model model, User user, Cart cart) {
+    private void populateCheckoutModel(Model model, User user, Cart cart, List<LocalDateTime> pickupSlots) {
         model.addAttribute("user", user);
         model.addAttribute("cart", cart);
         model.addAttribute("subtotal", cartService.calculateSubtotal(cart));
         model.addAttribute("flatShippingFee", appProperties.getShipping().getFlatFee());
-        model.addAttribute("pickupSlots", orderService.generateAvailablePickupSlots());
+        model.addAttribute("pickupSlots", pickupSlots);
         model.addAttribute("activePromotions", promotionRepository.findActivePromotions(LocalDateTime.now(clock)));
     }
 }

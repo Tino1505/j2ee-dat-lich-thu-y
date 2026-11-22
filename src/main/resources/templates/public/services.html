@@ -82,7 +82,7 @@
     <div class="mb-5">
         <div class="text-center mb-4">
             <span class="badge badge-vet rounded-pill px-3 py-1.5 mb-2">HAI NHÓM DỊCH VỤ CHUYÊN BIỆT</span>
-            <h3 class="fw-bold mb-1">Bạn đang tìm dịch vụ nào cho bé?</h3>
+            <h3 class="fw-bold mb-1" th:text="#{services.page.heading}">Bạn đang tìm dịch vụ nào cho bé?</h3>
             <p class="text-muted small mb-0">
                 Lựa chọn nhóm dịch vụ phù hợp — Hệ thống tự động kiểm tra lịch Bác sĩ hoặc công suất bàn Spa theo thời gian thực
             </p>
@@ -161,7 +161,7 @@
             <div>
                 <span class="badge badge-vet rounded-pill px-3 py-1 mb-2">NHÓM 1 · PHÒNG KHÁM THÚ Y</span>
                 <h3 class="fw-bold mb-1">
-                    <i class="bi bi-heart-pulse-fill text-success me-2"></i>Dịch vụ Khám bệnh Thú y
+                    <i class="bi bi-heart-pulse-fill text-success me-2"></i><span th:text="#{services.vet.heading}">Dịch vụ Khám bệnh Thú y</span>
                 </h3>
                 <p class="text-muted small mb-0">
                     Bác sĩ chuyên khoa trực tiếp thăm khám · Hệ thống khóa chống đặt trùng lịch Bác sĩ ở cùng khung giờ
@@ -172,10 +172,16 @@
             </a>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4" th:each="svc : ${vetServices}">
-                <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
-            </div>
+        <div th:if="${#lists.isEmpty(vetServices)}"
+             class="card border-0 shadow-sm rounded-4 p-4">
+            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-clipboard2-x', 'Chưa có dịch vụ khám thú y', 'Hiện chưa có dịch vụ khám bệnh thú y nào trong danh mục.')}"></div>
+        </div>
+        <div th:unless="${#lists.isEmpty(vetServices)}" class="row g-4">
+            <th:block th:each="svc : ${vetServices}">
+                <div class="col-md-6 col-lg-4">
+                    <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
+                </div>
+            </th:block>
         </div>
     </div>
 
@@ -185,7 +191,7 @@
             <div>
                 <span class="badge badge-grooming rounded-pill px-3 py-1 mb-2">NHÓM 2 · KHU VỰC SPA GROOMING</span>
                 <h3 class="fw-bold mb-1">
-                    <i class="bi bi-scissors me-2" style="color: var(--cc-accent);"></i>Dịch vụ Tắm, Cắt tỉa &amp; Spa Grooming
+                    <i class="bi bi-scissors me-2" style="color: var(--cc-accent);"></i><span th:text="#{services.spa.heading}">Dịch vụ Tắm, Cắt tỉa &amp; Spa Grooming</span>
                 </h3>
                 <p class="text-muted small mb-0">
                     Chăm sóc da lông nhẹ nhàng bằng sản phẩm chuyên dụng · Không yêu cầu chọn bác sĩ, kiểm soát theo sức chứa khu Spa
@@ -203,10 +209,16 @@
             </div>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-4" th:each="svc : ${groomingServices}">
-                <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
-            </div>
+        <div th:if="${#lists.isEmpty(groomingServices)}"
+             class="card border-0 shadow-sm rounded-4 p-4">
+            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-scissors', 'Chưa có dịch vụ Spa Grooming', 'Hiện chưa có gói dịch vụ Spa Grooming nào trong danh mục.')}"></div>
+        </div>
+        <div th:unless="${#lists.isEmpty(groomingServices)}" class="row g-4">
+            <th:block th:each="svc : ${groomingServices}">
+                <div class="col-md-6 col-lg-4">
+                    <div th:replace="~{layout/fragments/service-card :: serviceCard(${svc})}"></div>
+                </div>
+            </th:block>
         </div>
     </div>
 

@@ -1,7 +1,11 @@
 package com.cuncung.security;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -96,6 +100,280 @@ class SecurityAccessTest {
         mockMvc.perform(get("/products")).andExpect(status().isOk());
         mockMvc.perform(get("/services")).andExpect(status().isOk());
         mockMvc.perform(get("/promotions")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Ticket UI-01: Trang chủ (/) và Trang Khám & Spa (/services) hiển thị đầy đủ Hero Banner, danh sách dịch vụ Khám thú y (vetServices), Spa (groomingServices) và link đặt lịch")
+    void homeAndServicesPagesShouldRenderModernPetCareUi() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Không trùng lịch Bác sĩ")))
+                .andExpect(content().string(containsString("Dịch vụ Khám bệnh Thú y")))
+                .andExpect(content().string(containsString("Dịch vụ Spa &amp; Grooming Thú cưng")))
+                .andExpect(content().string(containsString("Quy trình đặt lịch (4 bước)")))
+                .andExpect(content().string(containsString("Vì sao chọn Cún Cưng?")))
+                .andExpect(content().string(containsString("/customer/booking?serviceId=")));
+
+        mockMvc.perform(get("/services"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chăm sóc bé cưng")))
+                .andExpect(content().string(containsString("Bạn đang tìm dịch vụ nào cho bé?")))
+                .andExpect(content().string(containsString("Quy trình đặt lịch chăm sóc tại Cún Cưng")))
+                .andExpect(content().string(containsString("/customer/booking?serviceId=")));
+    }
+
+    @Test
+    @DisplayName("Ticket UI-03 & UI-04: Màn hình Đặt lịch (/customer/booking) hiển thị Chủ nuôi, trường bắt buộc, khu vực lỗi validation (th:errors), thẻ chọn thú cưng và lưới khung giờ 30 phút")
+    void customerBookingPageShouldRenderInteractiveSlotsAndPetCards() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails principal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/customer/booking").param("serviceId", "1").with(user(principal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chủ nuôi đặt lịch")))
+                .andExpect(content().string(containsString("Chọn dịch vụ")))
+                .andExpect(content().string(containsString("js-pet-card")))
+                .andExpect(content().string(containsString("js-slot-btn")))
+                .andExpect(content().string(containsString("slot-available")))
+                .andExpect(content().string(containsString("slot-selected")))
+                .andExpect(content().string(containsString("AVAILABLE (Còn trống)")))
+                .andExpect(content().string(containsString("BOOKED (Đã được đặt)")))
+                .andExpect(content().string(containsString("UNAVAILABLE (Không khả dụng)")))
+                .andExpect(content().string(containsString("timeSlotGrid")))
+                .andExpect(content().string(containsString("bookingConfirmBox")))
+                .andExpect(content().string(containsString("1. Chủ nuôi")))
+                .andExpect(content().string(containsString("2. Thú cưng")))
+                .andExpect(content().string(containsString("3. Dịch vụ")))
+                .andExpect(content().string(containsString("4. Bác sĩ / Khu vực")))
+                .andExpect(content().string(containsString("5. Ngày khám")))
+                .andExpect(content().string(containsString("6. Khung giờ đã chọn")))
+                .andExpect(content().string(containsString("7. Ghi chú triệu chứng")))
+                .andExpect(content().string(containsString("8. Tổng chi phí dịch vụ")))
+                .andExpect(content().string(containsString("Quay lại chỉnh sửa")))
+                .andExpect(content().string(containsString("Xác nhận Đặt lịch hẹn")));
+
+        // Kiểm thử gửi form thiếu trường bắt buộc (startTime) vẫn giữ nguyên trang form và hiển thị thông báo lỗi
+        mockMvc.perform(post("/customer/booking")
+                        .param("serviceId", "1")
+                        .param("doctorId", "1")
+                        .param("bookingDate", "2026-11-25")
+                        .with(user(principal))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Vui lòng kiểm tra lại thông tin đặt lịch")))
+                .andExpect(content().string(containsString("Vui lòng chọn thú cưng")))
+                .andExpect(content().string(containsString("Vui lòng chọn giờ bắt đầu")));
+    }
+
+    @Test
+    @DisplayName("Ticket 3: Màn hình Lịch hẹn của tôi (/customer/appointments) và Hồ sơ bệnh án (/customer/medical-records) hiển thị đầy đủ tab lọc, nút xem bệnh án và chi tiết #MR")
+    void customerAppointmentsAndMedicalRecordsShouldRenderProperly() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails principal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/customer/appointments").with(user(principal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lịch hẹn Khám bệnh")))
+                .andExpect(content().string(containsString("Tổng lịch hẹn")))
+                .andExpect(content().string(containsString("filter=upcoming")))
+                .andExpect(content().string(containsString("aptDetailModal-")))
+                .andExpect(content().string(containsString("Xem bệnh án")));
+
+        mockMvc.perform(get("/customer/medical-records").with(user(principal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("#MR-")))
+                .andExpect(content().string(containsString("Chẩn đoán của Bác sĩ")))
+                .andExpect(content().string(containsString("Phương pháp điều trị")))
+                .andExpect(content().string(containsString("Đặt lịch tái khám")));
+    }
+
+    @Test
+    @DisplayName("Ticket 4: Cổng Bác sĩ (/doctor/dashboard, /doctor/schedule, /doctor/bookings/new) hiển thị đầy đủ thống kê, ca trực và form đặt lịch hộ khách")
+    void doctorPortalPagesShouldRenderProperly() throws Exception {
+        User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails doctorPrincipal = new CustomUserDetails(doctor);
+
+        mockMvc.perform(get("/doctor/dashboard").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ca hôm nay")))
+                .andExpect(content().string(containsString("Chờ xác nhận")))
+                .andExpect(content().string(containsString("Sắp khám")))
+                .andExpect(content().string(containsString("Lịch đã hoàn thành")));
+
+        mockMvc.perform(get("/doctor/schedule").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lịch ca trực cố định hàng tuần")))
+                .andExpect(content().string(containsString("js-quick-timeoff")));
+
+        mockMvc.perform(get("/doctor/bookings/new")
+                        .param("customerId", customer.getId().toString())
+                        .with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(customer.getFullName())))
+                .andExpect(content().string(containsString("slot_0")));
+    }
+
+    @Test
+    @DisplayName("Ticket 5: Bác sĩ duyệt lịch khám (/doctor/appointments), lập bệnh án (/doctor/appointments/1) và xem lịch sử bệnh án (/doctor/history)")
+    void doctorAppointmentsAndMedicalRecordPagesShouldRenderProperly() throws Exception {
+        User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();
+        CustomUserDetails doctorPrincipal = new CustomUserDetails(doctor);
+
+        mockMvc.perform(get("/doctor/appointments").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lịch khám hôm nay")))
+                .andExpect(content().string(containsString("Chờ xác nhận")))
+                .andExpect(content().string(containsString("Sắp khám")));
+
+        mockMvc.perform(get("/doctor/appointments/1").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Hồ sơ bệnh án")))
+                .andExpect(content().string(containsString("Đã lưu hồ sơ")))
+                .andExpect(content().string(containsString("js-followup-days")));
+
+        // Kiểm thử UI-11: Gửi form bệnh án thiếu triệu chứng & chẩn đoán hiển thị lỗi validation (th:errors)
+        mockMvc.perform(post("/doctor/appointments/1/medical-record")
+                        .param("symptoms", "")
+                        .param("diagnosis", "")
+                        .with(user(doctorPrincipal))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Vui lòng kiểm tra lại thông tin hồ sơ bệnh án")));
+
+        mockMvc.perform(get("/doctor/history").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("#MR-")))
+                .andExpect(content().string(containsString("Chẩn đoán:")));
+    }
+
+    @Test
+    @DisplayName("Ticket 6: Trang Admin Quản lý Lịch hẹn (/admin/appointments), Bác sĩ (/admin/doctors) và Dịch vụ & Spa (/admin/services)")
+    void adminClinicManagementPagesShouldRenderProperly() throws Exception {
+        User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
+        CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
+
+        mockMvc.perform(get("/admin/appointments").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tổng lịch hẹn")))
+                .andExpect(content().string(containsString("Khám bệnh Thú y")))
+                .andExpect(content().string(containsString("Spa &amp; Grooming")));
+
+        mockMvc.perform(get("/admin/doctors").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ca trực đang áp dụng")))
+                .andExpect(content().string(containsString("BS. Nguyễn Quang Minh")));
+
+        mockMvc.perform(get("/admin/services").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Cấu hình Khu vực Spa Grooming")))
+                .andExpect(content().string(containsString("GROOMING_AREA")));
+    }
+
+    @Test
+    @DisplayName("Ticket 7: Trang Sản phẩm (/products), Chi tiết Sản phẩm (/products/{slug}) và Giỏ hàng (/cart) hiển thị hình ảnh, tồn kho và tóm tắt giỏ hàng")
+    void shoppingAndCartPagesShouldRenderProperly() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/products"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Royal Canin")))
+                .andExpect(content().string(containsString("/cart/add")));
+
+        mockMvc.perform(get("/products/hat-royal-canin-mini-adult-2kg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Hỗ trợ 2 hình thức nhận hàng")))
+                .andExpect(content().string(containsString("Thêm vào giỏ hàng")));
+
+        mockMvc.perform(get("/cart").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Giỏ hàng của bạn")));
+    }
+
+    @Test
+    @DisplayName("Ticket 8: Trang Đặt hàng (/checkout) hiển thị 2 hình thức nhận hàng (IN_STORE / DELIVERY), khung giờ hẹn 30 phút và chọn nhanh mã giảm giá")
+    void checkoutPageShouldRenderDeliveryAndInStoreOptions() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
+
+        mockMvc.perform(post("/cart/add")
+                        .param("productId", "5")
+                        .param("quantity", "1")
+                        .with(user(customerPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/checkout").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Giao hàng tận nơi (COD)")))
+                .andExpect(content().string(containsString("Hẹn đến shop nhận")))
+                .andExpect(content().string(containsString("pickupAtSelect")))
+                .andExpect(content().string(containsString("js-promo-chip")))
+                .andExpect(content().string(containsString("totalAmountDisplay")));
+    }
+
+    @Test
+    @DisplayName("Ticket 9: Trang Lịch sử & Chi tiết Đơn hàng của Khách (/customer/orders, /customer/orders/1) và Trang Admin Quản lý Đơn hàng (/admin/orders)")
+    void customerAndAdminOrderManagementPagesShouldRenderProperly() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/customer/orders").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Lịch sử Đơn mua hàng")))
+                .andExpect(content().string(containsString("ORD-20261110-0001")));
+
+        mockMvc.perform(get("/customer/orders/1").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("ORD-20261110-0001")))
+                .andExpect(content().string(containsString("Chi tiết sản phẩm")));
+
+        User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
+        CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
+
+        mockMvc.perform(get("/admin/orders").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tổng đơn hàng")))
+                .andExpect(content().string(containsString("Hẹn nhận tại shop (IN_STORE)")))
+                .andExpect(content().string(containsString("Giao tận nơi (DELIVERY)")))
+                .andExpect(content().string(containsString("ORD-20261110-0001")));
+    }
+
+    @Test
+    @DisplayName("Phase UI/UX (UI-01..UI-17): Hộp xác nhận đặt lịch (UI-05), Sơ đồ khung giờ bác sĩ theo ngày (UI-08), Biểu đồ Admin Dashboard (UI-14) và Chi tiết lịch khám Admin (UI-17)")
+    void phaseUiUxEnhancementsShouldRenderProperly() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
+
+        mockMvc.perform(get("/customer/booking").with(user(customerPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("bookingConfirmBox")))
+                .andExpect(content().string(containsString("Chủ nuôi đặt lịch")));
+
+        User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();
+        CustomUserDetails doctorPrincipal = new CustomUserDetails(doctor);
+
+        mockMvc.perform(get("/doctor/schedule").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sơ đồ Khung giờ làm việc theo ngày")));
+
+        mockMvc.perform(get("/doctor/appointments").param("keyword", "Milo").with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Milo")));
+
+        User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
+        CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
+
+        mockMvc.perform(get("/admin/dashboard").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tổng Thú cưng")))
+                .andExpect(content().string(containsString("Biểu đồ thống kê trạng thái Lịch khám")));
+
+        mockMvc.perform(get("/admin/appointments/1").with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Thông tin Lịch hẹn &amp; Dịch vụ")))
+                .andExpect(content().string(containsString("Thao tác Quản lý Trạng thái Lịch hẹn")));
     }
 }
 

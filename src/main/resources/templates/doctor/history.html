@@ -6,60 +6,76 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <h4 class="fw-bold mb-1"><i class="bi bi-journal-medical text-success me-2"></i>Lịch sử Hồ sơ bệnh án đã lập</h4>
-            <p class="text-muted small mb-0">Tra cứu toàn bộ bệnh án bạn đã khám theo mã bệnh án, tên thú cưng, SĐT chủ nuôi hoặc chẩn đoán.</p>
+            <p class="text-muted small mb-0">Tra cứu toàn bộ bệnh án bạn đã khám theo mã bệnh án (#MR), tên thú cưng, SĐT chủ nuôi hoặc chẩn đoán.</p>
         </div>
         <form th:action="@{/doctor/history}" method="get" class="d-flex gap-2">
             <input type="text" name="q" class="form-control form-control-sm"
                    th:value="${keyword}" placeholder="Tìm mã MR, tên thú cưng, SĐT...">
-            <button type="submit" class="btn btn-sm btn-success px-3">Tìm</button>
+            <button type="submit" class="btn btn-sm btn-cuncung px-3">Tìm</button>
             <a th:if="${keyword != null and !keyword.isBlank()}" class="btn btn-sm btn-outline-secondary"
                th:href="@{/doctor/history}">Xóa</a>
         </form>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
         <div th:if="${#lists.isEmpty(records)}" class="text-center py-4 text-muted">
+            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
             Chưa có hồ sơ bệnh án nào khớp với tra cứu của bạn.
         </div>
         <div th:unless="${#lists.isEmpty(records)}" class="vstack gap-3">
-            <div th:each="r : ${records}" class="border rounded-4 p-3">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                    <div>
-                        <span class="badge bg-success font-monospace me-2" th:text="${r.code}">MR-001</span>
-                        <strong th:text="${r.appointment.pet.name}">Milo</strong>
-                        <span class="text-muted small"
-                              th:text="'(' + ${r.appointment.pet.species.displayName} + ' · Chủ nuôi: ' + (${r.appointment.customer.fullName ?: r.appointment.customer.email}) + ')'"></span>
+            <div th:each="r : ${records}" class="border rounded-4 p-3" style="background-color: #fbfdfc;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <img th:src="@{${r.appointment.pet.species.name() == 'CAT' ? '/images/pets/default-cat.svg' : '/images/pets/default-dog.svg'}}"
+                             th:alt="${r.appointment.pet.name}"
+                             style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--cc-primary); background: var(--cc-mint-soft);">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="badge bg-success font-monospace" th:text="'#' + ${r.code}">#MR-001</span>
+                                <strong class="text-dark" th:text="${r.appointment.pet.name}">Milo</strong>
+                                <span class="badge badge-vet rounded-pill" th:text="${r.appointment.service.name}">Khám tổng quát</span>
+                            </div>
+                            <div class="small text-muted">
+                                <span th:text="${r.appointment.pet.species.displayName}">Chó</span> ·
+                                Chủ nuôi: <strong th:text="${r.appointment.customer.fullName ?: r.appointment.customer.email}">Lê Hoàng Nam</strong>
+                                (<span class="font-monospace" th:text="${r.appointment.customer.phone}">0901234567</span>)
+                            </div>
+                        </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="small text-muted font-monospace"
                               th:text="'Ngày khám: ' + ${#temporals.format(r.appointment.startAt, 'dd/MM/yyyy HH:mm')}"></span>
-                        <a class="btn btn-sm btn-outline-primary"
+                        <a class="btn btn-sm btn-outline-primary rounded-pill px-3"
                            th:href="@{/doctor/appointments/{id}(id=${r.appointment.id})}">
                             <i class="bi bi-pencil-square me-1"></i>Xem / Cập nhật
                         </a>
                     </div>
                 </div>
+
                 <div class="row g-2 small">
                     <div class="col-md-4">
-                        <span class="text-muted">Cân nặng / Nhiệt độ:</span>
+                        <span class="text-muted">Cân nặng / Thân nhiệt:</span>
                         <strong th:text="${(r.weightKg != null ? r.weightKg + ' kg' : '--') + ' / ' + (r.temperatureC != null ? r.temperatureC + ' °C' : '--')}"></strong>
                     </div>
                     <div class="col-md-4">
-                        <span class="text-muted">Dịch vụ:</span>
-                        <strong th:text="${r.appointment.service.name}"></strong>
+                        <span class="text-muted">Mã lịch khám:</span>
+                        <code th:text="${r.appointment.code}">APT-001</code>
                     </div>
                     <div class="col-md-4" th:if="${r.followUpDate != null}">
                         <span class="text-muted">Hẹn tái khám:</span>
-                        <strong class="text-primary" th:text="${#temporals.format(r.followUpDate, 'dd/MM/yyyy')}"></strong>
+                        <strong class="text-danger" th:text="${#temporals.format(r.followUpDate, 'dd/MM/yyyy')}"></strong>
                     </div>
-                    <div class="col-12">
-                        <span class="text-muted">Triệu chứng:</span> <span th:text="${r.symptoms}"></span>
+                    <div class="col-md-6">
+                        <div class="p-2.5 rounded-3 border bg-white h-100">
+                            <div><span class="text-muted fw-semibold">Triệu chứng:</span> <span th:text="${r.symptoms}"></span></div>
+                            <div class="mt-1"><span class="text-success fw-bold">Chẩn đoán:</span> <strong class="text-dark" th:text="${r.diagnosis}"></strong></div>
+                        </div>
                     </div>
-                    <div class="col-12">
-                        <span class="text-muted">Chẩn đoán:</span> <strong class="text-danger" th:text="${r.diagnosis}"></strong>
-                    </div>
-                    <div class="col-12" th:if="${r.treatment != null}">
-                        <span class="text-muted">Phác đồ điều trị:</span> <span th:text="${r.treatment}"></span>
+                    <div class="col-md-6">
+                        <div class="p-2.5 rounded-3 border bg-white h-100">
+                            <div><span class="text-primary fw-semibold">Phác đồ điều trị &amp; Đơn thuốc:</span> <span th:text="${r.treatment ?: 'Không có đơn thuốc'}"></span></div>
+                            <div class="mt-1 text-muted" th:if="${r.notes != null}"><strong>Lời dặn:</strong> <span th:text="${r.notes}"></span></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -68,4 +84,3 @@
 </section>
 </body>
 </html>
-

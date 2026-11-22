@@ -307,6 +307,122 @@ main {
     overflow: hidden;
 }
 
+.home-service-cat-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    background-color: var(--cc-mint-soft);
+    transition: transform 0.25s ease;
+}
+
+.card-hover:hover .home-service-cat-img {
+    transform: scale(1.04);
+}
+
+.booking-process-strip {
+    background: linear-gradient(135deg, #176b50 0%, #11523d 100%);
+    color: #ffffff;
+    border-radius: 1.35rem;
+}
+
+.booking-strip-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: var(--cc-primary);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* =====================================================================
+   Ticket 2: Interactive Booking UI (Pet Selector & Clickable Time Slots)
+   ===================================================================== */
+.pet-select-card {
+    border: 1.5px solid #dcebe2;
+    border-radius: 1rem;
+    padding: 0.7rem 0.9rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.pet-select-card:hover {
+    border-color: var(--cc-primary);
+    background-color: #f7fbf8;
+}
+
+.pet-select-card.active {
+    border-color: var(--cc-primary);
+    background-color: var(--cc-mint-soft);
+    box-shadow: 0 0 0 2px rgba(23, 107, 80, 0.15);
+}
+
+.time-slot-btn {
+    border: 1.5px solid #c6e3d2;
+    border-radius: 0.85rem;
+    padding: 0.55rem 0.7rem;
+    background-color: #ffffff;
+    color: var(--cc-text-main);
+    text-align: left;
+    transition: all 0.16s ease;
+    cursor: pointer;
+    width: 100%;
+}
+
+.time-slot-btn:hover:not(:disabled) {
+    border-color: var(--cc-primary);
+    background-color: var(--cc-mint-soft);
+    transform: translateY(-1px);
+}
+
+.time-slot-btn.active {
+    background-color: var(--cc-primary);
+    border-color: var(--cc-primary);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(23, 107, 80, 0.22);
+}
+
+.time-slot-btn.active .slot-subtext {
+    color: #d8f3e5 !important;
+}
+
+.time-slot-btn:disabled {
+    background-color: #f3f5f4;
+    border-color: #e2e7e4;
+    color: #95a39d;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.time-slot-btn.slot-booked:disabled {
+    background-color: #fff5f5;
+    border-color: #f3c2c2;
+    color: #b42318;
+    opacity: 0.92;
+}
+
+.time-slot-btn.slot-unavailable:disabled {
+    background-color: #f3f5f4;
+    border-color: #dfe5e2;
+    color: #8c9b94;
+}
+
+.booking-summary-thumb {
+    width: 84px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    border: 1px solid #d7ece2;
+    background-color: var(--cc-mint-soft);
+    flex-shrink: 0;
+}
+
 /* =====================================================================
    Pet Cards & Admin Pet Thumbnails
    ===================================================================== */

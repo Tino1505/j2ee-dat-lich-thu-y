@@ -3,66 +3,136 @@
       th:replace="~{layout/customer :: layout('Hồ sơ bệnh án Thú cưng', ~{::section})}">
 <body>
 <section>
-    <div class="mb-3">
-        <h4 class="fw-bold mb-1">📋 Hồ sơ Bệnh án &amp; Kết quả Khám</h4>
-        <p class="text-muted small mb-0">Lưu trữ kết quả khám lâm sàng, chẩn đoán, đơn thuốc và lịch hẹn tái khám của thú cưng</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">📋 Hồ sơ Bệnh án &amp; Kết quả Khám</h4>
+            <p class="text-muted small mb-0">Lưu trữ kết quả khám lâm sàng, chẩn đoán, đơn thuốc và lịch hẹn tái khám của thú cưng</p>
+        </div>
+        <a th:href="@{/customer/appointments}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+            <i class="bi bi-calendar2-week me-1"></i>Lịch hẹn của tôi
+        </a>
     </div>
 
     <div class="row g-4">
         <div class="col-12" th:each="mr : ${records}">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 border-bottom pb-2">
-                    <div>
-                        <span class="badge bg-success font-monospace me-2" th:text="${mr.code}">MR-001</span>
-                        <strong class="fs-5" th:text="'Thú cưng: ' + ${mr.appointment.pet.name}">Milo</strong>
-                        <span class="text-muted small ms-2" th:text="'(' + ${mr.appointment.service.name} + ')'"></span>
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white" th:id="${'mr-' + mr.code}">
+                <!-- Header Hồ sơ bệnh án (#MR-...) chuẩn UI Mockup -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <img th:src="@{${mr.appointment.pet.species.name() == 'CAT' ? '/images/pets/default-cat.svg' : '/images/pets/default-dog.svg'}}"
+                             th:alt="${mr.appointment.pet.name}"
+                             style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cc-primary); background: var(--cc-mint-soft);">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge bg-success font-monospace px-2.5 py-1.5" th:text="'#' + ${mr.code}">#MR-20261111-0001</span>
+                                <span class="badge badge-vet rounded-pill" th:text="${mr.appointment.service.name}">Khám tổng quát</span>
+                            </div>
+                            <h5 class="fw-bold mb-0">
+                                Thú cưng: <span class="text-success" th:text="${mr.appointment.pet.name}">Milo</span>
+                                <span class="small fw-normal text-muted"
+                                      th:text="'(' + ${mr.appointment.pet.species.displayName} + (${mr.appointment.pet.breed != null ? ' · ' + mr.appointment.pet.breed : ''}) + ')'"></span>
+                            </h5>
+                        </div>
                     </div>
-                    <div class="small text-muted">
-                        Bác sĩ khám: <strong class="text-dark" th:text="${mr.appointment.doctor.user.fullName}">BS. Minh</strong> ·
-                        Ngày khám: <strong th:text="${#temporals.format(mr.appointment.startAt, 'dd/MM/yyyy HH:mm')}">11/11/2026</strong>
+
+                    <div class="small text-sm-end">
+                        <div>
+                            <i class="bi bi-person-badge text-success me-1"></i>Bác sĩ khám:
+                            <strong class="text-dark" th:text="${mr.appointment.doctor != null ? mr.appointment.doctor.user.fullName : 'Phòng khám Cún Cưng'}">BS. Nguyễn Quang Minh</strong>
+                        </div>
+                        <div class="text-muted">
+                            <i class="bi bi-calendar-check me-1"></i>Ngày khám:
+                            <strong th:text="${#temporals.format(mr.appointment.startAt, 'dd/MM/yyyy HH:mm')}">11/11/2026 09:00</strong>
+                        </div>
                     </div>
                 </div>
 
+                <!-- 3 Ô chỉ số lâm sàng & Ngày tái khám -->
+                <div class="row g-3 small mb-3">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-2.5 px-3 rounded-3 border h-100" style="background-color: #fbfdfc;">
+                            <div class="text-muted">Cân nặng lúc khám</div>
+                            <div class="fw-bold fs-6 text-dark">
+                                <i class="bi bi-speedometer2 text-success me-1"></i>
+                                <span th:text="${mr.weightKg != null ? mr.weightKg + ' kg' : 'Chưa ghi nhận'}">4.2 kg</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="p-2.5 px-3 rounded-3 border h-100" style="background-color: #fbfdfc;">
+                            <div class="text-muted">Thân nhiệt cơ thể</div>
+                            <div class="fw-bold fs-6 text-dark">
+                                <i class="bi bi-thermometer-half text-danger me-1"></i>
+                                <span th:text="${mr.temperatureC != null ? mr.temperatureC + ' °C' : 'Bình thường'}">38.6 °C</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2.5 px-3 rounded-3 border h-100 d-flex justify-content-between align-items-center"
+                             th:classappend="${mr.followUpDate != null ? 'bg-warning-subtle border-warning' : 'bg-light'}">
+                            <div>
+                                <div class="text-muted">Lịch hẹn tái khám dự kiến</div>
+                                <div class="fw-bold fs-6"
+                                     th:classappend="${mr.followUpDate != null ? 'text-danger' : 'text-secondary'}"
+                                     th:text="${mr.followUpDate != null ? #temporals.format(mr.followUpDate, 'dd/MM/yyyy') : 'Không yêu cầu tái khám định kỳ'}">
+                                    18/11/2026
+                                </div>
+                            </div>
+                            <a th:href="@{/customer/booking(petId=${mr.appointment.pet.id}, serviceId=${mr.appointment.service.id}, doctorId=${mr.appointment.doctor != null ? mr.appointment.doctor.id : null})}"
+                               class="btn btn-cuncung btn-sm rounded-pill px-3">
+                                <i class="bi bi-calendar-plus me-1"></i>Đặt lịch tái khám
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nội dung Chẩn đoán & Phác đồ điều trị / Đơn thuốc -->
                 <div class="row g-3 small">
-                    <div class="col-md-3">
-                        <div class="p-2 bg-light rounded border">
-                            Cân nặng lúc khám: <strong th:text="${mr.weightKg != null ? mr.weightKg + ' kg' : 'N/A'}">4.2 kg</strong>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="p-2 bg-light rounded border">
-                            Nhiệt độ cơ thể: <strong th:text="${mr.temperatureC != null ? mr.temperatureC + ' °C' : 'N/A'}">38.6 °C</strong>
-                        </div>
-                    </div>
-                    <div class="col-md-6" th:if="${mr.followUpDate != null}">
-                        <div class="p-2 bg-warning-subtle rounded border border-warning">
-                            Ngày hẹn tái khám dự kiến:
-                            <strong class="text-danger" th:text="${#temporals.format(mr.followUpDate, 'dd/MM/yyyy')}">18/11/2026</strong>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 border h-100" style="background-color: var(--cc-mint-soft);">
+                            <div class="fw-bold text-secondary mb-1">
+                                <i class="bi bi-activity me-1"></i>Triệu chứng lâm sàng:
+                            </div>
+                            <p class="mb-3 text-dark" th:text="${mr.symptoms}">Triệu chứng</p>
+
+                            <div class="fw-bold text-success mb-1">
+                                <i class="bi bi-clipboard2-check-fill me-1"></i>Chẩn đoán của Bác sĩ:
+                            </div>
+                            <p class="mb-0 fw-bold text-dark" th:text="${mr.diagnosis}">Chẩn đoán</p>
                         </div>
                     </div>
 
                     <div class="col-md-6">
-                        <div class="fw-bold text-secondary">Triệu chứng lâm sàng:</div>
-                        <p class="mb-2" th:text="${mr.symptoms}">Triệu chứng</p>
-                        <div class="fw-bold text-success">Chẩn đoán của bác sĩ:</div>
-                        <p class="mb-0 fw-semibold" th:text="${mr.diagnosis}">Chẩn đoán</p>
-                    </div>
+                        <div class="p-3 rounded-3 border h-100 bg-light">
+                            <div class="fw-bold text-primary mb-1">
+                                <i class="bi bi-capsule-pill me-1"></i>Phương pháp điều trị &amp; Đơn thuốc:
+                            </div>
+                            <p class="mb-2 text-dark" style="white-space: pre-line;"
+                               th:text="${mr.treatment ?: 'Không có đơn thuốc'}">Đơn thuốc</p>
 
-                    <div class="col-md-6">
-                        <div class="fw-bold text-primary">Phác đồ điều trị &amp; Đơn thuốc:</div>
-                        <p class="mb-2" style="white-space: pre-line;" th:text="${mr.treatment ?: 'Không có đơn thuốc'}">Đơn thuốc</p>
-                        <div class="fw-bold text-muted" th:if="${mr.notes != null}">Lời dặn của bác sĩ:</div>
-                        <p class="mb-0 text-muted" th:if="${mr.notes != null}" th:text="${mr.notes}">Lời dặn</p>
+                            <div th:if="${mr.notes != null and !#strings.isEmpty(mr.notes)}" class="pt-2 border-top mt-2">
+                                <div class="fw-bold text-muted mb-1">
+                                    <i class="bi bi-chat-dots me-1"></i>Lời dặn của Bác sĩ:
+                                </div>
+                                <p class="mb-0 text-secondary" th:text="${mr.notes}">Lời dặn</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div th:if="${#lists.isEmpty(records)}" class="alert alert-info">
-        Hiện chưa có hồ sơ bệnh án nào hoàn tất cho thú cưng của bạn.
+    <div th:if="${#lists.isEmpty(records)}" class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+        <i class="bi bi-journal-medical fs-1 text-success mb-2"></i>
+        <h6 class="fw-bold text-dark">Chưa có hồ sơ bệnh án nào</h6>
+        <p class="small mb-3">Hồ sơ bệnh án sẽ tự động hiển thị tại đây ngay sau khi Bác sĩ hoàn tất ca khám cho thú cưng của bạn.</p>
+        <div>
+            <a th:href="@{/customer/booking}" class="btn btn-cuncung btn-sm rounded-pill px-4">
+                <i class="bi bi-calendar-plus me-1"></i>Đặt lịch khám cho bé
+            </a>
+        </div>
     </div>
 </section>
 </body>
 </html>
-

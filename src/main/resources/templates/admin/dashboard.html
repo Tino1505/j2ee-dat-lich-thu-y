@@ -6,7 +6,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <span class="badge bg-danger mb-1">ROLE_ADMIN (Tài khoản duy nhất – BR-ACC-10)</span>
-            <h3 class="fw-bold mb-0">🛡️ Bảng điều khiển Quản trị Cún Cưng</h3>
+            <h3 class="fw-bold mb-0" th:text="#{admin.dashboard.title}">🛡️ Bảng điều khiển Quản trị Cún Cưng</h3>
         </div>
         <div class="d-flex gap-2">
             <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/orders}">
@@ -22,33 +22,69 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-6 col-xl-2">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Tổng Khách hàng</div>
-                <div class="display-6 fw-bold text-success" th:text="${totalCustomers}">3</div>
+                <div class="fs-2 fw-bold text-success" th:text="${totalCustomers}">3</div>
                 <a class="small text-decoration-none" th:href="@{/admin/users}">Quản lý tài khoản →</a>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted">Tổng Thú cưng</div>
+                <div class="fs-2 fw-bold text-info-emphasis" th:text="${totalPets}">3</div>
+                <a class="small text-decoration-none" th:href="@{/admin/medical-records}">Hồ sơ khám →</a>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Đội ngũ Bác sĩ Thú y</div>
-                <div class="display-6 fw-bold text-primary" th:text="${totalDoctors}">2</div>
+                <div class="fs-2 fw-bold text-primary" th:text="${totalDoctors}">2</div>
                 <a class="small text-decoration-none" th:href="@{/admin/doctors}">Quản lý bác sĩ &amp; ca trực →</a>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-xl-2">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Sản phẩm &amp; Thú cưng bán</div>
-                <div class="display-6 fw-bold text-dark" th:text="${totalProducts}">12</div>
+                <div class="fs-2 fw-bold text-dark" th:text="${totalProducts}">12</div>
                 <a class="small text-decoration-none" th:href="@{/admin/products}">Quản lý kho hàng →</a>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-xl-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
                 <div class="small text-muted">Tổng Lịch hẹn Khám &amp; Spa</div>
-                <div class="display-6 fw-bold text-warning" th:text="${totalAppointments}">4</div>
+                <div class="fs-2 fw-bold text-warning" th:text="${totalAppointments}">4</div>
                 <a class="small text-decoration-none" th:href="@{/admin/appointments}">Điều phối lịch hẹn →</a>
             </div>
+        </div>
+    </div>
+
+    <!-- UI-14: Biểu đồ thống kê tỷ lệ trạng thái Lịch khám & Spa -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-bar-chart-fill text-success me-2"></i><span th:text="#{admin.dashboard.chart.title}">Biểu đồ thống kê trạng thái Lịch khám &amp; Spa</span>
+            </h6>
+            <div class="d-flex flex-wrap gap-3 small">
+                <span><span class="badge bg-warning text-dark me-1" th:text="${pendingAppointments ?: 0}">0</span>Chờ xác nhận</span>
+                <span><span class="badge bg-info text-dark me-1" th:text="${confirmedAppointments ?: 0}">0</span>Đã xác nhận</span>
+                <span><span class="badge bg-success me-1" th:text="${completedAppointments ?: 0}">0</span>Đã hoàn thành</span>
+                <span><span class="badge bg-secondary me-1" th:text="${cancelledAppointments ?: 0}">0</span>Đã hủy / Vắng mặt</span>
+            </div>
+        </div>
+        <div class="progress rounded-pill" style="height: 20px;" th:if="${totalAppointments != null and totalAppointments > 0}">
+            <div class="progress-bar bg-warning text-dark fw-semibold"
+                 th:style="'width:' + (${pendingAppointments * 100.0 / totalAppointments}) + '%'"
+                 th:text="${pendingAppointments > 0 ? 'Chờ (' + pendingAppointments + ')' : ''}"></div>
+            <div class="progress-bar bg-info text-dark fw-semibold"
+                 th:style="'width:' + (${confirmedAppointments * 100.0 / totalAppointments}) + '%'"
+                 th:text="${confirmedAppointments > 0 ? 'Đã duyệt (' + confirmedAppointments + ')' : ''}"></div>
+            <div class="progress-bar bg-success fw-semibold"
+                 th:style="'width:' + (${completedAppointments * 100.0 / totalAppointments}) + '%'"
+                 th:text="${completedAppointments > 0 ? 'Hoàn thành (' + completedAppointments + ')' : ''}"></div>
+            <div class="progress-bar bg-secondary fw-semibold"
+                 th:style="'width:' + (${cancelledAppointments * 100.0 / totalAppointments}) + '%'"
+                 th:text="${cancelledAppointments > 0 ? 'Hủy (' + cancelledAppointments + ')' : ''}"></div>
         </div>
     </div>
 
@@ -104,13 +140,15 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="ord : ${recentOrders}">
-                            <td class="font-monospace fw-bold" th:text="${ord.code}">ORD-001</td>
-                            <td class="small" th:text="${ord.receiverName}">Lê Hoàng Nam</td>
-                            <td><span class="badge bg-light text-dark border" th:text="${ord.fulfillmentMethod.displayName}">Giao hàng</span></td>
-                            <td class="fw-bold text-danger small" th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">637.500 đ</td>
-                            <td><span class="badge bg-info text-dark" th:text="${ord.status.displayName}">Trạng thái</span></td>
-                        </tr>
+                        <th:block th:each="ord : ${recentOrders}">
+                            <tr>
+                                <td class="font-monospace fw-bold" th:text="${ord.code}">ORD-001</td>
+                                <td class="small" th:text="${ord.receiverName}">Lê Hoàng Nam</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${ord.fulfillmentMethod.displayName}">Giao hàng</span></td>
+                                <td class="fw-bold text-danger small" th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">637.500 đ</td>
+                                <td><span class="badge bg-info text-dark" th:text="${ord.status.displayName}">Trạng thái</span></td>
+                            </tr>
+                        </th:block>
                         </tbody>
                     </table>
                 </div>
@@ -123,7 +161,10 @@
                     <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-success me-2"></i>Lịch hẹn Khám &amp; Spa gần đây</h5>
                     <a class="btn btn-sm btn-outline-success" th:href="@{/admin/appointments}">Xem tất cả</a>
                 </div>
-                <div class="table-responsive">
+                <div th:if="${#lists.isEmpty(recentAppointments)}">
+                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', 'Chưa có lịch hẹn nào', 'Danh sách lịch hẹn khám & Spa gần đây sẽ hiển thị tại đây.')}"></div>
+                </div>
+                <div th:unless="${#lists.isEmpty(recentAppointments)}" class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead class="table-light">
                         <tr>
@@ -135,13 +176,17 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="apt : ${recentAppointments}">
-                            <td class="font-monospace fw-semibold" th:text="${apt.code}">APT-001</td>
-                            <td class="small font-monospace" th:text="${#temporals.format(apt.startAt, 'dd/MM HH:mm')}"></td>
-                            <td class="small fw-semibold" th:text="${apt.pet.name}"></td>
-                            <td class="small" th:text="${apt.service.name}"></td>
-                            <td><span class="badge bg-secondary" th:text="${apt.status.displayName}"></span></td>
-                        </tr>
+                        <th:block th:each="apt : ${recentAppointments}">
+                            <tr>
+                                <td class="font-monospace fw-semibold">
+                                    <a th:href="@{/admin/appointments/{id}(id=${apt.id})}" class="text-decoration-none" th:text="${apt.code}">APT-001</a>
+                                </td>
+                                <td class="small font-monospace" th:text="${#temporals.format(apt.startAt, 'dd/MM HH:mm')}"></td>
+                                <td class="small fw-semibold" th:text="${apt.pet.name}"></td>
+                                <td class="small" th:text="${apt.service.name}"></td>
+                                <td><span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span></td>
+                            </tr>
+                        </th:block>
                         </tbody>
                     </table>
                 </div>

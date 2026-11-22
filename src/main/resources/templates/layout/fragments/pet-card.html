@@ -13,6 +13,18 @@
      th:alt="${pet.name}"
      onerror="this.onerror=null;this.src='/images/pets/default-pet.svg';">
 
+<img th:fragment="productImage(prod)"
+     class="pet-card-img"
+     th:src="@{${(prod.imageUrl != null and !#strings.isEmpty(#strings.trim(prod.imageUrl)))
+        ? prod.imageUrl
+        : (prod.productType.name() == 'PET'
+            ? (prod.petDetail != null and prod.petDetail.species.name() == 'CAT'
+                ? '/images/pets/default-cat.svg'
+                : '/images/pets/default-dog.svg')
+            : '/images/pets/default-product.svg')}}"
+     th:alt="${prod.name}"
+     onerror="this.onerror=null;this.src='/images/pets/default-product.svg';">
+
 <div th:fragment="petCard(pet)" class="card card-hover pet-card h-100 overflow-hidden d-flex flex-column">
     <div class="pet-card-img-wrap">
         <img th:replace="~{layout/fragments/pet-card :: petImage(${pet})}">

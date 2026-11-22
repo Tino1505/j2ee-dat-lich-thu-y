@@ -3,115 +3,186 @@
       th:replace="~{layout/doctor :: layout('Tổng quan Bác sĩ Thú y', ~{::section})}">
 <body>
 <section>
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <!-- 1. HEADER HỒ SƠ BÁC SĨ (UI-07) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <span class="badge bg-success mb-2">ROLE_DOCTOR</span>
-                <h4 class="fw-bold mb-1" th:text="${user.fullName}">BS. Nguyễn Quang Minh</h4>
-                <p class="text-muted small mb-0">
-                    Chuyên khoa: <strong th:text="${doctor.specialization}">Nội khoa</strong> ·
-                    Chứng chỉ hành nghề: <code th:text="${doctor.licenseNumber}">CCHN-TY-2018-015</code> ·
-                    Kinh nghiệm: <strong th:text="${doctor.yearsOfExperience} + ' năm'">8 năm</strong>
-                </p>
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-3 text-white shadow-sm"
+                     style="width: 60px; height: 60px; background: var(--cc-primary); flex-shrink: 0;">
+                    👨‍⚕️
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-success" th:text="#{doctor.dashboard.badge}">BÁC SĨ THÚ Y</span>
+                        <span class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>Hôm nay: <strong th:text="${#temporals.format(today, 'dd/MM/yyyy')}">20/11/2026</strong>
+                        </span>
+                    </div>
+                    <h4 class="fw-bold mb-1" th:text="${user.fullName}">BS. Nguyễn Quang Minh</h4>
+                    <p class="text-muted small mb-0">
+                        Chuyên khoa: <strong class="text-dark" th:text="${doctor.specialization}">Nội khoa</strong> ·
+                        Chứng chỉ: <code th:text="${doctor.licenseNumber}">CCHN-TY-2018-015</code> ·
+                        Kinh nghiệm: <strong class="text-dark" th:text="${doctor.yearsOfExperience} + ' năm'">8 năm</strong>
+                    </p>
+                </div>
             </div>
+
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <span th:if="${doctor.acceptingAppointments}" class="badge bg-success px-3 py-2">
-                    <i class="bi bi-check-circle me-1"></i>Đang nhận lịch khám
+                <span th:if="${doctor.acceptingAppointments}" class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+                    <i class="bi bi-check-circle-fill me-1"></i>Đang nhận lịch khám
                 </span>
-                <span th:unless="${doctor.acceptingAppointments}" class="badge bg-secondary px-3 py-2">
-                    <i class="bi bi-pause-circle me-1"></i>Tạm ngưng nhận lịch
+                <span th:unless="${doctor.acceptingAppointments}" class="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill">
+                    <i class="bi bi-pause-circle-fill me-1"></i>Tạm ngưng nhận lịch
                 </span>
-                <a class="btn btn-primary btn-sm" th:href="@{/doctor/bookings/new}">
+                <a class="btn btn-cuncung btn-sm rounded-pill px-3" th:href="@{/doctor/bookings/new}">
                     <i class="bi bi-telephone-plus me-1"></i>Đặt lịch giúp khách
                 </a>
-                <a class="btn btn-outline-success btn-sm" th:href="@{/doctor/schedule}">
+                <a class="btn btn-outline-success btn-sm rounded-pill px-3" th:href="@{/doctor/schedule}">
                     <i class="bi bi-clock-history me-1"></i>Ca trực &amp; Nghỉ phép
                 </a>
             </div>
         </div>
     </div>
 
+    <!-- 2. 4 THẺ THỐNG KÊ KPI (Lịch hôm nay, Chờ xác nhận, Đã xác nhận, Đã hoàn thành) -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="small text-muted">Lịch khám hôm nay (<span th:text="${#temporals.format(today, 'dd/MM')}"></span>)</div>
-                <div class="display-6 fw-bold text-primary" th:text="${#lists.size(todayAppointments)}">0</div>
-                <div class="small text-muted">Ca khám trong ngày</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Ca hôm nay (<span th:text="${#temporals.format(today, 'dd/MM')}"></span>)</span>
+                    <span class="badge rounded-3 p-2" style="background-color: var(--cc-mint-soft); color: var(--cc-primary);">
+                        <i class="bi bi-calendar2-day fs-5"></i>
+                    </span>
+                </div>
+                <div class="display-6 fw-bold text-success" th:text="${#lists.size(todayAppointments)}">0</div>
+                <a class="small text-success text-decoration-none fw-semibold mt-1"
+                   th:href="@{/doctor/appointments(date=${today})}">
+                    Xem lịch khám hôm nay →
+                </a>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="small text-muted">Chờ xác nhận (PENDING)</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Chờ xác nhận</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis rounded-3 p-2">
+                        <i class="bi bi-hourglass-split fs-5"></i>
+                    </span>
+                </div>
                 <div class="display-6 fw-bold text-warning" th:text="${pendingCount}">0</div>
-                <div class="small text-muted">Cần bác sĩ duyệt lịch</div>
+                <a class="small text-warning-emphasis text-decoration-none fw-semibold mt-1"
+                   th:href="@{/doctor/appointments(status='PENDING')}">
+                    Duyệt lịch chờ xác nhận →
+                </a>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="small text-muted">Đã xác nhận (CONFIRMED)</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Sắp khám (Đã duyệt)</span>
+                    <span class="badge bg-info-subtle text-info-emphasis rounded-3 p-2">
+                        <i class="bi bi-clipboard2-check fs-5"></i>
+                    </span>
+                </div>
                 <div class="display-6 fw-bold text-info" th:text="${confirmedCount}">0</div>
-                <div class="small text-muted">Sẵn sàng tiếp đón khám</div>
+                <a class="small text-info-emphasis text-decoration-none fw-semibold mt-1"
+                   th:href="@{/doctor/appointments(status='CONFIRMED')}">
+                    Xem danh sách sắp khám →
+                </a>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
-                <div class="small text-muted">Bệnh án đã hoàn tất</div>
-                <div class="display-6 fw-bold text-success" th:text="${#lists.size(medicalRecords)}">0</div>
-                <div class="small text-muted">Hồ sơ lưu trữ chuyên môn</div>
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Lịch đã hoàn thành</span>
+                    <span class="badge bg-primary-subtle text-primary rounded-3 p-2">
+                        <i class="bi bi-journal-medical fs-5"></i>
+                    </span>
+                </div>
+                <div class="display-6 fw-bold text-primary" th:text="${completedCount}">0</div>
+                <a class="small text-primary text-decoration-none fw-semibold mt-1"
+                   th:href="@{/doctor/history}">
+                    <span th:text="${#lists.size(medicalRecords)}">0</span> hồ sơ bệnh án (#MR) →
+                </a>
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0">
-                <i class="bi bi-calendar2-check text-success me-2"></i>Danh sách lịch khám được phân công gần đây
-            </h5>
-            <a class="btn btn-sm btn-outline-success" th:href="@{/doctor/appointments}">
+    <!-- 3. DANH SÁCH LỊCH KHÁM SẮP TỚI / PHÂN CÔNG GẦN ĐÂY -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-calendar2-check text-success me-2"></i><span th:text="#{doctor.dashboard.recent.title}">Lịch khám sắp tới &amp; được phân công gần đây</span>
+                </h5>
+                <p class="text-muted small mb-0" th:text="#{doctor.dashboard.recent.subtitle}">
+                    Duyệt nhanh các lịch hẹn mới hoặc bấm vào từng ca để khám và lập hồ sơ bệnh án
+                </p>
+            </div>
+            <a class="btn btn-sm btn-outline-success rounded-pill px-3" th:href="@{/doctor/appointments}">
                 Xem tất cả &amp; Bộ lọc <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
-        <div th:if="${#lists.isEmpty(appointments)}" class="text-muted py-3">
-            Hiện chưa có lịch khám nào được phân công cho bạn.
+
+        <div th:if="${#lists.isEmpty(appointments)}">
+            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{doctor.dashboard.empty.title}, #{doctor.dashboard.empty.desc})}"></div>
         </div>
+
         <div th:unless="${#lists.isEmpty(appointments)}" class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle mb-0">
                 <thead class="table-light">
                 <tr>
                     <th>Mã lịch</th>
-                    <th>Thời gian</th>
+                    <th>Khung giờ</th>
                     <th>Khách hàng</th>
                     <th>Thú cưng</th>
-                    <th>Dịch vụ</th>
+                    <th>Dịch vụ &amp; Ghi chú</th>
                     <th>Trạng thái</th>
                     <th class="text-end">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="apt : ${appointments}">
-                    <td class="font-monospace fw-semibold" th:text="${apt.code}">APT-001</td>
-                    <td th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}">09:00</td>
-                    <td>
-                        <div class="fw-semibold" th:text="${apt.customer.fullName ?: apt.customer.email}">Lê Hoàng Nam</div>
-                        <div class="small text-muted" th:text="${apt.customer.phone}">0912000111</div>
-                    </td>
-                    <td>
-                        <span class="fw-semibold" th:text="${apt.pet.name}">Milo</span>
-                        <span class="small text-muted" th:text="'(' + ${apt.pet.species.displayName} + ')'"></span>
-                    </td>
-                    <td th:text="${apt.service.name}">Khám tổng quát</td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${apt.status.name() == 'COMPLETED' ? 'bg-success' : (apt.status.name() == 'CONFIRMED' ? 'bg-info text-dark' : (apt.status.name() == 'PENDING' ? 'bg-warning text-dark' : 'bg-secondary'))}"
-                              th:text="${apt.status.displayName}">Đã xác nhận</span>
-                    </td>
-                    <td class="text-end">
-                        <a class="btn btn-sm btn-outline-primary"
-                           th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
-                            <i class="bi bi-clipboard2-pulse me-1"></i>Chi tiết &amp; Khám
-                        </a>
-                    </td>
-                </tr>
+                <th:block th:each="apt : ${appointments}">
+                    <tr>
+                        <td class="font-monospace fw-bold small" th:text="${apt.code}">APT-001</td>
+                        <td class="text-nowrap">
+                            <div class="fw-semibold small" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}">13/11/2026</div>
+                            <div class="small text-muted font-monospace"
+                                 th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}">09:00 – 09:30</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold small" th:text="${apt.customer.fullName ?: apt.customer.email}">Lê Hoàng Nam</div>
+                            <div class="small text-muted font-monospace" th:text="${apt.customer.phone}">0912000111</div>
+                        </td>
+                        <td>
+                            <span class="fw-bold" th:text="${apt.pet.name}">Milo</span>
+                            <div class="small text-muted" th:text="${apt.pet.species.displayName}">Chó</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold small" th:text="${apt.service.name}">Khám tổng quát</div>
+                            <div class="small text-muted" th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}">
+                                <i class="bi bi-chat-left-quote me-1"></i><span th:text="${apt.customerNote}">Ghi chú</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 align-items-center">
+                                <form th:if="${apt.status.name() == 'PENDING'}"
+                                      th:action="@{/doctor/appointments/{id}/confirm(id=${apt.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5">
+                                        <i class="bi bi-check2 me-1"></i>Duyệt
+                                    </button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                   th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
+                                    <i class="bi bi-clipboard2-pulse me-1"></i>Chi tiết &amp; Khám
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </th:block>
                 </tbody>
             </table>
         </div>

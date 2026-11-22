@@ -7,6 +7,7 @@ import com.cuncung.entity.DoctorProfile;
 import com.cuncung.entity.Pet;
 import com.cuncung.entity.ServiceItem;
 import com.cuncung.entity.User;
+import com.cuncung.entity.enums.AppointmentStatus;
 import com.cuncung.entity.enums.ServiceType;
 import com.cuncung.exception.BusinessException;
 import com.cuncung.repository.AppointmentRepository;
@@ -61,6 +62,51 @@ public class BookingController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bookingDate,
             Model model) {
 
+        return populateBookingModel(serviceId, doctorId, petId, bookingDate, model);
+    }
+
+    @PostMapping("/booking")
+    public String submitBooking(
+            @Valid @ModelAttribute("bookingRequest") BookingRequest bookingRequest,
+            BindingResult bindingResult,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute(
+                    "errorMessage",
+                    "Vui lòng kiểm tra lại các trường thông tin đặt lịch: "
+                            + bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            return populateBookingModel(
+                    bookingRequest.getServiceId(),
+                    bookingRequest.getDoctorId(),
+                    bookingRequest.getPetId(),
+                    bookingRequest.getBookingDate(),
+                    model);
+        }
+
+        try {
+            Appointment saved = appointmentService.bookByCustomer(currentUser.requireUserId(), bookingRequest);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Đặt lịch hẹn thành công! Mã lịch hẹn của bạn là " + saved.getCode() + ".");
+            return "redirect:/customer/appointments";
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/customer/booking?serviceId="
+                    + (bookingRequest.getServiceId() != null ? bookingRequest.getServiceId() : "")
+                    + "&doctorId=" + (bookingRequest.getDoctorId() != null ? bookingRequest.getDoctorId() : "")
+                    + "&bookingDate=" + (bookingRequest.getBookingDate() != null ? bookingRequest.getBookingDate() : "");
+        }
+    }
+
+    private String populateBookingModel(
+            Long serviceId,
+            Long doctorId,
+            Long petId,
+            LocalDate bookingDate,
+            Model model) {
+
         User user = currentUser.requireUser();
         List<Pet> myPets = petService.findMyPets(user.getId());
         List<ServiceItem> services = serviceItemRepository.findByActiveTrueOrderByServiceTypeAscPriceAsc();
@@ -81,6 +127,12 @@ public class BookingController {
             selectedDoctorId = doctors.getFirst().getId();
         }
 
+        final Long finalDoctorId = selectedDoctorId;
+        DoctorProfile selectedDoctor = doctors.stream()
+                .filter(d -> d.getId().equals(finalDoctorId))
+                .findFirst()
+                .orElse(null);
+
         List<TimeSlotView> slots = selectedServiceId != null
                 ? availabilityService.getSlotsForDate(selectedServiceId, selectedDoctorId, selectedDate)
                 : List.of();
@@ -96,47 +148,63 @@ public class BookingController {
             model.addAttribute("bookingRequest", form);
         }
 
+        long availableSlotCount = slots.stream().filter(TimeSlotView::available).count();
+
+        BookingRequest activeForm = (BookingRequest) model.getAttribute("bookingRequest");
+        Pet selectedPet = myPets.stream()
+                .filter(p -> activeForm != null && activeForm.getPetId() != null && p.getId().equals(activeForm.getPetId()))
+                .findFirst()
+                .orElse(myPets.isEmpty() ? null : myPets.getFirst());
+
         model.addAttribute("user", user);
         model.addAttribute("pets", myPets);
+        model.addAttribute("selectedPet", selectedPet);
         model.addAttribute("services", services);
         model.addAttribute("doctors", doctors);
         model.addAttribute("selectedService", selectedService);
+        model.addAttribute("selectedDoctor", selectedDoctor);
         model.addAttribute("slots", slots);
+        model.addAttribute("availableSlotCount", availableSlotCount);
         return "customer/booking";
     }
 
-    @PostMapping("/booking")
-    public String submitBooking(
-            @Valid @ModelAttribute("bookingRequest") BookingRequest bookingRequest,
-            BindingResult bindingResult,
-            RedirectAttributes redirectAttributes) {
-
-        if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    bindingResult.getAllErrors().getFirst().getDefaultMessage());
-            return "redirect:/customer/booking";
-        }
-
-        try {
-            Appointment saved = appointmentService.bookByCustomer(currentUser.requireUserId(), bookingRequest);
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Đặt lịch hẹn thành công! Mã lịch hẹn của bạn là " + saved.getCode() + ".");
-            return "redirect:/customer/appointments";
-        } catch (BusinessException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-            return "redirect:/customer/booking?serviceId="
-                    + (bookingRequest.getServiceId() != null ? bookingRequest.getServiceId() : "")
-                    + "&doctorId=" + (bookingRequest.getDoctorId() != null ? bookingRequest.getDoctorId() : "")
-                    + "&bookingDate=" + (bookingRequest.getBookingDate() != null ? bookingRequest.getBookingDate() : "");
-        }
-    }
-
     @GetMapping("/appointments")
-    public String myAppointments(Model model) {
+    public String myAppointments(
+            @RequestParam(required = false) String filter,
+            Model model) {
         Long userId = currentUser.requireUserId();
-        model.addAttribute("appointments", appointmentRepository.findByCustomer_IdOrderByStartAtDesc(userId));
+        List<Appointment> allAppointments = appointmentRepository.findByCustomer_IdOrderByStartAtDesc(userId);
+
+        long upcomingCount = allAppointments.stream()
+                .filter(a -> a.getStatus() == AppointmentStatus.PENDING || a.getStatus() == AppointmentStatus.CONFIRMED)
+                .count();
+        long completedCount = allAppointments.stream()
+                .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED)
+                .count();
+        long cancelledCount = allAppointments.stream()
+                .filter(a -> a.getStatus() == AppointmentStatus.CANCELLED || a.getStatus() == AppointmentStatus.NO_SHOW)
+                .count();
+
+        String normalizedFilter = filter != null && !filter.isBlank() ? filter.trim().toLowerCase() : "all";
+        List<Appointment> filtered = switch (normalizedFilter) {
+            case "upcoming" -> allAppointments.stream()
+                    .filter(a -> a.getStatus() == AppointmentStatus.PENDING || a.getStatus() == AppointmentStatus.CONFIRMED)
+                    .toList();
+            case "completed" -> allAppointments.stream()
+                    .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED)
+                    .toList();
+            case "cancelled" -> allAppointments.stream()
+                    .filter(a -> a.getStatus() == AppointmentStatus.CANCELLED || a.getStatus() == AppointmentStatus.NO_SHOW)
+                    .toList();
+            default -> allAppointments;
+        };
+
+        model.addAttribute("appointments", filtered);
+        model.addAttribute("selectedFilter", normalizedFilter);
+        model.addAttribute("totalCount", allAppointments.size());
+        model.addAttribute("upcomingCount", upcomingCount);
+        model.addAttribute("completedCount", completedCount);
+        model.addAttribute("cancelledCount", cancelledCount);
         return "customer/appointments";
     }
 
