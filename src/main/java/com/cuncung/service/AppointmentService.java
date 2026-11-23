@@ -129,6 +129,9 @@ public class AppointmentService {
         if (!lockedPet.getOwner().getId().equals(customer.getId())) {
             throw new AccessDeniedBusinessException("Thú cưng đã chọn không thuộc quyền sở hữu của khách hàng.");
         }
+        if (lockedPet.isDeleted()) {
+            throw new BusinessException("Thú cưng đã bị xóa khỏi danh sách hoạt động, không thể đặt lịch hẹn.");
+        }
 
         // Bước 3: Kiểm tra không trùng lịch của chính thú cưng đó
         boolean petBusy = appointmentRepository.existsOverlappingPetAppointment(
@@ -338,12 +341,67 @@ public class AppointmentService {
     }
 
     /**
-     * Admin cập nhật trạng thái lịch hẹn (duyệt lịch, hoàn thành Grooming, đánh dấu vắng mặt hoặc hủy lịch).
+     * Trả về danh sách trạng thái kế tiếp hợp lệ mà Admin có thể chuyển cho lịch hẹn (Phase 5 FE-BE sync).
+     */
+    public List<AppointmentStatus> getAllowedNextStatusesForAdmin(Appointment appointment) {
+        if (appointment == null || appointment.getStatus() == null) {
+            return List.of();
+        }
+        return switch (appointment.getStatus()) {
+            case PENDING -> List.of(AppointmentStatus.CONFIRMED, AppointmentStatus.CANCELLED);
+            case CONFIRMED -> {
+                boolean canComplete = appointment.getService() != null
+                        && (appointment.getService().getServiceType() == ServiceType.GROOMING
+                        || appointment.getMedicalRecord() != null);
+                yield canComplete
+                        ? List.of(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW, AppointmentStatus.CANCELLED)
+                        : List.of(AppointmentStatus.NO_SHOW, AppointmentStatus.CANCELLED);
+            }
+            case COMPLETED, CANCELLED, NO_SHOW -> List.of();
+        };
+    }
+
+    /**
+     * Admin cập nhật trạng thái lịch hẹn theo vòng đời hợp lệ (State Machine):
+     * - Trạng thái kết thúc (COMPLETED, CANCELLED, NO_SHOW) không được chuyển ngược để tránh Double Booking.
+     * - PENDING -> CONFIRMED hoặc CANCELLED.
+     * - CONFIRMED -> COMPLETED (VET_EXAM yêu cầu đã có hồ sơ khám), NO_SHOW hoặc CANCELLED.
      */
     @Transactional
     public Appointment updateStatusByAdmin(Long appointmentId, AppointmentStatus targetStatus, String cancelReason) {
         Appointment appointment = appointmentRepository.findWithDetailsById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + appointmentId));
+
+        AppointmentStatus currentStatus = appointment.getStatus();
+        if (currentStatus == targetStatus) {
+            throw new BusinessException("Lịch hẹn đã ở trạng thái '" + targetStatus.getDisplayName() + "'.");
+        }
+
+        if (currentStatus == AppointmentStatus.COMPLETED
+                || currentStatus == AppointmentStatus.CANCELLED
+                || currentStatus == AppointmentStatus.NO_SHOW) {
+            throw new BusinessException(
+                    "Không thể thay đổi trạng thái của lịch hẹn đã kết thúc (" + currentStatus.getDisplayName() + ").");
+        }
+
+        if (currentStatus == AppointmentStatus.PENDING
+                && targetStatus != AppointmentStatus.CONFIRMED
+                && targetStatus != AppointmentStatus.CANCELLED) {
+            throw new BusinessException(
+                    "Lịch hẹn đang Chờ xác nhận chỉ có thể chuyển sang Đã xác nhận hoặc Hủy.");
+        }
+
+        if (currentStatus == AppointmentStatus.CONFIRMED
+                && targetStatus == AppointmentStatus.PENDING) {
+            throw new BusinessException("Không thể chuyển ngược lịch Đã xác nhận về Chờ xác nhận.");
+        }
+
+        if (targetStatus == AppointmentStatus.COMPLETED
+                && appointment.getService().getServiceType() == ServiceType.VET_EXAM
+                && appointment.getMedicalRecord() == null) {
+            throw new BusinessException(
+                    "Lịch khám thú y cần được Bác sĩ lập Hồ sơ khám bệnh trước khi chuyển sang Hoàn thành.");
+        }
 
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
         if (targetStatus == AppointmentStatus.CONFIRMED) {
@@ -361,8 +419,6 @@ public class AppointmentService {
                     cancelReason != null && !cancelReason.isBlank()
                             ? cancelReason.trim()
                             : "Quản trị viên hủy lịch hẹn");
-        } else {
-            appointment.setStatus(targetStatus);
         }
         return appointmentRepository.save(appointment);
     }

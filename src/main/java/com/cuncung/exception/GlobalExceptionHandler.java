@@ -2,6 +2,7 @@ package com.cuncung.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -47,6 +48,18 @@ public class GlobalExceptionHandler {
         model.addAttribute("statusCode", 400);
         model.addAttribute("errorTitle", "Không thể thực hiện yêu cầu");
         model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("requestUri", request.getRequestURI());
+        return "error/500";
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public String handleDataIntegrityViolation(
+            DataIntegrityViolationException ex, HttpServletRequest request, Model model) {
+        log.warn("Xung đột ràng buộc dữ liệu tại {}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        model.addAttribute("statusCode", 409);
+        model.addAttribute("errorTitle", "Xung đột dữ liệu");
+        model.addAttribute("errorMessage", "Dữ liệu gửi lên bị trùng lặp hoặc vi phạm ràng buộc hệ thống. Vui lòng kiểm tra lại.");
         model.addAttribute("requestUri", request.getRequestURI());
         return "error/500";
     }

@@ -94,7 +94,9 @@
                 <tbody>
                 <th:block th:each="apt : ${appointments}">
                     <tr>
-                        <td class="font-monospace fw-bold small" th:text="${apt.code}">APT-001</td>
+                        <td class="font-monospace fw-bold small">
+                            <a th:href="@{/customer/appointments/{id}(id=${apt.id})}" class="text-decoration-none text-dark" th:text="${apt.code}">APT-001</a>
+                        </td>
                         <td class="small text-nowrap">
                             <div class="fw-semibold" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}">13/11/2026</div>
                             <div class="text-muted font-monospace"
@@ -153,11 +155,18 @@
                                     </button>
                                 </form>
 
-                                <!-- Khi lịch đã COMPLETED và có bệnh án: Hiện nút chuyển sang xem ngay Hồ sơ bệnh án -->
+                                <!-- Khi lịch đã COMPLETED và có bệnh án: Hiện nút chuyển sang trang chi tiết Hồ sơ bệnh án -->
                                 <a th:if="${apt.status.name() == 'COMPLETED' and apt.medicalRecord != null}"
-                                   th:href="@{'/customer/medical-records#mr-' + ${apt.medicalRecord.code}}"
+                                   th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
                                    class="btn btn-sm btn-cuncung rounded-pill px-3 text-nowrap">
                                     <i class="bi bi-file-earmark-medical me-1"></i>Xem bệnh án
+                                </a>
+
+                                <!-- Khi lịch đã hủy hoặc vắng mặt: Nút đặt lại 1-click tự điền sẵn thú cưng, dịch vụ & bác sĩ (Phase 6) -->
+                                <a th:if="${apt.status.name() == 'CANCELLED' or apt.status.name() == 'NO_SHOW'}"
+                                   th:href="@{/customer/booking(petId=${apt.pet.id}, serviceId=${apt.service.id}, doctorId=${apt.doctor != null ? apt.doctor.id : null})}"
+                                   class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap">
+                                    <i class="bi bi-arrow-repeat me-1"></i>Đặt lại
                                 </a>
                                 <a th:if="${apt.status.name() == 'COMPLETED'}"
                                    th:href="@{/customer/booking(serviceId=${apt.service.id}, petId=${apt.pet.id})}"
@@ -226,8 +235,12 @@
                         </dl>
                     </div>
                     <div class="modal-footer border-top">
+                        <a th:href="@{/customer/appointments/{id}(id=${apt.id})}"
+                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Xem trang chi tiết
+                        </a>
                         <a th:if="${apt.medicalRecord != null}"
-                           th:href="@{'/customer/medical-records#mr-' + ${apt.medicalRecord.code}}"
+                           th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
                            class="btn btn-sm btn-cuncung rounded-pill px-3">
                             <i class="bi bi-file-earmark-medical me-1"></i>Xem Hồ sơ bệnh án
                         </a>

@@ -77,9 +77,12 @@
                             <div class="small fw-semibold mb-1">
                                 Chẩn đoán: <span class="text-dark" th:text="${mr.diagnosis}">Viêm da nhẹ</span>
                             </div>
-                            <div class="small text-muted" th:if="${mr.treatment != null}">
+                            <div class="small text-muted mb-2" th:if="${mr.treatment != null}">
                                 Điều trị: <span th:text="${mr.treatment}">Thuốc bôi</span>
                             </div>
+                            <a th:href="@{/customer/medical-records/{id}(id=${mr.id})}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Xem chi tiết hồ sơ
+                            </a>
                         </div>
                     </th:block>
                 </div>

@@ -255,6 +255,115 @@ class BookingFlowIntegrationTest {
                 .andExpect(content().string(containsString("Biểu đồ thống kê trạng thái Lịch khám")));
     }
 
+    @Test
+    @DisplayName("Phase 1 Audit (CRITICAL): Admin không thể khôi phục lịch CANCELLED -> CONFIRMED hay chuyển VET_EXAM chưa có bệnh án sang COMPLETED")
+    void phase1AdminStatusTransitionStateMachineShouldBeEnforced() {
+        Appointment apt = appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(9, 30)));
+
+        // Hủy lịch -> CANCELLED
+        appointmentService.cancelByCustomer(apt.getId(), khach1.getId(), "Khách bận");
+
+        // Admin thử khôi phục CANCELLED -> CONFIRMED -> bị chặn tuyệt đối (tránh Double Booking)
+        assertThatThrownBy(() -> appointmentService.updateStatusByAdmin(apt.getId(), AppointmentStatus.CONFIRMED, null))
+                .isInstanceOf(BusinessException.class);
+
+        // Đặt lịch mới CONFIRMED nhưng chưa có bệnh án -> Admin không thể tự chuyển VET_EXAM sang COMPLETED
+        Appointment apt2 = appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(9, 30)));
+        appointmentService.updateStatusByAdmin(apt2.getId(), AppointmentStatus.CONFIRMED, null);
+        assertThatThrownBy(() -> appointmentService.updateStatusByAdmin(apt2.getId(), AppointmentStatus.COMPLETED, null))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("Phase 1 Audit (HIGH): Không cho phép đặt lịch cho thú cưng đã bị xóa mềm (deleted = true)")
+    void phase1BookingSoftDeletedPetShouldBeRejected() {
+        petOfKhach1.setDeleted(true);
+        petRepository.save(petOfKhach1);
+
+        assertThatThrownBy(() -> appointmentService.bookByCustomer(
+                khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(10, 0))))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("Phase 1 Audit (HIGH): Admin bị chặn khóa tài khoản Bác sĩ đang còn lịch khám tương lai")
+    void phase1AdminCannotDisableDoctorWithUpcomingAppointments() throws Exception {
+        // Tạo 1 lịch tương lai cho BS Minh
+        appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(10, 0)));
+
+        mockMvc.perform(post("/admin/users/" + doctorUser.getId() + "/toggle-enabled")
+                        .with(user(new CustomUserDetails(adminUser)))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        User refreshedDoctor = userRepository.findById(doctorUser.getId()).orElseThrow();
+        assertThat(refreshedDoctor.isEnabled()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Phase 3 Audit (Biên): Hai khung giờ liền kề (08:00-08:30 và 08:30-09:00) cùng bác sĩ ĐƯỢC PHÉP đặt")
+    void phase3AdjacentBackToBackSlotsShouldBeAllowed() {
+        Appointment first = appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(8, 0)));
+        Appointment second = appointmentService.bookByCustomer(khach2.getId(), buildBooking(petOfKhach2.getId(), LocalTime.of(8, 30)));
+
+        assertThat(first.getId()).isNotNull();
+        assertThat(second.getId()).isNotNull();
+        assertThat(first.getEndAt()).isEqualTo(second.getStartAt());
+    }
+
+    @Test
+    @DisplayName("Phase 3 Audit (Biên): Cùng khung giờ 10:00-10:30 nhưng 2 Bác sĩ khác nhau ĐƯỢC PHÉP đặt")
+    void phase3SameSlotDifferentDoctorsShouldBeAllowed() {
+        User doctorLanUser = userRepository.findByEmailIgnoreCase("bs.lan@cuncung.vn").orElseThrow();
+        DoctorProfile doctorLan = doctorProfileRepository.findByUser_Id(doctorLanUser.getId()).orElseThrow();
+
+        Appointment withMinh = appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(10, 0)));
+
+        BookingRequest lanReq = buildBooking(petOfKhach2.getId(), LocalTime.of(10, 0));
+        lanReq.setDoctorId(doctorLan.getId());
+        Appointment withLan = appointmentService.bookByCustomer(khach2.getId(), lanReq);
+
+        assertThat(withMinh.getDoctor().getId()).isNotEqualTo(withLan.getDoctor().getId());
+        assertThat(withMinh.getStartAt()).isEqualTo(withLan.getStartAt());
+    }
+
+    @Test
+    @DisplayName("Phase 3 Audit (Biên): Đặt vào khung giờ nghỉ trưa giữa ca (12:00-12:30) bị Backend từ chối")
+    void phase3LunchBreakSlotShouldBeRejected() {
+        assertThatThrownBy(() -> appointmentService.bookByCustomer(
+                khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(12, 0))))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("Phase 3 Audit: Hủy lịch giải phóng slot cho khách khác đặt lại & Đặt/Hủy bằng dữ liệu khách khác trả 403")
+    void phase3CancelFreesSlotAndCrossCustomerReturns403() throws Exception {
+        // Khách 1 đặt 10:30 -> Hủy -> Khách 2 đặt lại 10:30 thành công
+        Appointment apt1 = appointmentService.bookByCustomer(khach1.getId(), buildBooking(petOfKhach1.getId(), LocalTime.of(10, 30)));
+        appointmentService.cancelByCustomer(apt1.getId(), khach1.getId(), "Đổi kế hoạch");
+        Appointment apt2 = appointmentService.bookByCustomer(khach2.getId(), buildBooking(petOfKhach2.getId(), LocalTime.of(10, 30)));
+        assertThat(apt2.getId()).isNotNull();
+
+        // Khách 2 cố đặt lịch bằng thú cưng của Khách 1 -> 403 Forbidden
+        mockMvc.perform(post("/customer/booking")
+                        .param("petId", petOfKhach1.getId().toString())
+                        .param("serviceId", vetExamService.getId().toString())
+                        .param("doctorId", doctorMinh.getId().toString())
+                        .param("bookingDate", futureMonday.toString())
+                        .param("startTime", "11:00")
+                        .with(user(new CustomUserDetails(khach2)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // Khách 1 cố hủy lịch của Khách 2 -> 403 Forbidden
+        mockMvc.perform(post("/customer/appointments/" + apt2.getId() + "/cancel")
+                        .with(user(new CustomUserDetails(khach1)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
     private BookingRequest buildBooking(Long petId, LocalTime startTime) {
         BookingRequest req = new BookingRequest();
         req.setPetId(petId);

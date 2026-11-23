@@ -9,7 +9,9 @@ import com.cuncung.repository.AppointmentRepository;
 import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.service.AppointmentService;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -68,11 +70,17 @@ public class AdminAppointmentController {
                                 && a.getPet().getName().toLowerCase().contains(normalizedKeyword)))
                 .toList();
 
+        Map<Long, List<AppointmentStatus>> allowedStatusesById = new LinkedHashMap<>();
+        for (Appointment apt : appointments) {
+            allowedStatusesById.put(apt.getId(), appointmentService.getAllowedNextStatusesForAdmin(apt));
+        }
+
         model.addAttribute("totalCount", allAppointments.size());
         model.addAttribute("vetCount", vetCount);
         model.addAttribute("groomingCount", groomingCount);
         model.addAttribute("pendingCount", pendingCount);
         model.addAttribute("appointments", appointments);
+        model.addAttribute("allowedStatusesById", allowedStatusesById);
         model.addAttribute("doctors", doctorProfileRepository.findAllByOrderByIdAsc());
         model.addAttribute("statuses", AppointmentStatus.values());
         model.addAttribute("serviceTypes", ServiceType.values());
@@ -90,6 +98,7 @@ public class AdminAppointmentController {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + id));
         model.addAttribute("appointment", appointment);
         model.addAttribute("statuses", AppointmentStatus.values());
+        model.addAttribute("allowedNextStatuses", appointmentService.getAllowedNextStatusesForAdmin(appointment));
         return "admin/appointment-detail";
     }
 

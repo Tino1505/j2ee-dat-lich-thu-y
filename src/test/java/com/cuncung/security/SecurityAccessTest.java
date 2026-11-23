@@ -503,5 +503,69 @@ class SecurityAccessTest {
                 .andExpect(redirectedUrl("/doctor/schedule"))
                 .andExpect(flash().attributeExists("errorMessage"));
     }
+
+    @Test
+    @Transactional
+    @DisplayName("Phase 0 Audit: Admin thêm ca trực trùng giờ qua /admin/doctors/1/schedules bị từ chối an toàn (không lỗi 500)")
+    void phase0AdminAddingOverlappingShiftShouldBeRejectedCleanly() throws Exception {
+        User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
+        CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
+
+        // Bác sĩ #1 đã có ca Thứ Hai (dayOfWeek=1) 08:00 - 12:00 trong seed -> thêm 09:00 - 11:00 phải báo errorMessage
+        mockMvc.perform(post("/admin/doctors/1/schedules")
+                        .param("dayOfWeek", "1")
+                        .param("startTime", "09:00")
+                        .param("endTime", "11:00")
+                        .with(user(adminPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/doctors"))
+                .andExpect(flash().attributeExists("errorMessage"));
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("Phase 2 Audit: Modal sửa thú cưng (pets.html), cập nhật thú cưng + phân quyền, lịch trực BS (/services) và min/max date (/booking)")
+    void phase2ModuleImprovementsShouldWorkProperly() throws Exception {
+        User khach1 = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
+        User khach2 = userRepository.findByEmailIgnoreCase("khach2@cuncung.vn").orElseThrow();
+
+        // Modal sửa thú cưng hiện diện trên /customer/pets
+        mockMvc.perform(get("/customer/pets").with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("editPetModal-")));
+
+        // khach1 sửa Pet #1 thành công
+        mockMvc.perform(post("/customer/pets/1/update")
+                        .param("name", "Milo Updated")
+                        .param("species", "DOG")
+                        .param("gender", "MALE")
+                        .param("weightKg", "4.8")
+                        .with(user(new CustomUserDetails(khach1)))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/customer/pets"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        // khach2 cố sửa Pet #1 của khach1 -> bị chặn (403)
+        mockMvc.perform(post("/customer/pets/1/update")
+                        .param("name", "Hack")
+                        .param("species", "DOG")
+                        .param("gender", "MALE")
+                        .with(user(new CustomUserDetails(khach2)))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // /services hiển thị tóm tắt lịch trực bác sĩ (VD: T2, T3...)
+        mockMvc.perform(get("/services"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("T2, T3")));
+
+        // /customer/booking có thuộc tính min= và max= trên input date
+        mockMvc.perform(get("/customer/booking").with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("min=\"")))
+                .andExpect(content().string(containsString("max=\"")));
+    }
 }
 

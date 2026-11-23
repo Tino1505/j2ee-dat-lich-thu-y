@@ -4,6 +4,7 @@ import com.cuncung.dto.request.PetRequest;
 import com.cuncung.entity.Pet;
 import com.cuncung.entity.enums.PetGender;
 import com.cuncung.entity.enums.Species;
+import com.cuncung.exception.AccessDeniedBusinessException;
 import com.cuncung.exception.BusinessException;
 import com.cuncung.security.CurrentUser;
 import com.cuncung.service.MedicalRecordService;
@@ -95,6 +96,8 @@ public class MyPetController {
         try {
             petService.updatePet(id, currentUser.requireUserId(), petRequest);
             redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật thông tin thú cưng '" + petRequest.getName() + "'.");
+        } catch (AccessDeniedBusinessException ex) {
+            throw ex;
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -106,6 +109,8 @@ public class MyPetController {
         try {
             petService.softDeletePet(id, currentUser.requireUserId());
             redirectAttributes.addFlashAttribute("successMessage", "Đã xóa thú cưng khỏi danh sách hoạt động.");
+        } catch (AccessDeniedBusinessException ex) {
+            throw ex;
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }

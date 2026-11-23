@@ -161,14 +161,17 @@
                                    class="btn btn-sm btn-outline-secondary" title="Xem chi tiết lịch hẹn">
                                     <i class="bi bi-eye"></i> Chi tiết
                                 </a>
-                                <form th:action="@{/admin/appointments/{id}/status(id=${apt.id})}" method="post"
+                                <form th:if="${!#lists.isEmpty(allowedStatusesById[apt.id])}"
+                                      th:action="@{/admin/appointments/{id}/status(id=${apt.id})}" method="post"
                                       class="d-inline-flex gap-1 align-items-center">
                                     <select name="status" class="form-select form-select-sm" style="width:140px">
-                                        <option th:each="st : ${statuses}" th:value="${st.name()}"
-                                                th:selected="${apt.status == st}" th:text="${st.displayName}"></option>
+                                        <option th:each="st : ${allowedStatusesById[apt.id]}" th:value="${st.name()}"
+                                                th:text="${st.displayName}"></option>
                                     </select>
                                     <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
                                 </form>
+                                <span th:if="${#lists.isEmpty(allowedStatusesById[apt.id])}"
+                                      class="badge bg-light text-muted border small">Đã kết thúc</span>
                             </div>
                         </td>
                     </tr>

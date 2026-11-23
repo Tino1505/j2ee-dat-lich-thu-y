@@ -3,7 +3,10 @@ package com.cuncung.controller.admin;
 import com.cuncung.entity.User;
 import com.cuncung.entity.enums.RoleName;
 import com.cuncung.exception.ResourceNotFoundException;
+import com.cuncung.repository.AppointmentRepository;
+import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.repository.UserRepository;
+import com.cuncung.service.AvailabilityService;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -31,6 +34,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminUserController {
 
     private final UserRepository userRepository;
+    private final DoctorProfileRepository doctorProfileRepository;
+    private final AppointmentRepository appointmentRepository;
     private final Clock clock;
 
     @GetMapping
@@ -66,6 +71,23 @@ public class AdminUserController {
                     "errorMessage",
                     "Tài khoản Quản trị viên duy nhất (ROLE_ADMIN) được bảo vệ và không thể bị khóa (BR-ACC-10).");
             return "redirect:/admin/users";
+        }
+
+        // Bảo vệ lịch hẹn tương lai khi khóa tài khoản Bác sĩ (Phase 1 Audit)
+        if (user.isEnabled() && user.getRole().getName() == RoleName.ROLE_DOCTOR) {
+            var doctorOpt = doctorProfileRepository.findByUser_Id(user.getId());
+            if (doctorOpt.isPresent()) {
+                LocalDateTime now = LocalDateTime.now(clock);
+                int upcomingCount = appointmentRepository.findActiveByDoctorAndRange(
+                        doctorOpt.get().getId(), now, now.plusYears(1), AvailabilityService.ACTIVE_APPOINTMENT_STATUSES).size();
+                if (upcomingCount > 0) {
+                    redirectAttributes.addFlashAttribute(
+                            "errorMessage",
+                            "Không thể khóa tài khoản Bác sĩ '" + user.getFullName() + "' vì vẫn còn "
+                                    + upcomingCount + " lịch khám sắp tới (Chờ/Đã xác nhận). Vui lòng điều phối hoặc hủy các lịch này trước.");
+                    return "redirect:/admin/users";
+                }
+            }
         }
 
         user.setEnabled(!user.isEnabled());

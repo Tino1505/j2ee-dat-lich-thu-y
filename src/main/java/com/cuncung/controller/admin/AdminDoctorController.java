@@ -1,19 +1,25 @@
 package com.cuncung.controller.admin;
 
+import com.cuncung.dto.request.DoctorScheduleRequest;
 import com.cuncung.entity.DoctorProfile;
 import com.cuncung.entity.DoctorSchedule;
 import com.cuncung.entity.Role;
 import com.cuncung.entity.User;
 import com.cuncung.entity.enums.RoleName;
+import com.cuncung.exception.BusinessException;
 import com.cuncung.exception.ResourceNotFoundException;
+import com.cuncung.repository.AppointmentRepository;
 import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.repository.DoctorScheduleRepository;
 import com.cuncung.repository.RoleRepository;
 import com.cuncung.repository.UserRepository;
+import com.cuncung.service.AvailabilityService;
+import com.cuncung.service.DoctorScheduleService;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -36,18 +42,22 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class AdminDoctorController {
 
-    private static final Map<Integer, String> DAY_NAMES = Map.of(
-            1, "Thứ Hai",
-            2, "Thứ Ba",
-            3, "Thứ Tư",
-            4, "Thứ Năm",
-            5, "Thứ Sáu",
-            6, "Thứ Bảy",
-            7, "Chủ Nhật"
-    );
+    private static final Map<Integer, String> DAY_NAMES = new LinkedHashMap<>();
+
+    static {
+        DAY_NAMES.put(1, "Thứ Hai");
+        DAY_NAMES.put(2, "Thứ Ba");
+        DAY_NAMES.put(3, "Thứ Tư");
+        DAY_NAMES.put(4, "Thứ Năm");
+        DAY_NAMES.put(5, "Thứ Sáu");
+        DAY_NAMES.put(6, "Thứ Bảy");
+        DAY_NAMES.put(7, "Chủ Nhật");
+    }
 
     private final DoctorProfileRepository doctorProfileRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final DoctorScheduleService doctorScheduleService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -143,8 +153,23 @@ public class AdminDoctorController {
 
         DoctorProfile doctor = doctorProfileRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bác sĩ."));
-        doctor.setAcceptingAppointments(!doctor.isAcceptingAppointments());
+        boolean nextAccepting = !doctor.isAcceptingAppointments();
+        doctor.setAcceptingAppointments(nextAccepting);
         doctorProfileRepository.save(doctor);
+
+        if (!nextAccepting) {
+            LocalDateTime now = LocalDateTime.now(clock);
+            int upcomingCount = appointmentRepository.findActiveByDoctorAndRange(
+                    doctor.getId(), now, now.plusYears(1), AvailabilityService.ACTIVE_APPOINTMENT_STATUSES).size();
+            if (upcomingCount > 0) {
+                redirectAttributes.addFlashAttribute(
+                        "warningMessage",
+                        "Đã tạm ngưng nhận lịch mới cho " + doctor.getUser().getFullName()
+                                + ". Lưu ý: bác sĩ vẫn còn " + upcomingCount + " lịch khám sắp tới cần xử lý.");
+                return "redirect:/admin/doctors";
+            }
+        }
+
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "Đã cập nhật trạng thái nhận lịch của " + doctor.getUser().getFullName() + ".");
@@ -165,8 +190,15 @@ public class AdminDoctorController {
         DoctorProfile doctor = doctorProfileRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bác sĩ."));
         User user = doctor.getUser();
+        String normalizedPhone = phone.trim();
+        if (userRepository.existsByPhoneAndIdNot(normalizedPhone, user.getId())) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Số điện thoại '" + normalizedPhone + "' đã được sử dụng bởi tài khoản khác.");
+            return "redirect:/admin/doctors";
+        }
         user.setFullName(fullName.trim());
-        user.setPhone(phone.trim());
+        user.setPhone(normalizedPhone);
         userRepository.save(user);
 
         doctor.setSpecialization(specialization.trim());
@@ -181,7 +213,6 @@ public class AdminDoctorController {
     }
 
     @PostMapping("/{id}/schedules")
-    @Transactional
     public String addDoctorShift(
             @PathVariable Long id,
             @RequestParam("dayOfWeek") Integer dayOfWeek,
@@ -189,23 +220,17 @@ public class AdminDoctorController {
             @RequestParam("endTime") LocalTime endTime,
             RedirectAttributes redirectAttributes) {
 
-        DoctorProfile doctor = doctorProfileRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bác sĩ."));
+        DoctorScheduleRequest request = new DoctorScheduleRequest();
+        request.setDayOfWeek(dayOfWeek);
+        request.setStartTime(startTime);
+        request.setEndTime(endTime);
 
-        if (!endTime.isAfter(startTime)) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Giờ kết thúc ca trực phải sau giờ bắt đầu.");
-            return "redirect:/admin/doctors";
+        try {
+            doctorScheduleService.addSchedule(id, request);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm ca trực mới cho bác sĩ.");
+        } catch (BusinessException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
-
-        DoctorSchedule shift = new DoctorSchedule();
-        shift.setDoctor(doctor);
-        shift.setDayOfWeek(dayOfWeek);
-        shift.setStartTime(startTime);
-        shift.setEndTime(endTime);
-        shift.setActive(true);
-        doctorScheduleRepository.save(shift);
-
-        redirectAttributes.addFlashAttribute("successMessage", "Đã thêm ca trực mới cho bác sĩ.");
         return "redirect:/admin/doctors";
     }
 }

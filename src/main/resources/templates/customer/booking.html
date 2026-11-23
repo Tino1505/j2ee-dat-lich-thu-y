@@ -7,7 +7,7 @@
         <div>
             <h4 class="fw-bold mb-1" th:text="#{booking.page.title}">📅 Đặt lịch hẹn Đến Shop (Khám bệnh &amp; Spa Grooming)</h4>
             <p class="text-muted small mb-0" th:text="#{booking.page.subtitle}">
-                Hệ thống kiểm tra khung giờ trống thời gian thực (bước 30 phút) và khóa bi quan chống đặt trùng lịch đồng thời.
+                Hệ thống kiểm tra khung giờ trống tức thời (mỗi khung 30 phút) – đảm bảo không trùng lịch bác sĩ.
             </p>
         </div>
         <a th:href="@{/services}" class="btn btn-outline-success btn-sm rounded-pill px-3">
@@ -59,7 +59,7 @@
     <div th:if="${!user.phoneVerified}" class="alert alert-warning d-flex justify-content-between align-items-center">
         <div>
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            <strong>Lưu ý (BR-ACC-03):</strong> Bạn cần xác thực số điện thoại bằng mã OTP trước khi đặt lịch hẹn!
+            <strong>Lưu ý:</strong> Bạn cần xác thực số điện thoại bằng mã OTP trước khi đặt lịch hẹn!
         </div>
         <a th:href="@{/account/verify-phone}" class="btn btn-warning btn-sm fw-bold">Xác thực OTP ngay</a>
     </div>
@@ -119,7 +119,9 @@
             <div class="col-md-3">
                 <label class="form-label small fw-semibold">Ngày hẹn <span class="text-danger">*</span></label>
                 <input type="date" name="bookingDate" class="form-control"
-                       th:value="${bookingRequest.bookingDate}" onchange="this.form.submit()">
+                       th:value="${bookingRequest.bookingDate}"
+                       th:attr="min=${minBookingDate},max=${maxBookingDate}"
+                       onchange="this.form.submit()">
             </div>
         </form>
 

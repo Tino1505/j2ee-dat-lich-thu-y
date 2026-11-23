@@ -16,9 +16,15 @@
                 Ngày khám: <span class="fw-semibold" th:text="${#temporals.format(record.appointment.startAt, 'dd/MM/yyyy HH:mm')}">22/11/2026 09:00</span>
             </p>
         </div>
-        <a th:href="@{/customer/medical-records}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>Quay lại hồ sơ khám
-        </a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/customer/booking(petId=${record.appointment.pet.id}, serviceId=${record.appointment.service.id}, doctorId=${record.appointment.doctor != null ? record.appointment.doctor.id : null})}"
+               class="btn btn-success">
+                <i class="bi bi-calendar-plus me-1"></i>Đặt lịch tái khám
+            </a>
+            <a th:href="@{/customer/medical-records}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại hồ sơ khám
+            </a>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 p-4">

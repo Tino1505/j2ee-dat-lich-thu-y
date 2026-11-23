@@ -112,13 +112,16 @@
                 <h6 class="fw-bold mb-3">
                     <i class="bi bi-sliders text-primary me-2"></i><span th:text="#{admin.detail.action.title}">Thao tác Quản lý Trạng thái Lịch hẹn</span>
                 </h6>
-                <form th:action="@{/admin/appointments/{id}/status(id=${appointment.id})}" method="post">
+                <div th:if="${#lists.isEmpty(allowedNextStatuses)}" class="alert alert-light border small text-muted mb-0">
+                    <i class="bi bi-lock-fill me-1"></i>Lịch hẹn đã kết thúc (<strong th:text="${appointment.status.displayName}">Hoàn thành</strong>) – không thể thay đổi trạng thái.
+                </div>
+                <form th:unless="${#lists.isEmpty(allowedNextStatuses)}"
+                      th:action="@{/admin/appointments/{id}/status(id=${appointment.id})}" method="post">
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Chuyển trạng thái lịch hẹn</label>
+                        <label class="form-label small fw-semibold">Chuyển sang trạng thái</label>
                         <select name="status" class="form-select form-select-sm">
-                            <option th:each="st : ${statuses}"
+                            <option th:each="st : ${allowedNextStatuses}"
                                     th:value="${st.name()}"
-                                    th:selected="${appointment.status == st}"
                                     th:text="${st.displayName}"></option>
                         </select>
                     </div>

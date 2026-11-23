@@ -3,7 +3,7 @@
 - **Dự án**: Cún Cưng – Pet Care & Veterinary Booking System
 - **Giai đoạn**: Backend Development (`BE-01` → `BE-18`)
 - **Môi trường kiểm thử**: Java 21 · Spring Boot 3.5.16 · JUnit 5 · MockMvc · Microsoft SQL Server (`CunCungDB`)
-- **Kết quả tổng quan**: **54/54 tests PASS** (`0 Failures`, `0 Errors`, `0 Skipped`, `BUILD SUCCESS`)
+- **Kết quả tổng quan**: **63/63 tests PASS** (`0 Failures`, `0 Errors`, `0 Skipped`, `BUILD SUCCESS`) — đã cập nhật sau vòng Audit toàn diện (`PHASE 0` → `PHASE 10`).
 
 ---
 
@@ -27,8 +27,8 @@
 
 | Lớp kiểm thử | Số test | Kết quả | Phạm vi |
 |---|---:|---|---|
-| `BookingFlowIntegrationTest` | 7 | ✅ PASS | Luồng tích hợp đặt lịch – bệnh án – phân quyền (`BE-18`) |
-| `SecurityAccessTest` | 21 | ✅ PASS | Đăng nhập/xuất, RBAC 3 role, quyền sở hữu thú cưng, CRUD ca trực, UI/UX (`BE-04..BE-10`) |
+| `BookingFlowIntegrationTest` | 14 | ✅ PASS | 7 kịch bản tích hợp (`BE-18`) + State Machine Admin, chặn thú cưng xóa mềm, bảo vệ lịch khi khóa BS, 4 test biên (`Phase 1 & 3`) |
+| `SecurityAccessTest` | 23 | ✅ PASS | Đăng nhập/xuất, RBAC 3 role, quyền sở hữu thú cưng (`403`), CRUD ca trực, Modal sửa thú cưng, lịch trực BS, UI/UX (`BE-04..BE-10`, `Phase 0 & 2`) |
 | `ConcurrentBookingTest` | 2 | ✅ PASS | Khóa bi quan (`PESSIMISTIC_WRITE`) chống double booking đồng thời (`BE-12`) |
 | `StockConcurrencyTest` | 1 | ✅ PASS | Chống tranh chấp tồn kho đồng thời |
 | `AppointmentServiceTest` | 5 | ✅ PASS | Unit Test nghiệp vụ đặt/hủy/duyệt lịch hẹn |
@@ -37,5 +37,5 @@
 | `PromotionServiceTest` | 6 | ✅ PASS | Unit Test mã khuyến mãi |
 | `AdminPetListingControllerTest` | 3 | ✅ PASS | Kiểm thử Controller quản trị |
 | `CunCungApplicationTests` | 1 | ✅ PASS | Khởi tạo Spring Context & Hibernate `ddl-auto=validate` (`BE-02`, `BE-03`) |
-| **Tổng cộng** | **54** | **✅ 100% PASS** | **0 Failures · 0 Errors · 0 Skipped** |
+| **Tổng cộng** | **63** | **✅ 100% PASS** | **0 Failures · 0 Errors · 0 Skipped** |
 

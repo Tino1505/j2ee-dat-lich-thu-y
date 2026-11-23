@@ -94,6 +94,8 @@ public class BookingController {
                     "successMessage",
                     "Đặt lịch hẹn thành công! Mã lịch hẹn của bạn là " + saved.getCode() + ".");
             return "redirect:/customer/appointments";
+        } catch (AccessDeniedBusinessException ex) {
+            throw ex;
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             return "redirect:/customer/booking?serviceId="
@@ -159,7 +161,10 @@ public class BookingController {
                 .findFirst()
                 .orElse(myPets.isEmpty() ? null : myPets.getFirst());
 
+        LocalDate today = LocalDate.now(clock);
         model.addAttribute("user", user);
+        model.addAttribute("minBookingDate", today);
+        model.addAttribute("maxBookingDate", today.plusDays(30));
         model.addAttribute("pets", myPets);
         model.addAttribute("selectedPet", selectedPet);
         model.addAttribute("services", services);
@@ -231,6 +236,8 @@ public class BookingController {
         try {
             appointmentService.cancelByCustomer(id, currentUser.requireUserId(), cancelReason);
             redirectAttributes.addFlashAttribute("successMessage", "Đã hủy lịch hẹn thành công.");
+        } catch (AccessDeniedBusinessException ex) {
+            throw ex;
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }

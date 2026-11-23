@@ -89,10 +89,13 @@ public class ProfileController {
 
         String newPhone = form.getPhone().trim();
         if (userRepository.existsByPhoneAndIdNot(newPhone, user.getId())) {
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
+            bindingResult.rejectValue(
+                    "phone",
+                    "duplicate",
                     "Số điện thoại '" + newPhone + "' đã được sử dụng bởi tài khoản khác.");
-            return "redirect:/account/profile";
+            model.addAttribute("passwordForm", new PasswordChangeRequest());
+            populateCommonAttributes(model, user, profile);
+            return "customer/profile";
         }
 
         boolean phoneChanged = !Objects.equals(user.getPhone(), newPhone);
