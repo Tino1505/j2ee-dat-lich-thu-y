@@ -256,9 +256,18 @@ public class OrderService {
         }
 
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+        OrderStatus current = order.getStatus();
         if (order.getFulfillmentMethod() == FulfillmentMethod.DELIVERY) {
             if (targetStatus == OrderStatus.COMPLETED) {
-                throw new BusinessException("Đơn giao tận nơi (DELIVERY) kết thúc ở trạng thái Đã giao (DELIVERED).");
+                throw new BusinessException("Đơn giao tận nơi (DELIVERY) kết thúc ở trạng thái Đã nhận (DELIVERED).");
+            }
+            boolean validTransition =
+                    (current == OrderStatus.PENDING && targetStatus == OrderStatus.CONFIRMED)
+                    || (current == OrderStatus.CONFIRMED && targetStatus == OrderStatus.SHIPPING)
+                    || (current == OrderStatus.SHIPPING && targetStatus == OrderStatus.DELIVERED);
+            if (!validTransition) {
+                throw new BusinessException(
+                        "Không thể chuyển đơn Giao hàng từ '" + current.getDisplayName() + "' sang '" + targetStatus.getDisplayName() + "'.");
             }
             if (targetStatus == OrderStatus.DELIVERED) {
                 order.setDeliveredAt(now);
@@ -266,7 +275,14 @@ public class OrderService {
             }
         } else {
             if (targetStatus == OrderStatus.SHIPPING || targetStatus == OrderStatus.DELIVERED) {
-                throw new BusinessException("Đơn nhận tại cửa hàng (IN_STORE) không có bước vận chuyển (SHIPPING/DELIVERED).");
+                throw new BusinessException("Đơn Hẹn nhận (IN_STORE) không có bước vận chuyển (Đang giao).");
+            }
+            boolean validTransition =
+                    (current == OrderStatus.PENDING && targetStatus == OrderStatus.CONFIRMED)
+                    || (current == OrderStatus.CONFIRMED && targetStatus == OrderStatus.COMPLETED);
+            if (!validTransition) {
+                throw new BusinessException(
+                        "Không thể chuyển đơn Hẹn nhận từ '" + current.getDisplayName() + "' sang '" + targetStatus.getDisplayName() + "'.");
             }
             if (targetStatus == OrderStatus.COMPLETED) {
                 order.setCompletedAt(now);

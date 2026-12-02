@@ -6,6 +6,8 @@ import com.cuncung.entity.enums.ProductType;
 import com.cuncung.exception.ResourceNotFoundException;
 import com.cuncung.repository.CategoryRepository;
 import com.cuncung.repository.ProductRepository;
+import com.cuncung.service.CategoryService;
+import com.cuncung.service.ProductService;
 import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.util.Locale;
@@ -28,13 +30,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class AdminProductController {
 
+    private final ProductService productService;
+    private final CategoryService categoryService;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
 
     @GetMapping
     public String listProducts(Model model) {
-        model.addAttribute("products", productRepository.findByProductTypeOrderByCreatedAtDesc(ProductType.GOODS));
-        model.addAttribute("goodsCategories", categoryRepository.findByProductTypeAndActiveTrueOrderByNameAsc(ProductType.GOODS));
+        model.addAttribute("products", productService.getAdminGoodsList());
+        model.addAttribute("goodsCategories", categoryService.getActiveCategoriesByType(ProductType.GOODS));
         return "admin/products";
     }
 

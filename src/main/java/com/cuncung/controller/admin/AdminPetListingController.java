@@ -8,8 +8,12 @@ import com.cuncung.entity.enums.PetGender;
 import com.cuncung.entity.enums.ProductType;
 import com.cuncung.entity.enums.Species;
 import com.cuncung.exception.ResourceNotFoundException;
+import com.cuncung.repository.CartItemRepository;
 import com.cuncung.repository.CategoryRepository;
+import com.cuncung.repository.OrderItemRepository;
 import com.cuncung.repository.ProductRepository;
+import com.cuncung.service.CategoryService;
+import com.cuncung.service.ProductService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -23,6 +27,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -43,9 +48,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminPetListingController {
 
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
+    private static final List<Species> PET_SALE_SPECIES = List.of(Species.DOG, Species.CAT);
+    private static final int PAGE_SIZE = 20;
 
+    private final ProductService productService;
+    private final CategoryService categoryService;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final OrderItemRepository orderItemRepository;
+    private final CartItemRepository cartItemRepository;
     private final AppProperties appProperties;
 
     @GetMapping
@@ -55,23 +66,32 @@ public class AdminPetListingController {
             @RequestParam(required = false) Species species,
             @RequestParam(required = false) Boolean visible,
             @RequestParam(required = false) String stockStatus,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
             Model model) {
 
         String trimmedKeyword = keyword != null && !keyword.isBlank() ? keyword.trim() : null;
         String normalizedStockStatus = stockStatus != null && !stockStatus.isBlank() ? stockStatus.trim() : null;
+        String normalizedSortDir = "asc".equalsIgnoreCase(sortDir) ? "asc" : "desc";
 
-        List<Product> petListings = productRepository.searchAdminPetListings(
-                ProductType.PET, categoryId, species, visible, normalizedStockStatus, trimmedKeyword);
+        Page<Product> petPage = productService.searchAdminPetListings(
+                categoryId, species, visible, normalizedStockStatus, trimmedKeyword,
+                sortBy, normalizedSortDir, page, PAGE_SIZE);
 
-        model.addAttribute("petListings", petListings);
-        model.addAttribute("petCategories", categoryRepository.findByProductTypeAndActiveTrueOrderByNameAsc(ProductType.PET));
-        model.addAttribute("speciesList", Species.values());
+        model.addAttribute("petPage", petPage);
+        model.addAttribute("petListings", petPage.getContent());
+        model.addAttribute("totalPetsCount", petPage.getTotalElements());
+        model.addAttribute("petCategories", categoryService.getActiveCategoriesByType(ProductType.PET));
+        model.addAttribute("speciesList", PET_SALE_SPECIES);
         model.addAttribute("petGenders", PetGender.values());
         model.addAttribute("keyword", trimmedKeyword);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("selectedSpecies", species);
         model.addAttribute("selectedVisible", visible);
         model.addAttribute("selectedStockStatus", normalizedStockStatus);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", normalizedSortDir);
         return "admin/pet-listings";
     }
 
@@ -198,7 +218,28 @@ public class AdminPetListingController {
         productRepository.save(product);
         redirectAttributes.addFlashAttribute(
                 "successMessage",
-                (product.isVisible() ? "Đã hiển thị " : "Đã ẩn ") + "'" + product.getName() + "' trên cửa hàng.");
+                (product.isVisible() ? "Đã kích hoạt hiển thị " : "Đã tạm ẩn ") + "'" + product.getName() + "'.");
+        return "redirect:/admin/pet-listings";
+    }
+
+    @PostMapping("/{id}/delete")
+    @Transactional
+    public String deletePetListing(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        Product product = findPetListingById(id);
+        long orderCount = orderItemRepository.countByProduct_Id(id);
+        if (orderCount > 0) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Không thể xóa '" + product.getName() + "' vì đã nằm trong " + orderCount
+                            + " đơn hàng. Vui lòng sử dụng nút Tạm ẩn.");
+            return "redirect:/admin/pet-listings";
+        }
+        cartItemRepository.deleteByProduct_Id(id);
+        productRepository.delete(product);
+        redirectAttributes.addFlashAttribute("successMessage", "Đã xóa thú cưng '" + product.getName() + "'.");
         return "redirect:/admin/pet-listings";
     }
 

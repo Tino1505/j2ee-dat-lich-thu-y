@@ -4,9 +4,12 @@ import com.cuncung.entity.Category;
 import com.cuncung.entity.enums.ProductType;
 import com.cuncung.exception.ResourceNotFoundException;
 import com.cuncung.repository.CategoryRepository;
+import com.cuncung.repository.ProductRepository;
+import com.cuncung.service.CategoryService;
 import java.text.Normalizer;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -25,12 +28,27 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class AdminCategoryController {
 
+    private static final int PAGE_SIZE = 20;
+
+    private final CategoryService categoryService;
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
     @GetMapping
-    public String listCategories(Model model) {
-        model.addAttribute("categories", categoryRepository.findAll());
+    public String listCategories(
+            @RequestParam(name = "keyword", required = false) String keyword,
+            @RequestParam(name = "productType", required = false) ProductType productType,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            Model model) {
+
+        String trimmedKeyword = keyword != null ? keyword.trim() : "";
+        Page<Category> categoryPage = categoryService.searchCategories(productType, trimmedKeyword, page, PAGE_SIZE);
+
+        model.addAttribute("categoryPage", categoryPage);
+        model.addAttribute("categories", categoryPage.getContent());
         model.addAttribute("productTypes", ProductType.values());
+        model.addAttribute("keyword", trimmedKeyword);
+        model.addAttribute("selectedProductType", productType);
         return "admin/categories";
     }
 
@@ -71,6 +89,32 @@ public class AdminCategoryController {
         return "redirect:/admin/categories";
     }
 
+    @PostMapping("/{id}/update")
+    @Transactional
+    public String updateCategory(
+            @PathVariable Long id,
+            @RequestParam("name") String name,
+            @RequestParam("productType") ProductType productType,
+            @RequestParam(name = "description", required = false) String description,
+            RedirectAttributes redirectAttributes) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục."));
+        String trimmedName = name.trim();
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(trimmedName, id)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Tên danh mục '" + trimmedName + "' đã tồn tại.");
+            return "redirect:/admin/categories";
+        }
+
+        category.setName(trimmedName);
+        category.setProductType(productType);
+        category.setDescription(description != null && !description.isBlank() ? description.trim() : null);
+        categoryRepository.save(category);
+
+        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật danh mục '" + category.getName() + "' thành công.");
+        return "redirect:/admin/categories";
+    }
+
     @PostMapping("/{id}/toggle-active")
     @Transactional
     public String toggleCategoryActive(
@@ -84,6 +128,28 @@ public class AdminCategoryController {
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "Đã cập nhật trạng thái danh mục '" + category.getName() + "'.");
+        return "redirect:/admin/categories";
+    }
+
+    @PostMapping("/{id}/delete")
+    @Transactional
+    public String deleteCategory(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục."));
+        long linkedProducts = productRepository.countByCategory_Id(id);
+        if (linkedProducts > 0) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Không thể xóa danh mục '" + category.getName() + "' vì đang có " + linkedProducts
+                            + " sản phẩm/thú cưng liên kết. Hãy dùng nút Tạm ẩn.");
+            return "redirect:/admin/categories";
+        }
+
+        categoryRepository.delete(category);
+        redirectAttributes.addFlashAttribute("successMessage", "Đã xóa danh mục '" + category.getName() + "'.");
         return "redirect:/admin/categories";
     }
 }

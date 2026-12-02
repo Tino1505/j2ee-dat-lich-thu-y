@@ -32,6 +32,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsBySlugIgnoreCase(String slug);
 
+    long countByCategory_Id(Long categoryId);
+
     @EntityGraph(attributePaths = {"category", "petDetail"})
     List<Product> findTop8ByProductTypeAndVisibleTrueOrderByCreatedAtDesc(ProductType productType);
 
@@ -39,42 +41,73 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByProductTypeOrderByCreatedAtDesc(ProductType productType);
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
-    @Query("""
-            SELECT p FROM Product p
-            LEFT JOIN p.petDetail pd
-            WHERE p.productType = :productType
-              AND (:categoryId IS NULL OR p.category.id = :categoryId)
-              AND (:species IS NULL OR pd.species = :species)
-              AND (:visible IS NULL OR p.visible = :visible)
-              AND (:stockStatus IS NULL OR :stockStatus = ''
-                   OR (:stockStatus = 'IN_STOCK' AND p.stockQuantity > 0)
-                   OR (:stockStatus = 'OUT_OF_STOCK' AND p.stockQuantity = 0))
-              AND (:keyword IS NULL OR :keyword = ''
-                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(COALESCE(pd.breed, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
-            ORDER BY p.createdAt DESC, p.id DESC
-            """)
-    List<Product> searchAdminPetListings(
+    List<Product> findByNameContainingIgnoreCase(String name);
+
+    @EntityGraph(attributePaths = {"category", "petDetail"})
+    @Query(
+            value = """
+                    SELECT p FROM Product p
+                    LEFT JOIN p.petDetail pd
+                    WHERE p.productType = :productType
+                      AND (:categoryId IS NULL OR p.category.id = :categoryId)
+                      AND (:species IS NULL OR pd.species = :species)
+                      AND (:visible IS NULL OR p.visible = :visible)
+                      AND (:stockStatus IS NULL OR :stockStatus = ''
+                           OR (:stockStatus = 'IN_STOCK' AND p.stockQuantity > 0)
+                           OR (:stockStatus = 'OUT_OF_STOCK' AND p.stockQuantity = 0))
+                      AND (:keyword IS NULL OR :keyword = ''
+                           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(COALESCE(pd.breed, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                    """,
+            countQuery = """
+                    SELECT COUNT(p.id) FROM Product p
+                    LEFT JOIN p.petDetail pd
+                    WHERE p.productType = :productType
+                      AND (:categoryId IS NULL OR p.category.id = :categoryId)
+                      AND (:species IS NULL OR pd.species = :species)
+                      AND (:visible IS NULL OR p.visible = :visible)
+                      AND (:stockStatus IS NULL OR :stockStatus = ''
+                           OR (:stockStatus = 'IN_STOCK' AND p.stockQuantity > 0)
+                           OR (:stockStatus = 'OUT_OF_STOCK' AND p.stockQuantity = 0))
+                      AND (:keyword IS NULL OR :keyword = ''
+                           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(COALESCE(pd.breed, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                    """)
+    Page<Product> searchAdminPetListings(
             @Param("productType") ProductType productType,
             @Param("categoryId") Long categoryId,
             @Param("species") Species species,
             @Param("visible") Boolean visible,
             @Param("stockStatus") String stockStatus,
-            @Param("keyword") String keyword);
+            @Param("keyword") String keyword,
+            Pageable pageable);
 
     @EntityGraph(attributePaths = {"category", "petDetail"})
-    @Query("""
-            SELECT p FROM Product p
-            WHERE p.productType = :productType
-              AND p.visible = true
-              AND (:categoryId IS NULL OR p.category.id = :categoryId)
-              AND (:keyword IS NULL OR :keyword = ''
-                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(COALESCE(p.brand, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
-              AND (:minPrice IS NULL OR p.price >= :minPrice)
-              AND (:maxPrice IS NULL OR p.price <= :maxPrice)
-            """)
+    @Query(
+            value = """
+                    SELECT p FROM Product p
+                    WHERE p.productType = :productType
+                      AND p.visible = true
+                      AND (:categoryId IS NULL OR p.category.id = :categoryId)
+                      AND (:keyword IS NULL OR :keyword = ''
+                           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(COALESCE(p.brand, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                      AND (:minPrice IS NULL OR p.price >= :minPrice)
+                      AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+                    """,
+            countQuery = """
+                    SELECT COUNT(p.id) FROM Product p
+                    WHERE p.productType = :productType
+                      AND p.visible = true
+                      AND (:categoryId IS NULL OR p.category.id = :categoryId)
+                      AND (:keyword IS NULL OR :keyword = ''
+                           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                           OR LOWER(COALESCE(p.brand, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                      AND (:minPrice IS NULL OR p.price >= :minPrice)
+                      AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+                    """)
     Page<Product> searchVisibleProducts(
             @Param("productType") ProductType productType,
             @Param("categoryId") Long categoryId,

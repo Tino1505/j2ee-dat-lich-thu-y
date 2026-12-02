@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +61,6 @@ class AdminPetListingControllerTest {
                         .param("keyword", "Poodle")
                         .param("species", "DOG")
                         .param("visible", "true")
-                        .param("stockStatus", "IN_STOCK")
                         .with(user(adminPrincipal())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Tạo mới")))
@@ -104,7 +105,14 @@ class AdminPetListingControllerTest {
                 .andExpect(redirectedUrl("/admin/pet-listings"));
 
         List<Product> sorted = productRepository.searchAdminPetListings(
-                ProductType.PET, null, null, null, null, null);
+                ProductType.PET,
+                null,
+                null,
+                null,
+                null,
+                null,
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id"))))
+                .getContent();
         assertThat(sorted).isNotEmpty();
         assertThat(sorted.get(0).getSku()).isEqualTo("PET-TEST-999");
 

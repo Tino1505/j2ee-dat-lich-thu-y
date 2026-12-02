@@ -2,15 +2,11 @@ package com.cuncung.controller.publicsite;
 
 import com.cuncung.entity.Product;
 import com.cuncung.entity.enums.ProductType;
-import com.cuncung.exception.ResourceNotFoundException;
-import com.cuncung.repository.CategoryRepository;
-import com.cuncung.repository.ProductRepository;
+import com.cuncung.service.CategoryService;
+import com.cuncung.service.ProductService;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +22,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class ProductController {
 
-    private final ProductRepository productRepository;
-    private final CategoryRepository categoryRepository;
+    private static final int PAGE_SIZE = 8;
+
+    private final ProductService productService;
+    private final CategoryService categoryService;
 
     @GetMapping
     public String listProducts(
@@ -38,12 +36,11 @@ public class ProductController {
             @RequestParam(defaultValue = "0") int page,
             Model model) {
 
-        Pageable pageable = PageRequest.of(Math.max(0, page), 8, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Product> productPage = productRepository.searchVisibleProducts(
-                ProductType.GOODS, categoryId, keyword, minPrice, maxPrice, pageable);
+        Page<Product> productPage = productService.searchVisibleProducts(
+                ProductType.GOODS, categoryId, keyword, minPrice, maxPrice, page, PAGE_SIZE);
 
         model.addAttribute("productPage", productPage);
-        model.addAttribute("categories", categoryRepository.findByProductTypeAndActiveTrueOrderByNameAsc(ProductType.GOODS));
+        model.addAttribute("categories", categoryService.getActiveCategoriesByType(ProductType.GOODS));
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("keyword", keyword);
         model.addAttribute("minPrice", minPrice);
@@ -53,12 +50,10 @@ public class ProductController {
 
     @GetMapping("/{slug}")
     public String productDetail(@PathVariable String slug, Model model) {
-        Product product = productRepository.findBySlugAndVisibleTrue(slug)
-                .filter(p -> p.getProductType() == ProductType.GOODS)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với đường dẫn: " + slug));
+        Product product = productService.getVisibleProductBySlug(
+                slug, ProductType.GOODS, "Không tìm thấy sản phẩm với đường dẫn: " + slug);
 
         model.addAttribute("product", product);
         return "public/product-detail";
     }
 }
-

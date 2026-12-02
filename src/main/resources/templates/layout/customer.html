@@ -14,12 +14,38 @@
 <body>
 <nav class="navbar navbar-expand-lg navbar-cuncung sticky-top shadow-sm">
     <div class="container">
-        <a class="navbar-brand brand-logo fs-4" th:href="@{/}">🐶 Cún Cưng <span class="fs-6 fw-normal text-muted">Khu vực Khách hàng</span></a>
+        <a class="navbar-brand brand-logo fs-4" th:href="@{/}">🐶 Cún Cưng</a>
         <div class="ms-auto d-flex align-items-center gap-2">
-            <span class="small fw-semibold me-2" sec:authorize="isAuthenticated()">
-                <i class="bi bi-person-circle text-success me-1"></i>
-                <span sec:authentication="principal.displayName">Khách hàng</span>
-            </span>
+            <div class="dropdown" sec:authorize="isAuthenticated()">
+                <button type="button"
+                        class="btn btn-light border btn-sm dropdown-toggle d-inline-flex align-items-center gap-1 rounded-pill px-3 fw-semibold"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle text-success"></i>
+                    <span sec:authentication="principal.displayName">Khách hàng</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-1">
+                    <li>
+                        <a class="dropdown-item py-2" th:href="@{/account/profile}">
+                            <i class="bi bi-person-circle text-success me-2"></i>Hồ sơ cá nhân
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2" th:href="@{/customer/orders}">
+                            <i class="bi bi-bag-check text-primary me-2"></i>Lịch sử đơn hàng
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2" th:href="@{/customer/medical-records}">
+                            <i class="bi bi-journal-medical text-info me-2"></i>Hồ sơ bệnh án
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item py-2" th:href="@{/customer/appointments}">
+                            <i class="bi bi-calendar2-week text-warning me-2"></i>Lịch hẹn của tôi
+                        </a>
+                    </li>
+                </ul>
+            </div>
             <a class="btn btn-outline-success btn-sm" th:href="@{/}"><i class="bi bi-shop me-1"></i>Về trang chủ</a>
             <form th:action="@{/logout}" method="post" class="d-inline">
                 <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -33,7 +59,7 @@
 <main class="py-4">
     <div class="container">
         <div class="row g-4">
-            <div class="col-lg-3">
+            <div class="col-lg-3" th:unless="${hideSidebar}">
                 <div class="card border-0 shadow-sm rounded-4 p-3">
                     <h6 class="fw-bold text-uppercase text-muted px-2 mb-2">Menu Khách hàng</h6>
                     <nav class="nav flex-column sidebar-nav">
@@ -48,7 +74,7 @@
                     </nav>
                 </div>
             </div>
-            <div class="col-lg-9">
+            <div th:class="${hideSidebar != null and hideSidebar ? 'col-12' : 'col-lg-9'}">
                 <div th:replace="~{layout/fragments/alerts :: flashAlerts}"></div>
                 <div th:replace="${content}"></div>
             </div>

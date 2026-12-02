@@ -162,6 +162,7 @@ public class BookingController {
                 .orElse(myPets.isEmpty() ? null : myPets.getFirst());
 
         LocalDate today = LocalDate.now(clock);
+        model.addAttribute("hideSidebar", true);
         model.addAttribute("user", user);
         model.addAttribute("minBookingDate", today);
         model.addAttribute("maxBookingDate", today.plusDays(30));

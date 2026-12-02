@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.cuncung.entity.User;
+import com.cuncung.entity.Product;
+import com.cuncung.repository.ProductRepository;
 import com.cuncung.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,9 @@ class SecurityAccessTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     @Test
     @DisplayName("Trang công khai (/, /login, /register) cho phép truy cập không cần đăng nhập (200 OK)")
@@ -300,8 +305,13 @@ class SecurityAccessTest {
         User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
         CustomUserDetails customerPrincipal = new CustomUserDetails(customer);
 
+        Product inStockProduct = productRepository.findAll().stream()
+                .filter(p -> p.isVisible() && p.getStockQuantity() != null && p.getStockQuantity() > 0)
+                .findFirst()
+                .orElseThrow();
+
         mockMvc.perform(post("/cart/add")
-                        .param("productId", "5")
+                        .param("productId", String.valueOf(inStockProduct.getId()))
                         .param("quantity", "1")
                         .with(user(customerPrincipal))
                         .with(csrf()))
@@ -335,11 +345,14 @@ class SecurityAccessTest {
         User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
         CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
 
-        mockMvc.perform(get("/admin/orders").with(user(adminPrincipal)))
+        mockMvc.perform(get("/admin/orders")
+                        .param("dateRange", "ALL")
+                        .with(user(adminPrincipal)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Tổng đơn hàng")))
-                .andExpect(content().string(containsString("Hẹn nhận tại shop (IN_STORE)")))
-                .andExpect(content().string(containsString("Giao tận nơi (DELIVERY)")))
+                .andExpect(content().string(containsString("Hẹn nhận")))
+                .andExpect(content().string(containsString("Giao hàng")))
+                .andExpect(content().string(containsString("Doanh thu")))
                 .andExpect(content().string(containsString("ORD-20261110-0001")));
     }
 
@@ -566,6 +579,30 @@ class SecurityAccessTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("min=\"")))
                 .andExpect(content().string(containsString("max=\"")));
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("Admin Categories: Popup thêm danh mục, Search/Filter, ẩn cột Slug, nhãn Thú cưng/Hàng hóa & Phụ kiện, Edit/Delete")
+    void adminCategoriesEnhancementsShouldWorkProperly() throws Exception {
+        User admin = userRepository.findByEmailIgnoreCase("admin@cuncung.vn").orElseThrow();
+        CustomUserDetails adminPrincipal = new CustomUserDetails(admin);
+
+        mockMvc.perform(get("/admin/categories")
+                        .param("productType", "PET")
+                        .with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("createCategoryModal")))
+                .andExpect(content().string(containsString("Hành động")))
+                .andExpect(content().string(containsString("Thú cưng")));
+
+        // Chặn xóa danh mục #1 vì đang có sản phẩm liên kết -> errorMessage
+        mockMvc.perform(post("/admin/categories/1/delete")
+                        .with(user(adminPrincipal))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/categories"))
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 }
 

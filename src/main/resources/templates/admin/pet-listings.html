@@ -1,36 +1,53 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/admin :: layout('Quản lý Thú cưng đang bán', ~{::section})}">
+      th:replace="~{layout/admin :: layout('Quản lý thú cưng', ~{::section})}">
 <body>
 <section>
-    <!-- Tiêu đề trang + nút Tạo mới -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h4 class="fw-bold mb-1"><i class="bi bi-hearts text-danger me-2"></i>Quản lý Thú cưng đang bán</h4>
-            <p class="text-muted small mb-0">
-                Quản lý thông tin, hình ảnh và tồn kho đồng bộ trực tiếp với trang bán hàng <code>/pets/{slug}</code>.
-            </p>
-        </div>
-        <button type="button" class="btn btn-success px-3 fw-semibold"
-                data-bs-toggle="modal" data-bs-target="#createPetModal">
-            <i class="bi bi-plus-circle me-1"></i>Tạo mới
-        </button>
+    <!-- Tiêu đề trang -->
+    <div class="mb-2">
+        <h4 class="fw-bold mb-0"><i class="bi bi-hearts text-danger me-2"></i>Quản lý thú cưng</h4>
     </div>
 
-    <!-- Thanh Tìm kiếm & Bộ lọc (Phần trên) -->
-    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
-        <form th:action="@{/admin/pet-listings}" method="get" class="row g-2 align-items-end">
-            <div class="col-md-4 col-lg-3">
-                <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+    <style>
+        .pet-table-scroll {
+            max-height: 70vh;
+            overflow: auto;
+            border-radius: 0.5rem;
+        }
+        .pet-table-scroll thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: #f8f9fa;
+            box-shadow: inset 0 -1px 0 #dee2e6;
+            white-space: nowrap;
+        }
+        .health-note-clamp {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            max-width: 220px;
+            line-height: 1.35;
+        }
+    </style>
+
+    <!-- Thanh Tìm kiếm & Bộ lọc tự động (bỏ lọc Tồn kho & nút Lọc) -->
+    <div class="card border-0 shadow-sm rounded-3 py-2 px-3 mb-2">
+        <form id="petListingFilterForm" th:action="@{/admin/pet-listings}" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="sortBy" th:value="${sortBy}">
+            <input type="hidden" name="sortDir" th:value="${sortDir}">
+            <div class="col-md-6 col-lg-4">
+                <label class="form-label small fw-semibold mb-0">Tìm kiếm</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" name="keyword" class="form-control"
+                    <input type="text" id="petKeywordInput" name="keyword" class="form-control"
                            th:value="${keyword}" placeholder="Tên bé, SKU hoặc giống...">
                 </div>
             </div>
-            <div class="col-md-4 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Danh mục</label>
-                <select name="categoryId" class="form-select form-select-sm">
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label small fw-semibold mb-0">Danh mục</label>
+                <select name="categoryId" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">-- Tất cả --</option>
                     <option th:each="c : ${petCategories}"
                             th:value="${c.id}"
@@ -38,9 +55,9 @@
                             th:selected="${selectedCategoryId != null and selectedCategoryId == c.id}"></option>
                 </select>
             </div>
-            <div class="col-md-4 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Loài</label>
-                <select name="species" class="form-select form-select-sm">
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label small fw-semibold mb-0">Loài</label>
+                <select name="species" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">-- Tất cả --</option>
                     <option th:each="sp : ${speciesList}"
                             th:value="${sp.name()}"
@@ -48,154 +65,208 @@
                             th:selected="${selectedSpecies != null and selectedSpecies == sp}"></option>
                 </select>
             </div>
-            <div class="col-md-4 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Hiển thị</label>
-                <select name="visible" class="form-select form-select-sm">
-                    <option value="">-- Tất cả --</option>
-                    <option value="true" th:selected="${selectedVisible != null and selectedVisible}">Đang hiện</option>
-                    <option value="false" th:selected="${selectedVisible != null and !selectedVisible}">Đang ẩn</option>
-                </select>
-            </div>
-            <div class="col-md-4 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Tồn kho</label>
-                <select name="stockStatus" class="form-select form-select-sm">
-                    <option value="">-- Tất cả --</option>
-                    <option value="IN_STOCK" th:selected="${selectedStockStatus == 'IN_STOCK'}">Còn bé (&gt; 0)</option>
-                    <option value="OUT_OF_STOCK" th:selected="${selectedStockStatus == 'OUT_OF_STOCK'}">Đã bán (0)</option>
-                </select>
-            </div>
-            <div class="col-md-4 col-lg-1 d-flex gap-1">
-                <button type="submit" class="btn btn-cuncung btn-sm flex-grow-1" title="Áp dụng bộ lọc">
-                    <i class="bi bi-funnel"></i> Lọc
-                </button>
-                <a th:href="@{/admin/pet-listings}" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
+            <div class="col-md-6 col-lg-3 d-flex gap-2 align-items-end">
+                <div class="flex-grow-1">
+                    <label class="form-label small fw-semibold mb-0">Trạng thái</label>
+                    <select name="visible" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">-- Tất cả --</option>
+                        <option value="true" th:selected="${selectedVisible != null and selectedVisible}">Hoạt động</option>
+                        <option value="false" th:selected="${selectedVisible != null and !selectedVisible}">Tạm ẩn</option>
+                    </select>
+                </div>
+                <a th:if="${(keyword != null and !#strings.isEmpty(keyword)) or selectedCategoryId != null or selectedSpecies != null or selectedVisible != null}"
+                   th:href="@{/admin/pet-listings}" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
                     <i class="bi bi-arrow-counterclockwise"></i>
                 </a>
             </div>
         </form>
     </div>
 
-    <!-- Danh sách thú cưng (Phần dưới – sắp xếp mới nhất theo createdAt ở trên) -->
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="fw-bold">
+    <!-- Danh sách thú cưng (có scroll ngang/dọc + freeze header + sort 3 trạng thái + pagination > 20 dòng) -->
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="fw-bold small">
                 <i class="bi bi-list-ul text-success me-1"></i>
-                Danh sách thú cưng (<span th:text="${#lists.size(petListings)}">0</span> bé)
+                Danh sách thú cưng (<span th:text="${totalPetsCount != null ? totalPetsCount : #lists.size(petListings)}">0</span> bé)
             </div>
-            <span class="badge bg-light text-muted border fw-normal">
-                <i class="bi bi-sort-down me-1"></i>Sắp xếp: Mới tạo gần nhất ở trên
-            </span>
+            <button type="button" class="btn btn-sm btn-success px-3 fw-semibold"
+                    data-bs-toggle="modal" data-bs-target="#createPetModal">
+                <i class="bi bi-plus-circle me-1"></i>Tạo mới
+            </button>
         </div>
 
-        <div class="table-responsive" th:if="${!#lists.isEmpty(petListings)}">
-            <table class="table align-middle mb-0">
+        <div class="pet-table-scroll" th:if="${!#lists.isEmpty(petListings)}">
+            <table class="table align-middle mb-0" style="min-width: 1080px;">
                 <thead class="table-light">
                 <tr>
                     <th>Ảnh</th>
-                    <th>SKU / Ngày tạo</th>
-                    <th>Thú cưng</th>
+                    <th>
+                        <a class="text-dark text-decoration-none d-inline-flex align-items-center gap-1"
+                           th:href="@{/admin/pet-listings(keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy == 'name' and sortDir == 'desc' ? null : 'name'}, sortDir=${sortBy == 'name' and sortDir == 'desc' ? null : (sortBy == 'name' and sortDir == 'asc' ? 'desc' : 'asc')})}">
+                            <span>Tên thú cưng</span>
+                            <i class="bi" th:classappend="${sortBy == 'name' ? (sortDir == 'asc' ? 'bi-arrow-up text-success' : 'bi-arrow-down text-success') : 'bi-arrow-down-up text-muted opacity-50'}"></i>
+                        </a>
+                    </th>
+                    <th>Giới tính</th>
                     <th>Thông tin bé</th>
                     <th>Sức khỏe</th>
-                    <th>Giá bán &amp; Tồn kho</th>
-                    <th>Hiển thị</th>
+                    <th>
+                        <a class="text-dark text-decoration-none d-inline-flex align-items-center gap-1"
+                           th:href="@{/admin/pet-listings(keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy == 'price' and sortDir == 'desc' ? null : 'price'}, sortDir=${sortBy == 'price' and sortDir == 'desc' ? null : (sortBy == 'price' and sortDir == 'asc' ? 'desc' : 'asc')})}">
+                            <span>Giá bán</span>
+                            <i class="bi" th:classappend="${sortBy == 'price' ? (sortDir == 'asc' ? 'bi-arrow-up text-success' : 'bi-arrow-down text-success') : 'bi-arrow-down-up text-muted opacity-50'}"></i>
+                        </a>
+                    </th>
+                    <th class="text-center">Còn</th>
+                    <th>
+                        <a class="text-dark text-decoration-none d-inline-flex align-items-center gap-1"
+                           th:href="@{/admin/pet-listings(keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy == 'visible' and sortDir == 'desc' ? null : 'visible'}, sortDir=${sortBy == 'visible' and sortDir == 'desc' ? null : (sortBy == 'visible' and sortDir == 'asc' ? 'desc' : 'asc')})}">
+                            <span>Trạng thái</span>
+                            <i class="bi" th:classappend="${sortBy == 'visible' ? (sortDir == 'asc' ? 'bi-arrow-up text-success' : 'bi-arrow-down text-success') : 'bi-arrow-down-up text-muted opacity-50'}"></i>
+                        </a>
+                    </th>
                     <th class="text-end">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="p : ${petListings}">
-                    <td>
-                        <div class="rounded-3 overflow-hidden border bg-light" style="width: 58px; height: 58px;">
-                            <img th:replace="~{layout/fragments/pet-card :: petImage(${p})}">
-                        </div>
-                    </td>
-                    <td class="text-nowrap">
-                        <div class="font-monospace small fw-semibold" th:text="${p.sku}">PET-DOG-001</div>
-                        <div class="text-muted" style="font-size: 0.75rem;"
-                             th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}">18/11/2026 10:00</div>
-                    </td>
-                    <td>
-                        <div class="fw-bold">
-                            <a th:if="${p.visible}" th:href="@{/pets/{slug}(slug=${p.slug})}" target="_blank"
-                               class="text-dark text-decoration-none" th:text="${p.name}">Tên thú cưng</a>
-                            <span th:unless="${p.visible}" th:text="${p.name}">Tên thú cưng</span>
-                        </div>
-                        <div class="small text-muted">
-                            <span th:text="${p.category.name}">Chó cảnh</span>
-                            <span th:if="${p.brand != null}" th:text="' · ' + ${p.brand}"></span>
-                        </div>
-                    </td>
-                    <td class="small" th:if="${p.petDetail != null}">
-                        <div class="fw-semibold">
-                            <span th:text="${p.petDetail.species.displayName}">Chó</span> ·
-                            <span th:text="${p.petDetail.breed}">Poodle Tiny</span>
-                        </div>
-                        <div class="text-muted">
-                            <span th:text="${p.petDetail.gender.displayName}">Cái</span> ·
-                            <span th:text="${p.petDetail.ageMonths} + ' tháng'">3 tháng</span>
-                            <span th:if="${p.petDetail.color != null}" th:text="' · ' + ${p.petDetail.color}"></span>
-                        </div>
-                    </td>
-                    <td class="small" th:if="${p.petDetail == null}">-</td>
-                    <td class="small" th:if="${p.petDetail != null}">
-                        <div class="d-flex flex-wrap gap-1 mb-1">
-                            <span th:if="${p.petDetail.vaccinated}" class="badge bg-success-subtle text-success">Đã tiêm</span>
-                            <span th:unless="${p.petDetail.vaccinated}" class="badge bg-secondary-subtle text-secondary">Chưa tiêm</span>
-                            <span th:if="${p.petDetail.dewormed}" class="badge bg-info-subtle text-dark">Đã tẩy giun</span>
-                        </div>
-                        <div class="text-muted text-truncate" style="max-width: 190px;"
-                             th:if="${p.petDetail.healthNote != null}"
-                             th:title="${p.petDetail.healthNote}"
-                             th:text="${p.petDetail.healthNote}"></div>
-                    </td>
-                    <td class="small" th:if="${p.petDetail == null}">-</td>
-                    <td class="text-nowrap">
-                        <div class="fw-bold text-danger"
-                             th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">8.500.000 đ</div>
-                        <span class="badge mt-1"
-                              th:classappend="${p.stockQuantity > 0 ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}"
-                              th:text="${p.stockQuantity > 0 ? 'Còn ' + p.stockQuantity + ' bé' : 'Đã bán (0)'}">Còn 1 bé</span>
-                    </td>
-                    <td class="text-nowrap">
-                        <span class="badge"
-                              th:classappend="${p.visible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}"
-                              th:text="${p.visible ? 'Đang hiện' : 'Đang ẩn'}">Đang hiện</span>
-                    </td>
-                    <td class="text-end text-nowrap">
-                        <button type="button"
-                                class="btn btn-sm btn-outline-primary js-edit-pet"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editPetModal"
-                                th:attr="data-id=${p.id},
-                                         data-category-id=${p.category.id},
-                                         data-sku=${p.sku},
-                                         data-name=${p.name},
-                                         data-brand=${p.brand ?: ''},
-                                         data-price=${p.price.longValue()},
-                                         data-stock=${p.stockQuantity},
-                                         data-visible=${p.visible},
-                                         data-image-url=${p.imageUrl ?: ''},
-                                         data-slug=${p.slug},
-                                         data-short-desc=${p.shortDescription ?: ''},
-                                         data-desc=${p.description ?: ''},
-                                         data-species=${p.petDetail != null ? p.petDetail.species.name() : 'DOG'},
-                                         data-breed=${p.petDetail != null ? p.petDetail.breed : ''},
-                                         data-gender=${p.petDetail != null ? p.petDetail.gender.name() : 'MALE'},
-                                         data-age=${p.petDetail != null ? p.petDetail.ageMonths : 1},
-                                         data-color=${p.petDetail != null and p.petDetail.color != null ? p.petDetail.color : ''},
-                                         data-vaccinated=${p.petDetail != null and p.petDetail.vaccinated},
-                                         data-dewormed=${p.petDetail != null and p.petDetail.dewormed},
-                                         data-health-note=${p.petDetail != null and p.petDetail.healthNote != null ? p.petDetail.healthNote : ''}">
-                            <i class="bi bi-pencil-square me-1"></i>Sửa
-                        </button>
-                        <a th:if="${p.visible}" th:href="@{/pets/{slug}(slug=${p.slug})}" target="_blank"
-                           class="btn btn-sm btn-outline-secondary" title="Xem trên trang bán hàng">
-                            <i class="bi bi-box-arrow-up-right"></i>
-                        </a>
-                    </td>
-                </tr>
+                <th:block th:each="p : ${petListings}">
+                    <tr>
+                        <td>
+                            <div class="rounded-3 overflow-hidden border bg-light" style="width: 56px; height: 56px;">
+                                <img th:replace="~{layout/fragments/pet-card :: petImage(${p})}">
+                            </div>
+                        </td>
+                        <td style="min-width: 210px;">
+                            <div class="fw-bold mb-1">
+                                <a th:if="${p.visible}" th:href="@{/pets/{slug}(slug=${p.slug})}" target="_blank"
+                                   class="text-dark text-decoration-none" th:text="${p.name}">Tên thú cưng</a>
+                                <span th:unless="${p.visible}" th:text="${p.name}">Tên thú cưng</span>
+                            </div>
+                            <span class="badge bg-warning-subtle text-dark border fw-normal"
+                                  th:text="${p.category.name}">Chó cảnh thuần chủng</span>
+                        </td>
+                        <td class="text-nowrap">
+                            <span th:if="${p.petDetail != null}" class="badge border"
+                                  th:classappend="${p.petDetail.gender.name() == 'MALE' ? 'bg-primary-subtle text-primary' : 'bg-danger-subtle text-danger'}"
+                                  th:text="${p.petDetail.gender.displayName}">Đực</span>
+                            <span th:if="${p.petDetail == null}" class="text-muted">-</span>
+                        </td>
+                        <td class="small" th:if="${p.petDetail != null}" style="min-width: 155px;">
+                            <div class="fw-semibold">
+                                <span th:text="${p.petDetail.species.displayName}">Chó</span> ·
+                                <span th:text="${p.petDetail.breed}">Poodle Tiny</span>
+                            </div>
+                            <div class="text-muted">
+                                <span th:text="${p.petDetail.ageMonths} + ' tháng'">3 tháng</span>
+                                <span th:if="${p.petDetail.color != null}" th:text="' · ' + ${p.petDetail.color}"></span>
+                            </div>
+                        </td>
+                        <td class="small" th:if="${p.petDetail == null}">-</td>
+                        <td class="small" th:if="${p.petDetail != null}" style="min-width: 210px;">
+                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                <span th:if="${p.petDetail.vaccinated}" class="badge bg-success-subtle text-success">Đã tiêm</span>
+                                <span th:unless="${p.petDetail.vaccinated}" class="badge bg-secondary-subtle text-secondary">Chưa tiêm</span>
+                                <span th:if="${p.petDetail.dewormed}" class="badge bg-info-subtle text-dark">Đã tẩy giun</span>
+                            </div>
+                            <div class="text-muted health-note-clamp"
+                                 th:if="${p.petDetail.healthNote != null}"
+                                 th:title="${p.petDetail.healthNote}"
+                                 th:text="${p.petDetail.healthNote}"></div>
+                        </td>
+                        <td class="small" th:if="${p.petDetail == null}">-</td>
+                        <td class="text-nowrap fw-bold text-danger"
+                            th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">8.500.000 đ</td>
+                        <td class="text-nowrap text-center">
+                            <span class="badge"
+                                  th:classappend="${p.stockQuantity > 0 ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}"
+                                  th:text="${p.stockQuantity}">1</span>
+                        </td>
+                        <td class="text-nowrap">
+                            <span class="badge"
+                                  th:classappend="${p.visible ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${p.visible ? 'Hoạt động' : 'Tạm ẩn'}">Hoạt động</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex gap-1 align-items-center">
+                                <!-- Edit -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary js-edit-pet"
+                                        title="Chỉnh sửa thú cưng"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editPetModal"
+                                        th:attr="data-id=${p.id},
+                                                 data-category-id=${p.category.id},
+                                                 data-sku=${p.sku},
+                                                 data-name=${p.name},
+                                                 data-brand=${p.brand ?: ''},
+                                                 data-price=${p.price.longValue()},
+                                                 data-stock=${p.stockQuantity},
+                                                 data-visible=${p.visible},
+                                                 data-image-url=${p.imageUrl ?: ''},
+                                                 data-slug=${p.slug},
+                                                 data-short-desc=${p.shortDescription ?: ''},
+                                                 data-desc=${p.description ?: ''},
+                                                 data-species=${p.petDetail != null ? p.petDetail.species.name() : 'DOG'},
+                                                 data-breed=${p.petDetail != null ? p.petDetail.breed : ''},
+                                                 data-gender=${p.petDetail != null ? p.petDetail.gender.name() : 'MALE'},
+                                                 data-age=${p.petDetail != null ? p.petDetail.ageMonths : 1},
+                                                 data-color=${p.petDetail != null and p.petDetail.color != null ? p.petDetail.color : ''},
+                                                 data-vaccinated=${p.petDetail != null and p.petDetail.vaccinated},
+                                                 data-dewormed=${p.petDetail != null and p.petDetail.dewormed},
+                                                 data-health-note=${p.petDetail != null and p.petDetail.healthNote != null ? p.petDetail.healthNote : ''}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <!-- Deactive / Active -->
+                                <form th:action="@{/admin/pet-listings/{id}/toggle-visible(id=${p.id})}" method="post" class="d-inline">
+                                    <button type="submit"
+                                            class="btn btn-sm"
+                                            th:classappend="${p.visible ? 'btn-outline-warning' : 'btn-outline-success'}"
+                                            th:title="${p.visible ? 'Tạm ẩn thú cưng' : 'Kích hoạt hiển thị'}">
+                                        <i class="bi" th:classappend="${p.visible ? 'bi-eye-slash' : 'bi-eye'}"></i>
+                                    </button>
+                                </form>
+                                <!-- Delete -->
+                                <form th:action="@{/admin/pet-listings/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa thú cưng này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa thú cưng">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </th:block>
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination chuẩn Thymeleaf: chỉ hiển thị khi có nhiều hơn 20 dòng -->
+        <nav th:if="${petPage != null and petPage.totalPages > 1}" aria-label="Phân trang thú cưng" class="mt-3 pt-3 border-top">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="small text-muted">
+                    Hiển thị trang <strong th:text="${petPage.number + 1}">1</strong> /
+                    <strong th:text="${petPage.totalPages}">2</strong>
+                    (Tổng <strong th:text="${petPage.totalElements}">25</strong> bé)
+                </div>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${petPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/pet-listings(page=${petPage.number - 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy}, sortDir=${sortDir})}">Trước</a>
+                    </li>
+                    <th:block th:each="i : ${#numbers.sequence(0, petPage.totalPages - 1)}">
+                        <li class="page-item" th:classappend="${petPage.number == i} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/admin/pet-listings(page=${i}, keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                    </th:block>
+                    <li class="page-item" th:classappend="${petPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/pet-listings(page=${petPage.number + 1}, keyword=${keyword}, categoryId=${selectedCategoryId}, species=${selectedSpecies}, visible=${selectedVisible}, sortBy=${sortBy}, sortDir=${sortDir})}">Sau</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
 
         <div th:if="${#lists.isEmpty(petListings)}" class="alert alert-warning text-center mb-0">
             Không tìm thấy thú cưng nào phù hợp với điều kiện lọc hiện tại.
@@ -584,6 +655,19 @@
                     refreshEditPreview();
                 });
             });
+
+            // Auto-search with 350ms debounce for keyword input
+            const filterForm = document.getElementById('petListingFilterForm');
+            const keywordInput = document.getElementById('petKeywordInput');
+            let searchTimer = null;
+            if (filterForm && keywordInput) {
+                keywordInput.addEventListener('input', function () {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(function () {
+                        filterForm.submit();
+                    }, 350);
+                });
+            }
         })();
     </script>
 </section>

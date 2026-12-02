@@ -81,9 +81,36 @@
                 <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/cart}">
                     <i class="bi bi-cart3 me-1"></i>Giỏ hàng
                 </a>
-                <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-success btn-sm text-nowrap" th:href="@{/account/profile}">
-                    <i class="bi bi-person-circle me-1"></i>Tài khoản
-                </a>
+                <div class="dropdown" sec:authorize="hasRole('CUSTOMER')">
+                    <button type="button"
+                            class="btn btn-outline-success btn-sm dropdown-toggle text-nowrap d-inline-flex align-items-center gap-1"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="principal.displayName">Tài khoản</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-1">
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/account/profile}">
+                                <i class="bi bi-person-circle text-success me-2"></i>Hồ sơ cá nhân
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/customer/orders}">
+                                <i class="bi bi-bag-check text-primary me-2"></i>Lịch sử đơn hàng
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/customer/medical-records}">
+                                <i class="bi bi-journal-medical text-info me-2"></i>Hồ sơ bệnh án
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/customer/appointments}">
+                                <i class="bi bi-calendar2-week text-warning me-2"></i>Lịch hẹn của tôi
+                            </a>
+                        </li>
+                    </ul>
+                </div>
                 <a sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-warning text-dark btn-sm text-nowrap" th:href="@{/account/verify-phone}">
                     <i class="bi bi-shield-check me-1"></i>OTP SĐT
                 </a>
