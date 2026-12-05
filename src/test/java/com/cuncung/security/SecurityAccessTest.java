@@ -212,12 +212,19 @@ class SecurityAccessTest {
                 .andExpect(content().string(containsString("Lịch ca trực cố định hàng tuần")))
                 .andExpect(content().string(containsString("js-quick-timeoff")));
 
-        mockMvc.perform(get("/doctor/bookings/new")
-                        .param("customerId", customer.getId().toString())
+        mockMvc.perform(get("/doctor/appointments")
+                        .param("openBookModal", "true")
                         .with(user(doctorPrincipal)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString(customer.getFullName())))
-                .andExpect(content().string(containsString("slot_0")));
+                .andExpect(content().string(containsString("doctorBookModal")))
+                .andExpect(content().string(containsString("Từ ngày")))
+                .andExpect(content().string(containsString("Đến ngày")));
+
+        mockMvc.perform(get("/doctor/appointments/customers/search")
+                        .param("q", customer.getFullName())
+                        .with(user(doctorPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(customer.getFullName())));
     }
 
     @Test
@@ -268,9 +275,26 @@ class SecurityAccessTest {
         mockMvc.perform(get("/admin/doctors").with(user(adminPrincipal)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ca trực đang áp dụng")))
+                .andExpect(content().string(containsString("Đăng ký lịch")))
                 .andExpect(content().string(containsString("BS. Nguyễn Quang Minh")));
 
-        mockMvc.perform(get("/admin/services").with(user(adminPrincipal)))
+        // Kiểm thử tìm kiếm, lọc chuyên khoa và phân trang biên trên /admin/doctors
+        mockMvc.perform(get("/admin/doctors")
+                        .param("keyword", "Lan")
+                        .param("page", "-1")
+                        .param("size", "6")
+                        .with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("BS. Trần Phương Lan")));
+
+        mockMvc.perform(get("/admin/doctors")
+                        .param("specialization", "Nội khoa & Tiêm phòng chó mèo")
+                        .param("page", "99")
+                        .with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("BS. Nguyễn Quang Minh")));
+
+        mockMvc.perform(get("/admin/appointments").param("tab", "services").with(user(adminPrincipal)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Cấu hình Khu vực Spa Grooming")))
                 .andExpect(content().string(containsString("GROOMING_AREA")));

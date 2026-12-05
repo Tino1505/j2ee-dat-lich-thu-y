@@ -1,225 +1,398 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/admin :: layout('Quản lý Lịch hẹn Khám & Spa', ~{::section})}">
+      th:replace="~{layout/admin :: layout('Quản lý lịch hẹn', ~{::section})}">
 <body>
 <section>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h4 class="fw-bold mb-1">
-                <i class="bi bi-calendar-check text-success me-2"></i><span th:text="#{admin.appointments.title}">Quản lý Toàn bộ Lịch hẹn Khám &amp; Spa Grooming</span>
+                <i class="bi bi-calendar-check text-success me-2"></i>Quản lý lịch hẹn
             </h4>
-            <p class="text-muted small mb-0" th:text="#{admin.appointments.subtitle}">Theo dõi và điều phối cả lịch Khám thú y (theo Bác sĩ) và lịch Spa Grooming (theo công suất khu vực).</p>
+            <p class="text-muted small mb-0" th:text="#{admin.appointments.subtitle}">
+                Theo dõi, lọc lịch Khám bệnh &amp; Dịch vụ Spa và cấu hình bảng giá dịch vụ trong cùng một nơi.
+            </p>
         </div>
-        <a th:href="@{/admin/services}" class="btn btn-outline-success btn-sm rounded-pill px-3">
-            <i class="bi bi-scissors me-1"></i>Cấu hình Dịch vụ &amp; Khu Spa
-        </a>
     </div>
 
-    <!-- 4 Thẻ thống kê điều phối lịch hẹn -->
+    <!-- 1. Phần đầu: Báo cáo số lượng -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
                 <div class="small text-muted">Tổng lịch hẹn</div>
-                <div class="fs-4 fw-bold text-dark" th:text="${totalCount ?: 0}">4</div>
+                <div class="fs-4 fw-bold text-dark" th:text="${totalCount ?: 0}">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
                 <div class="small text-muted">Khám bệnh Thú y</div>
-                <div class="fs-4 fw-bold text-success" th:text="${vetCount ?: 0}">3</div>
+                <div class="fs-4 fw-bold text-success" th:text="${vetCount ?: 0}">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
                 <div class="small text-muted">Spa &amp; Grooming</div>
-                <div class="fs-4 fw-bold" style="color: var(--cc-accent);" th:text="${groomingCount ?: 0}">1</div>
+                <div class="fs-4 fw-bold" style="color: var(--cc-accent);" th:text="${groomingCount ?: 0}">0</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
                 <div class="small text-muted">Chờ xác nhận (PENDING)</div>
-                <div class="fs-4 fw-bold text-warning" th:text="${pendingCount ?: 0}">1</div>
+                <div class="fs-4 fw-bold text-warning" th:text="${pendingCount ?: 0}">0</div>
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
-        <form th:action="@{/admin/appointments}" method="get" class="row g-2 align-items-end">
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Tìm kiếm mã lịch / khách</label>
-                <input type="text" name="keyword" class="form-control form-control-sm"
-                       placeholder="APT-... / Tên khách" th:value="${keyword}">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Bác sĩ phụ trách</label>
-                <select name="doctorId" class="form-select form-select-sm">
-                    <option value="">-- Tất cả bác sĩ --</option>
-                    <option th:each="doc : ${doctors}" th:value="${doc.id}"
-                            th:selected="${selectedDoctorId != null and selectedDoctorId == doc.id}"
-                            th:text="${doc.user.fullName}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Loại dịch vụ</label>
-                <select name="serviceType" class="form-select form-select-sm">
-                    <option value="">-- Tất cả dịch vụ --</option>
-                    <option th:each="t : ${serviceTypes}" th:value="${t.name()}"
-                            th:selected="${selectedType == t}" th:text="${t.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
-                <select name="status" class="form-select form-select-sm">
-                    <option value="">-- Tất cả trạng thái --</option>
-                    <option th:each="s : ${statuses}" th:value="${s.name()}"
-                            th:selected="${selectedStatus == s}" th:text="${s.displayName}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Ngày hẹn</label>
-                <input type="date" name="date" class="form-control form-control-sm" th:value="${selectedDate}">
-            </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-cuncung px-3">
-                    <i class="bi bi-funnel me-1"></i>Lọc
-                </button>
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/appointments}">Xóa</a>
-            </div>
-        </form>
-    </div>
+    <!-- Thanh chuyển Tab gộp: Danh sách lịch hẹn | Cấu hình Dịch vụ & Khu Spa -->
+    <ul class="nav nav-pills gap-2 mb-3">
+        <li class="nav-item">
+            <a class="nav-link rounded-pill px-3 py-1.5 small fw-semibold"
+               th:classappend="${activeTab != 'services'} ? 'active bg-success text-white' : 'bg-white border text-dark'"
+               th:href="@{/admin/appointments(tab='appointments')}">
+                <i class="bi bi-calendar2-week me-1"></i>Danh sách lịch hẹn
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill px-3 py-1.5 small fw-semibold"
+               th:classappend="${activeTab == 'services'} ? 'active bg-success text-white' : 'bg-white border text-dark'"
+               th:href="@{/admin/appointments(tab='services')}">
+                <i class="bi bi-scissors me-1"></i>Cấu hình Dịch vụ &amp; Khu Spa
+            </a>
+        </li>
+    </ul>
 
-    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-        <div th:if="${#lists.isEmpty(appointments)}">
-            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{admin.appointments.empty.title}, #{admin.appointments.empty.desc})}"></div>
+    <!-- ====================================================================
+         TAB 1: DANH SÁCH LỊCH HẸN (Search, Lọc, Cột Phân loại Khám bệnh / Dịch vụ, Phân trang)
+         ==================================================================== -->
+    <div th:if="${activeTab != 'services'}">
+        <!-- 2. Ô Search & Bộ lọc -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+            <form th:action="@{/admin/appointments}" method="get" class="row g-2 align-items-end">
+                <input type="hidden" name="tab" value="appointments">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Tìm mã lịch / khách</label>
+                    <input type="text" name="keyword" class="form-control form-control-sm"
+                           placeholder="APT-... / Tên khách" th:value="${keyword}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Phân loại lịch hẹn</label>
+                    <select name="serviceType" class="form-select form-select-sm">
+                        <option value="">-- Tất cả phân loại --</option>
+                        <option th:each="t : ${serviceTypes}" th:value="${t.name()}"
+                                th:selected="${selectedType == t}"
+                                th:text="${t.name() == 'VET_EXAM' ? 'Khám bệnh' : 'Dịch vụ'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Bác sĩ phụ trách</label>
+                    <select name="doctorId" class="form-select form-select-sm">
+                        <option value="">-- Tất cả bác sĩ --</option>
+                        <option th:each="doc : ${doctors}" th:value="${doc.id}"
+                                th:selected="${selectedDoctorId != null and selectedDoctorId == doc.id}"
+                                th:text="${doc.user.fullName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}"
+                                th:selected="${selectedStatus == s}" th:text="${s.displayName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Ngày hẹn</label>
+                    <input type="date" name="date" class="form-control form-control-sm" th:value="${selectedDate}">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-cuncung px-3">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/appointments}">Xóa</a>
+                </div>
+            </form>
         </div>
 
-        <div th:unless="${#lists.isEmpty(appointments)}" class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
-                <tr>
-                    <th>Mã lịch</th>
-                    <th>
-                        <a class="text-decoration-none text-dark"
-                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='startAt', sortDir=${sortBy == 'startAt' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
-                            Khung giờ
-                            <span th:if="${sortBy == 'startAt'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}">▼</span>
-                        </a>
-                    </th>
-                    <th>Khách hàng &amp; Thú cưng</th>
-                    <th>Dịch vụ &amp; Phân công</th>
-                    <th>
-                        <a class="text-decoration-none text-dark"
-                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='price', sortDir=${sortBy == 'price' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
-                            Phí DV
-                            <span th:if="${sortBy == 'price'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
-                        </a>
-                    </th>
-                    <th>Trạng thái &amp; Bệnh án</th>
-                    <th class="text-end">Cập nhật trạng thái</th>
-                </tr>
-                </thead>
-                <tbody>
-                <th:block th:each="apt : ${appointments}">
+        <!-- 3. Bảng Danh sách Lịch hẹn có cột Phân loại lịch hẹn (Khám bệnh / Dịch vụ) -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div th:if="${#lists.isEmpty(appointments)}">
+                <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{admin.appointments.empty.title}, #{admin.appointments.empty.desc})}"></div>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(appointments)}" class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
                     <tr>
-                        <td class="font-monospace fw-bold small" th:text="${apt.code}">APT-001</td>
-                        <td class="text-nowrap">
-                            <div class="fw-semibold small" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}"></div>
-                            <div class="small text-muted font-monospace"
-                                 th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}"></div>
-                        </td>
-                        <td>
-                            <div class="fw-semibold small" th:text="${apt.customer.fullName ?: apt.customer.email}"></div>
-                            <div class="small text-muted font-monospace" th:text="${apt.customer.phone}"></div>
-                            <div class="small text-dark mt-1">
-                                🐾 <strong th:text="${apt.pet.name}">Milo</strong>
-                                (<span class="text-muted" th:text="${apt.pet.species.displayName}">Chó</span>)
-                            </div>
-                        </td>
-                        <td>
-                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                                <span class="badge rounded-pill"
+                        <th>Mã lịch</th>
+                        <th>Phân loại</th>
+                        <th>
+                            <a class="text-decoration-none text-dark"
+                               th:href="@{/admin/appointments(tab='appointments', status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='startAt', sortDir=${sortBy == 'startAt' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
+                                Khung giờ
+                                <span th:if="${sortBy == 'startAt'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}">▼</span>
+                            </a>
+                        </th>
+                        <th>Khách hàng &amp; Thú cưng</th>
+                        <th>Dịch vụ &amp; Phân công</th>
+                        <th>
+                            <a class="text-decoration-none text-dark"
+                               th:href="@{/admin/appointments(tab='appointments', status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='price', sortDir=${sortBy == 'price' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
+                                Phí DV
+                                <span th:if="${sortBy == 'price'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                            </a>
+                        </th>
+                        <th>Trạng thái &amp; Bệnh án</th>
+                        <th class="text-end">Cập nhật trạng thái</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <th:block th:each="apt : ${appointments}">
+                        <tr>
+                            <td class="font-monospace fw-bold small" th:text="${apt.code}">APT-001</td>
+                            <td class="text-nowrap">
+                                <span class="badge rounded-pill px-2.5 py-1"
                                       th:classappend="${apt.service.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
-                                      th:text="${apt.service.serviceType.displayName}">Khám bệnh</span>
-                                <span class="fw-semibold small" th:text="${apt.service.name}"></span>
+                                      th:text="${apt.service.serviceType.name() == 'VET_EXAM' ? 'Khám bệnh' : 'Dịch vụ'}">
+                                    Khám bệnh
+                                </span>
+                            </td>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold small" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}"></div>
+                                <div class="small text-muted font-monospace"
+                                     th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}"></div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small" th:text="${apt.customer.fullName ?: apt.customer.email}"></div>
+                                <div class="small text-muted font-monospace" th:text="${apt.customer.phone}"></div>
+                                <div class="small text-dark mt-1">
+                                    🐾 <strong th:text="${apt.pet.name}">Milo</strong>
+                                    (<span class="text-muted" th:text="${apt.pet.species.displayName}">Chó</span>)
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small mb-1" th:text="${apt.service.name}">Khám tổng quát</div>
+                                <div class="small text-muted" th:if="${apt.doctor != null}">
+                                    <i class="bi bi-person-badge text-success me-1"></i>Bác sĩ: <strong th:text="${apt.doctor.user.fullName}"></strong>
+                                </div>
+                                <div class="small text-muted" th:if="${apt.resource != null}">
+                                    <i class="bi bi-shop text-warning me-1"></i>Khu vực: <strong th:text="${apt.resource.name}"></strong>
+                                </div>
+                                <div class="small text-muted mt-1" th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}">
+                                    <i class="bi bi-chat-left-quote me-1"></i><span th:text="${apt.customerNote}"></span>
+                                </div>
+                                <div class="small text-danger mt-1" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}">
+                                    <i class="bi bi-info-circle me-1"></i>Hủy: <span th:text="${apt.cancelReason}"></span>
+                                </div>
+                            </td>
+                            <td class="fw-bold text-nowrap small" style="color: var(--cc-accent);"
+                                th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                            <td>
+                                <div>
+                                    <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
+                                </div>
+                                <div class="mt-1" th:if="${apt.medicalRecord != null}">
+                                    <a th:href="@{/admin/medical-records(q=${apt.medicalRecord.code})}"
+                                       class="badge bg-success-subtle text-success border border-success-subtle font-monospace text-decoration-none"
+                                       title="Mở đúng hồ sơ bệnh án này"
+                                       th:text="'#' + ${apt.medicalRecord.code}">#MR-001</a>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 align-items-center">
+                                    <a th:href="@{/admin/appointments/{id}(id=${apt.id})}"
+                                       class="btn btn-sm btn-outline-secondary" title="Xem chi tiết lịch hẹn">
+                                        <i class="bi bi-eye"></i> Chi tiết
+                                    </a>
+                                    <form th:if="${!#lists.isEmpty(allowedStatusesById[apt.id])}"
+                                          th:action="@{/admin/appointments/{id}/status(id=${apt.id})}" method="post"
+                                          class="d-inline-flex gap-1 align-items-center">
+                                        <select name="status" class="form-select form-select-sm" style="width:140px">
+                                            <option th:each="st : ${allowedStatusesById[apt.id]}" th:value="${st.name()}"
+                                                    th:text="${st.displayName}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                    </form>
+                                    <span th:if="${#lists.isEmpty(allowedStatusesById[apt.id])}"
+                                          class="badge bg-light text-muted border small">Đã kết thúc</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </th:block>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Thanh Phân trang phía DB -->
+            <div th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
+                 class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+                <div class="text-muted">
+                    Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
+                    <strong th:text="${appointmentPage.totalPages}">2</strong>
+                    (<span th:text="${appointmentPage.totalElements}">20</span> lịch hẹn)
+                </div>
+                <nav aria-label="Phân trang lịch hẹn quản trị">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/appointments(tab='appointments', status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
+                        </li>
+                        <li class="page-item"
+                            th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+                            th:classappend="${i == appointmentPage.number} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/admin/appointments(tab='appointments', status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/admin/appointments(tab='appointments', status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         TAB 2: CẤU HÌNH DỊCH VỤ & KHU SPA (Gộp trọn vẹn từ /admin/services)
+         ==================================================================== -->
+    <div th:if="${activeTab == 'services'}">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3">Cấu hình Khu vực Spa Grooming</h5>
+                    <div th:each="res : ${resources}">
+                        <form th:action="@{/admin/appointments/resources/{id}(id=${res.id})}" method="post" class="row g-2">
+                            <div class="col-12">
+                                <span class="badge bg-info text-dark font-monospace" th:text="${res.code}">GROOMING_AREA</span>
+                                <strong class="ms-1" th:text="${res.name}">Khu Grooming</strong>
                             </div>
-                            <div class="small text-muted" th:if="${apt.doctor != null}">
-                                <i class="bi bi-person-badge text-success me-1"></i>Bác sĩ: <strong th:text="${apt.doctor.user.fullName}"></strong>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Sức chứa (chỗ) *</label>
+                                <input type="number" name="capacity" min="1" max="10" class="form-control form-control-sm"
+                                       th:value="${res.capacity}" required>
                             </div>
-                            <div class="small text-muted" th:if="${apt.resource != null}">
-                                <i class="bi bi-shop text-warning me-1"></i>Khu vực: <strong th:text="${apt.resource.name}"></strong>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Giờ mở cửa *</label>
+                                <input type="time" name="openTime" class="form-control form-control-sm"
+                                       th:value="${res.openTime}" required>
                             </div>
-                            <div class="small text-muted mt-1" th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}">
-                                <i class="bi bi-chat-left-quote me-1"></i><span th:text="${apt.customerNote}"></span>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Giờ đóng cửa *</label>
+                                <input type="time" name="closeTime" class="form-control form-control-sm"
+                                       th:value="${res.closeTime}" required>
                             </div>
-                            <div class="small text-danger mt-1" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}">
-                                <i class="bi bi-info-circle me-1"></i>Hủy: <span th:text="${apt.cancelReason}"></span>
+                            <div class="col-12 pt-1">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-save me-1"></i>Lưu cấu hình Khu Spa
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3">Thêm Dịch vụ mới</h5>
+                    <form th:action="@{/admin/appointments/services}" method="post" class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Mã DV *</label>
+                            <input type="text" name="code" class="form-control form-control-sm font-monospace"
+                                   placeholder="VET_DENTAL" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Tên dịch vụ *</label>
+                            <input type="text" name="name" class="form-control form-control-sm"
+                                   placeholder="Lấy cao răng siêu âm thú cưng" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Phân loại *</label>
+                            <select name="serviceType" class="form-select form-select-sm" required>
+                                <option th:each="st : ${serviceTypes}" th:value="${st.name()}"
+                                        th:text="${st.name() == 'VET_EXAM' ? 'Khám bệnh' : 'Dịch vụ'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Giá dịch vụ (VND) *</label>
+                            <input type="number" name="price" min="50000" step="10000" value="250000"
+                                   class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Thời lượng (phút) *</label>
+                            <select name="durationMinutes" class="form-select form-select-sm">
+                                <option value="30">30 phút</option>
+                                <option value="60">60 phút</option>
+                                <option value="90">90 phút</option>
+                                <option value="120">120 phút</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-sm btn-success w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm dịch vụ
+                            </button>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="description" class="form-control form-control-sm"
+                                   placeholder="Mô tả quy trình dịch vụ...">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="imageUrl" class="form-control form-control-sm"
+                                   placeholder="Đường dẫn ảnh (tùy chọn)">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Ảnh</th>
+                        <th>Mã DV</th>
+                        <th>Tên dịch vụ</th>
+                        <th>Phân loại</th>
+                        <th>Thời lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sv : ${services}">
+                        <td>
+                            <div class="rounded-3 overflow-hidden border bg-light" style="width: 68px; height: 46px;">
+                                <img th:replace="~{layout/fragments/service-card :: serviceImage(${sv})}">
                             </div>
                         </td>
-                        <td class="fw-bold text-nowrap small" style="color: var(--cc-accent);"
-                            th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                        <td class="font-monospace small fw-semibold" th:text="${sv.code}"></td>
                         <td>
-                            <div>
-                                <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
-                            </div>
-                            <div class="mt-1" th:if="${apt.medicalRecord != null}">
-                                <a th:href="@{/admin/medical-records(q=${apt.medicalRecord.code})}"
-                                   class="badge bg-success-subtle text-success border border-success-subtle font-monospace text-decoration-none"
-                                   title="Mở đúng hồ sơ bệnh án này"
-                                   th:text="'#' + ${apt.medicalRecord.code}">#MR-001</a>
-                            </div>
+                            <div class="fw-bold" th:text="${sv.name}"></div>
+                            <div class="small text-muted" th:text="${sv.description}"></div>
+                        </td>
+                        <td class="text-nowrap">
+                            <span class="badge rounded-pill px-2.5 py-1"
+                                  th:classappend="${sv.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
+                                  th:text="${sv.serviceType.name() == 'VET_EXAM' ? 'Khám bệnh' : 'Dịch vụ'}"></span>
+                        </td>
+                        <td th:text="${sv.durationMinutes} + ' phút'">30 phút</td>
+                        <td class="fw-bold text-success text-nowrap"
+                            th:text="${#numbers.formatDecimal(sv.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"></td>
+                        <td>
+                            <span th:if="${sv.active}" class="badge bg-success">Đang phục vụ</span>
+                            <span th:unless="${sv.active}" class="badge bg-secondary">Tạm ngưng</span>
                         </td>
                         <td class="text-end">
-                            <div class="d-inline-flex gap-1 align-items-center">
-                                <a th:href="@{/admin/appointments/{id}(id=${apt.id})}"
-                                   class="btn btn-sm btn-outline-secondary" title="Xem chi tiết lịch hẹn">
-                                    <i class="bi bi-eye"></i> Chi tiết
-                                </a>
-                                <form th:if="${!#lists.isEmpty(allowedStatusesById[apt.id])}"
-                                      th:action="@{/admin/appointments/{id}/status(id=${apt.id})}" method="post"
-                                      class="d-inline-flex gap-1 align-items-center">
-                                    <select name="status" class="form-select form-select-sm" style="width:140px">
-                                        <option th:each="st : ${allowedStatusesById[apt.id]}" th:value="${st.name()}"
-                                                th:text="${st.displayName}"></option>
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
-                                </form>
-                                <span th:if="${#lists.isEmpty(allowedStatusesById[apt.id])}"
-                                      class="badge bg-light text-muted border small">Đã kết thúc</span>
-                            </div>
+                            <form th:action="@{/admin/appointments/services/{id}/toggle-active(id=${sv.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        th:text="${sv.active ? 'Tạm ngưng' : 'Mở lại'}"></button>
+                            </form>
                         </td>
                     </tr>
-                </th:block>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Thanh Phân trang phía DB -->
-        <div th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
-             class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
-            <div class="text-muted">
-                Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
-                <strong th:text="${appointmentPage.totalPages}">2</strong>
-                (<span th:text="${appointmentPage.totalElements}">20</span> lịch hẹn)
+                    </tbody>
+                </table>
             </div>
-            <nav aria-label="Phân trang lịch hẹn quản trị">
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
-                    </li>
-                    <li class="page-item"
-                        th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
-                        th:classappend="${i == appointmentPage.number} ? 'active'">
-                        <a class="page-link"
-                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
-                           th:text="${i + 1}">1</a>
-                    </li>
-                    <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
-                    </li>
-                </ul>
-            </nav>
         </div>
     </div>
 </section>

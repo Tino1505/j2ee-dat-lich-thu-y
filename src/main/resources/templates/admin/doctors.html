@@ -3,223 +3,412 @@
       th:replace="~{layout/admin :: layout('Quản lý Bác sĩ & Lịch trực', ~{::section})}">
 <body>
 <section>
-    <div class="mb-4">
-        <h4 class="fw-bold mb-1">
-            <i class="bi bi-person-vcard text-success me-2"></i><span th:text="#{admin.doctors.title}">Quản lý Bác sĩ Thú y &amp; Lịch trực</span>
-        </h4>
-        <p class="text-muted small mb-0" th:text="#{admin.doctors.subtitle}">Thêm mới tài khoản Bác sĩ thú y (tự động khởi tạo ca trực Thứ 2 – Thứ 7) và điều chỉnh trạng thái tiếp nhận lịch hẹn.</p>
+    <!-- Header + Nút Thêm Bác sĩ mới (mở Modal) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="bi bi-person-vcard text-success me-2"></i>
+                <span th:text="#{admin.doctors.title}">Quản lý Bác sĩ Thú y &amp; Lịch trực</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fs-6 ms-1"
+                      th:text="${doctorPage.totalElements} + ' bác sĩ'">2 bác sĩ</span>
+            </h4>
+            <p class="text-muted small mb-0" th:text="#{admin.doctors.subtitle}">
+                Quản lý danh sách Bác sĩ thú y, lọc chuyên khoa và đăng ký lịch trực theo từng ngày.
+            </p>
+        </div>
+        <button type="button" class="btn btn-cuncung btn-sm rounded-pill px-3 py-2 shadow-sm"
+                data-bs-toggle="modal" data-bs-target="#createDoctorModal">
+            <i class="bi bi-person-plus-fill me-1"></i>Thêm Bác sĩ mới
+        </button>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-person-plus text-success me-2"></i>Thêm Bác sĩ Thú y mới</h5>
-                <form th:action="@{/admin/doctors}" th:object="${doctorForm}" method="post" novalidate>
-                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
-                        <div class="fw-bold mb-1">
-                            <i class="bi bi-exclamation-octagon-fill me-1"></i>Vui lòng kiểm tra lại thông tin bác sĩ:
+    <!-- Thanh Tìm kiếm, Lọc Chuyên khoa, Trạng thái & Sắp xếp -->
+    <form th:action="@{/admin/doctors}" method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Tìm kiếm bác sĩ</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="keyword" class="form-control"
+                           th:value="${keyword}"
+                           placeholder="Họ tên, email, SĐT, số CCHN...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Chuyên khoa</label>
+                <select name="specialization" class="form-select form-select-sm">
+                    <option value="">-- Tất cả chuyên khoa --</option>
+                    <option th:each="sp : ${specialties}"
+                            th:value="${sp}"
+                            th:selected="${selectedSpecialization == sp}"
+                            th:text="${sp}">Nội khoa</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="all" th:selected="${selectedStatus == 'all'}">Tất cả</option>
+                    <option value="accepting" th:selected="${selectedStatus == 'accepting'}">Đang nhận lịch</option>
+                    <option value="paused" th:selected="${selectedStatus == 'paused'}">Tạm ngưng</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2 align-items-end">
+                <div class="flex-grow-1">
+                    <label class="form-label small fw-semibold mb-1">Sắp xếp</label>
+                    <select name="sortBy" class="form-select form-select-sm">
+                        <option value="id" th:selected="${sortBy == 'id'}">Mặc định</option>
+                        <option value="fullName" th:selected="${sortBy == 'fullName'}">Tên bác sĩ (A–Z)</option>
+                        <option value="experience" th:selected="${sortBy == 'experience'}">Kinh nghiệm</option>
+                        <option value="specialization" th:selected="${sortBy == 'specialization'}">Chuyên khoa</option>
+                    </select>
+                    <input type="hidden" name="sortDir" th:value="${sortBy == 'experience' ? 'desc' : 'asc'}">
+                </div>
+                <button type="submit" class="btn btn-cuncung btn-sm px-3 text-nowrap">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a th:if="${!#strings.isEmpty(keyword) or !#strings.isEmpty(selectedSpecialization) or selectedStatus != 'all'}"
+                   th:href="@{/admin/doctors}"
+                   class="btn btn-outline-secondary btn-sm text-nowrap" title="Xóa bộ lọc">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Danh sách Bác sĩ Thú y (Full-width) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div th:if="${#lists.isEmpty(doctors)}">
+            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-person-x', #{admin.doctors.empty.title}, #{admin.doctors.empty.desc})}"></div>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(doctors)}" class="vstack gap-3">
+            <th:block th:each="doc : ${doctors}">
+                <div class="border rounded-4 p-3 bg-white">
+                    <!-- Hàng thông tin bác sĩ + các nút hành động -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold flex-shrink-0 border border-success-subtle"
+                                 style="width: 48px; height: 48px; font-size: 1.15rem;">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </div>
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <h6 class="fw-bold mb-0 fs-6" th:text="${doc.user.fullName}">BS. Nguyễn Quang Minh</h6>
+                                    <span class="badge rounded-pill"
+                                          th:classappend="${doc.acceptingAppointments ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-muted'}"
+                                          th:text="${doc.acceptingAppointments ? 'Đang nhận lịch' : 'Tạm ngưng'}">Đang nhận lịch</span>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill"
+                                          th:text="${doc.specialization}">Nội khoa</span>
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-envelope me-1"></i><span th:text="${doc.user.email}"></span>
+                                    <span class="mx-1">·</span>
+                                    <i class="bi bi-telephone me-1"></i><span class="font-monospace" th:text="${doc.user.phone}"></span>
+                                    <span class="mx-1">·</span>
+                                    CCHN: <code th:text="${doc.licenseNumber}"></code>
+                                    <span class="mx-1">·</span>
+                                    <strong class="text-dark" th:text="${doc.yearsOfExperience} + ' năm kinh nghiệm'">8 năm kinh nghiệm</strong>
+                                </div>
+                                <div class="small text-secondary mt-1" th:if="${doc.bio != null and !#strings.isEmpty(doc.bio)}"
+                                     th:text="${doc.bio}">Giới thiệu chuyên môn</div>
+                            </div>
                         </div>
-                        <ul class="mb-0 ps-3">
-                            <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
-                        </ul>
-                    </div>
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Họ và tên Bác sĩ *</label>
-                            <input type="text" th:field="*{fullName}" class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
-                                   placeholder="VD: BS. Phạm Quốc Bảo" required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Email đăng nhập *</label>
-                            <input type="email" th:field="*{email}" class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
-                                   placeholder="bs.bao@cuncung.vn" required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Số điện thoại *</label>
-                            <input type="text" th:field="*{phone}" class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
-                                   placeholder="0909123456" required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Mật khẩu khởi tạo *</label>
-                            <input type="text" th:field="*{password}" class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
-                                   required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Số chứng chỉ hành nghề *</label>
-                            <input type="text" th:field="*{licenseNumber}" class="form-control form-control-sm font-monospace"
-                                   th:classappend="${#fields.hasErrors('licenseNumber')} ? 'is-invalid'"
-                                   placeholder="CCHN-TY-2024-099" required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></div>
-                        </div>
-                        <div class="col-md-8">
-                            <label class="form-label small fw-semibold">Chuyên khoa *</label>
-                            <input type="text" th:field="*{specialization}" class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('specialization')} ? 'is-invalid'"
-                                   placeholder="Nội khoa &amp; Chẩn đoán hình ảnh" required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Kinh nghiệm (năm)</label>
-                            <input type="number" th:field="*{yearsOfExperience}" min="0" max="50"
-                                   class="form-control form-control-sm"
-                                   th:classappend="${#fields.hasErrors('yearsOfExperience')} ? 'is-invalid'"
-                                   required>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('yearsOfExperience')}" th:errors="*{yearsOfExperience}"></div>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Giới thiệu chuyên môn</label>
-                            <textarea th:field="*{bio}" rows="2" class="form-control form-control-sm"
-                                      th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"
-                                      placeholder="Tóm tắt kinh nghiệm điều trị..."></textarea>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-success btn-sm w-100 py-2">
-                                <i class="bi bi-check2-circle me-1"></i>Tạo tài khoản Bác sĩ &amp; Ca trực mặc định
+
+                        <div class="d-flex flex-wrap gap-1.5 flex-shrink-0">
+                            <!-- Nút Đăng ký lịch -> mở Modal chọn lịch trực -->
+                            <button type="button"
+                                    class="btn btn-sm btn-success rounded-pill px-3 js-open-schedule-modal"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#registerScheduleModal"
+                                    th:attr="data-doctor-id=${doc.id},data-doctor-name=${doc.user.fullName}">
+                                <i class="bi bi-calendar-plus me-1"></i>Đăng ký lịch
                             </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5"
+                                    data-bs-toggle="collapse"
+                                    th:attr="data-bs-target='#editDocBox-' + ${doc.id}">
+                                <i class="bi bi-pencil-square me-1"></i>Sửa
+                            </button>
+                            <form th:action="@{/admin/doctors/{id}/toggle-accepting(id=${doc.id})}" method="post"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái tiếp nhận lịch khám của bác sĩ này?');">
+                                <button type="submit" class="btn btn-sm rounded-pill px-2.5"
+                                        th:classappend="${doc.acceptingAppointments ? 'btn-outline-warning text-dark' : 'btn-outline-success'}"
+                                        th:text="${doc.acceptingAppointments ? 'Tạm dừng' : 'Mở lại'}"></button>
+                            </form>
                         </div>
+                    </div>
+
+                    <!-- Form chỉnh sửa nhanh thông tin bác sĩ (Collapse) -->
+                    <div class="collapse mb-3" th:id="'editDocBox-' + ${doc.id}">
+                        <form th:action="@{/admin/doctors/{id}/update(id=${doc.id})}" method="post"
+                              class="p-3 rounded-3 border bg-light small">
+                            <div class="fw-bold text-primary mb-2">
+                                <i class="bi bi-pencil-square me-1"></i>Chỉnh sửa thông tin Bác sĩ
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">Họ và tên *</label>
+                                    <input type="text" name="fullName" class="form-control form-control-sm"
+                                           th:value="${doc.user.fullName}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Số điện thoại *</label>
+                                    <input type="text" name="phone" class="form-control form-control-sm"
+                                           th:value="${doc.user.phone}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small mb-0">Kinh nghiệm (năm) *</label>
+                                    <input type="number" name="yearsOfExperience" min="0" max="50"
+                                           class="form-control form-control-sm" th:value="${doc.yearsOfExperience}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Chuyên khoa *</label>
+                                    <input type="text" name="specialization" class="form-control form-control-sm"
+                                           th:value="${doc.specialization}" required>
+                                </div>
+                                <div class="col-md-10">
+                                    <label class="form-label small mb-0">Giới thiệu chuyên môn</label>
+                                    <input type="text" name="bio" class="form-control form-control-sm"
+                                           th:value="${doc.bio}">
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-sm btn-success w-100">
+                                        <i class="bi bi-check2 me-1"></i>Lưu
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Lịch ca trực của bác sĩ nhóm rõ theo từng ngày & từ giờ đến giờ -->
+                    <div class="p-3 rounded-3" style="background-color: #f8fbf9; border: 1px solid #e4efe8;">
+                        <div class="small fw-semibold text-success mb-2">
+                            <i class="bi bi-calendar-week me-1"></i>Ca trực đang áp dụng (theo ngày · từ giờ đến giờ):
+                        </div>
+                        <div th:if="${schedulesByDoctorAndDay[doc.id] == null or schedulesByDoctorAndDay[doc.id].isEmpty()}"
+                             class="small text-muted fst-italic">
+                            Chưa có ca trực nào được đăng ký. Bấm nút <strong>Đăng ký lịch</strong> để thêm ca trực.
+                        </div>
+                        <div th:if="${schedulesByDoctorAndDay[doc.id] != null and !schedulesByDoctorAndDay[doc.id].isEmpty()}"
+                             class="row g-2">
+                            <div class="col-sm-6 col-md-4 col-xl-3"
+                                 th:each="dayEntry : ${dayNames}"
+                                 th:if="${schedulesByDoctorAndDay[doc.id][dayEntry.key] != null}">
+                                <div class="p-2 px-2.5 rounded-3 bg-white border h-100">
+                                    <div class="small fw-bold text-dark mb-1" th:text="${dayEntry.value}">Thứ Hai</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span th:each="sc : ${schedulesByDoctorAndDay[doc.id][dayEntry.key]}"
+                                              class="badge bg-success-subtle text-success border border-success-subtle font-monospace fw-semibold"
+                                              th:text="${#temporals.format(sc.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(sc.endTime, 'HH:mm')}">
+                                            08:00 – 12:00
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+
+        <!-- Thanh phân trang chuẩn Spring Data JPA Page<DoctorProfile> -->
+        <div th:if="${doctorPage.totalElements > 0}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
+            <div class="small text-muted">
+                Trang <strong th:text="${doctorPage.number + 1}">1</strong> / <strong th:text="${doctorPage.totalPages}">1</strong>
+                · Tổng <strong th:text="${doctorPage.totalElements}">2</strong> bác sĩ
+            </div>
+
+            <nav th:if="${doctorPage.totalPages > 1}" aria-label="Phân trang danh sách bác sĩ">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${doctorPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/doctors(page=${doctorPage.number - 1}, size=${pageSize}, keyword=${keyword}, specialization=${selectedSpecialization}, status=${selectedStatus}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                            Trước
+                        </a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, doctorPage.totalPages - 1)}"
+                        th:classappend="${i == doctorPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/doctors(page=${i}, size=${pageSize}, keyword=${keyword}, specialization=${selectedSpecialization}, status=${selectedStatus}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${doctorPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/doctors(page=${doctorPage.number + 1}, size=${pageSize}, keyword=${keyword}, specialization=${selectedSpecialization}, status=${selectedStatus}, sortBy=${sortBy}, sortDir=${sortDir})}">
+                            Sau
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 1: ĐĂNG KÝ LỊCH TRỰC CHO BÁC SĨ
+         ==================================================================== -->
+    <div class="modal fade" id="registerScheduleModal" tabindex="-1" aria-labelledby="registerScheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="registerScheduleModalLabel">
+                        <i class="bi bi-calendar-plus text-success me-2"></i>Đăng ký lịch trực Bác sĩ
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <form id="registerScheduleForm" th:action="@{/admin/doctors/0/schedules}" method="post">
+                    <div class="modal-body">
+                        <div class="p-2.5 px-3 rounded-3 bg-light border small mb-3">
+                            Bác sĩ: <strong class="text-success" id="scheduleModalDoctorName">BS. Nguyễn Quang Minh</strong>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="scheduleDayOfWeek" class="form-label small fw-semibold">Ngày trong tuần <span class="text-danger">*</span></label>
+                                <select id="scheduleDayOfWeek" name="dayOfWeek" class="form-select" required>
+                                    <option th:each="entry : ${dayNames}" th:value="${entry.key}" th:text="${entry.value}">Thứ Hai</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label for="scheduleStartTime" class="form-label small fw-semibold">Từ giờ <span class="text-danger">*</span></label>
+                                <input type="time" id="scheduleStartTime" name="startTime" value="08:00" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label for="scheduleEndTime" class="form-label small fw-semibold">Đến giờ <span class="text-danger">*</span></label>
+                                <input type="time" id="scheduleEndTime" name="endTime" value="12:00" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-cuncung btn-sm rounded-pill px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Lưu lịch trực
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
+    </div>
 
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h5 class="fw-bold mb-3">Danh sách Bác sĩ Thú y hiện có</h5>
-                <div th:if="${#lists.isEmpty(doctors)}">
-                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-person-x', #{admin.doctors.empty.title}, #{admin.doctors.empty.desc})}"></div>
+    <!-- ====================================================================
+         MODAL 2: THÊM BÁC SĨ THÚ Y MỚI (Kèm Bean Validation th:errors)
+         ==================================================================== -->
+    <div class="modal fade" id="createDoctorModal" tabindex="-1" aria-labelledby="createDoctorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="createDoctorModalLabel">
+                        <i class="bi bi-person-plus text-success me-2"></i>Thêm Bác sĩ Thú y mới
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
-                <div th:unless="${#lists.isEmpty(doctors)}" class="vstack gap-3">
-                    <th:block th:each="doc : ${doctors}">
-                        <div class="border rounded-4 p-3">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold flex-shrink-0 border border-success-subtle"
-                                     style="width: 48px; height: 48px; font-size: 1.15rem;">
-                                    <i class="bi bi-person-badge-fill"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <h6 class="fw-bold mb-0" th:text="${doc.user.fullName}">BS. Nguyễn Quang Minh</h6>
-                                        <span class="badge rounded-pill"
-                                              th:classappend="${doc.acceptingAppointments ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-muted'}"
-                                              th:text="${doc.acceptingAppointments ? 'Đang nhận lịch' : 'Tạm ngưng'}">Đang nhận lịch</span>
-                                    </div>
-                                    <div class="small text-muted">
-                                        <span th:text="${doc.user.email}"></span> ·
-                                        <span class="font-monospace" th:text="${doc.user.phone}"></span> ·
-                                        CCHN: <code th:text="${doc.licenseNumber}"></code>
-                                    </div>
-                                </div>
+                <form th:action="@{/admin/doctors}" th:object="${doctorForm}" method="post" novalidate>
+                    <div class="modal-body">
+                        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
+                            <div class="fw-bold mb-1">
+                                <i class="bi bi-exclamation-octagon-fill me-1"></i>Vui lòng kiểm tra lại thông tin bác sĩ:
                             </div>
-                            <div class="d-flex gap-1">
-                                <button type="button" class="btn btn-sm btn-outline-primary"
-                                        data-bs-toggle="collapse"
-                                        th:attr="data-bs-target='#editDocBox-' + ${doc.id}">
-                                    <i class="bi bi-pencil-square me-1"></i>Sửa
-                                </button>
-                                <form th:action="@{/admin/doctors/{id}/toggle-accepting(id=${doc.id})}" method="post"
-                                      onsubmit="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái tiếp nhận lịch khám của bác sĩ này?');">
-                                    <button type="submit" class="btn btn-sm"
-                                            th:classappend="${doc.acceptingAppointments ? 'btn-outline-warning text-dark' : 'btn-outline-success'}"
-                                            th:text="${doc.acceptingAppointments ? 'Tạm dừng nhận lịch' : 'Mở lại nhận lịch'}"></button>
-                                </form>
+                            <ul class="mb-0 ps-3">
+                                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
+                            </ul>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Họ và tên Bác sĩ *</label>
+                                <input type="text" th:field="*{fullName}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                                       placeholder="VD: BS. Phạm Quốc Bảo" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email đăng nhập *</label>
+                                <input type="email" th:field="*{email}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                       placeholder="bs.bao@cuncung.vn" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Số điện thoại *</label>
+                                <input type="text" th:field="*{phone}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                       placeholder="0909123456" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mật khẩu khởi tạo *</label>
+                                <input type="text" th:field="*{password}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Số chứng chỉ hành nghề *</label>
+                                <input type="text" th:field="*{licenseNumber}" class="form-control form-control-sm font-monospace"
+                                       th:classappend="${#fields.hasErrors('licenseNumber')} ? 'is-invalid'"
+                                       placeholder="CCHN-TY-2024-099" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">Chuyên khoa *</label>
+                                <input type="text" th:field="*{specialization}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('specialization')} ? 'is-invalid'"
+                                       placeholder="Nội khoa &amp; Chẩn đoán hình ảnh" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Kinh nghiệm (năm)</label>
+                                <input type="number" th:field="*{yearsOfExperience}" min="0" max="50"
+                                       class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('yearsOfExperience')} ? 'is-invalid'"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('yearsOfExperience')}" th:errors="*{yearsOfExperience}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Giới thiệu chuyên môn</label>
+                                <textarea th:field="*{bio}" rows="2" class="form-control form-control-sm"
+                                          th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"
+                                          placeholder="Tóm tắt kinh nghiệm điều trị..."></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
                             </div>
                         </div>
-
-                        <!-- Form chỉnh sửa nhanh thông tin bác sĩ (UI-16) -->
-                        <div class="collapse mb-2" th:id="'editDocBox-' + ${doc.id}">
-                            <form th:action="@{/admin/doctors/{id}/update(id=${doc.id})}" method="post"
-                                  class="p-3 rounded-3 border bg-light small">
-                                <div class="fw-bold text-primary mb-2">
-                                    <i class="bi bi-pencil-square me-1"></i>Chỉnh sửa thông tin Bác sĩ
-                                </div>
-                                <div class="row g-2">
-                                    <div class="col-md-5">
-                                        <label class="form-label small mb-0">Họ và tên *</label>
-                                        <input type="text" name="fullName" class="form-control form-control-sm"
-                                               th:value="${doc.user.fullName}" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small mb-0">Số điện thoại *</label>
-                                        <input type="text" name="phone" class="form-control form-control-sm"
-                                               th:value="${doc.user.phone}" required>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label small mb-0">Kinh nghiệm (năm) *</label>
-                                        <input type="number" name="yearsOfExperience" min="0" max="50"
-                                               class="form-control form-control-sm" th:value="${doc.yearsOfExperience}" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small mb-0">Chuyên khoa *</label>
-                                        <input type="text" name="specialization" class="form-control form-control-sm"
-                                               th:value="${doc.specialization}" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small mb-0">Giới thiệu chuyên môn</label>
-                                        <input type="text" name="bio" class="form-control form-control-sm"
-                                               th:value="${doc.bio}">
-                                    </div>
-                                    <div class="col-12 text-end mt-2">
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            <i class="bi bi-check2 me-1"></i>Lưu thay đổi
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="small mb-2">
-                            <strong>Chuyên khoa:</strong> <span th:text="${doc.specialization}"></span>
-                            (<span th:text="${doc.yearsOfExperience} + ' năm kinh nghiệm'"></span>)
-                        </div>
-                        <div class="mb-2">
-                            <div class="small fw-semibold text-muted mb-1">
-                                <i class="bi bi-calendar-week text-success me-1"></i>Ca trực đang áp dụng:
-                            </div>
-                            <div class="d-flex flex-wrap gap-1">
-                                <span th:each="sc : ${schedules}"
-                                      th:if="${sc.doctor.id == doc.id and sc.active}"
-                                      class="badge bg-light text-dark border font-monospace">
-                                    <span th:text="${dayNames[sc.dayOfWeek]}">Thứ Hai</span>:
-                                    <span th:text="${#temporals.format(sc.startTime, 'HH:mm')} + '–' + ${#temporals.format(sc.endTime, 'HH:mm')}">08:00–12:00</span>
-                                </span>
-                            </div>
-                        </div>
-                        <form th:action="@{/admin/doctors/{id}/schedules(id=${doc.id})}" method="post"
-                              class="row g-2 align-items-end bg-light p-2 rounded-3">
-                            <div class="col-4">
-                                <label class="form-label small mb-0">Thêm ca trực thứ</label>
-                                <select name="dayOfWeek" class="form-select form-select-sm">
-                                    <option th:each="entry : ${dayNames}" th:value="${entry.key}" th:text="${entry.value}"></option>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <label class="form-label small mb-0">Từ giờ</label>
-                                <input type="time" name="startTime" value="08:00" class="form-control form-control-sm" required>
-                            </div>
-                            <div class="col-3">
-                                <label class="form-label small mb-0">Đến giờ</label>
-                                <input type="time" name="endTime" value="12:00" class="form-control form-control-sm" required>
-                            </div>
-                            <div class="col-2">
-                                <button type="submit" class="btn btn-sm btn-primary w-100">+ Ca</button>
-                            </div>
-                        </form>
-                        </div>
-                    </th:block>
-                </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-cuncung btn-sm rounded-pill px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Tạo tài khoản Bác sĩ &amp; Ca trực mặc định
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            const scheduleForm = document.getElementById("registerScheduleForm");
+            const scheduleDoctorName = document.getElementById("scheduleModalDoctorName");
+
+            document.querySelectorAll(".js-open-schedule-modal").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const docId = btn.dataset.doctorId;
+                    const docName = btn.dataset.doctorName;
+                    if (scheduleForm && docId) {
+                        scheduleForm.action = `/admin/doctors/${docId}/schedules`;
+                    }
+                    if (scheduleDoctorName && docName) {
+                        scheduleDoctorName.textContent = docName;
+                    }
+                });
+            });
+
+            const openCreateModal = /*[[${openCreateModal != null and openCreateModal}]]*/ false;
+            if (openCreateModal) {
+                const modalEl = document.getElementById("createDoctorModal");
+                if (modalEl && window.bootstrap) {
+                    new bootstrap.Modal(modalEl).show();
+                }
+            }
+        });
+    </script>
 </section>
 </body>
 </html>
-

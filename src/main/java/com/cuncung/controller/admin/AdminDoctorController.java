@@ -3,15 +3,19 @@ package com.cuncung.controller.admin;
 import com.cuncung.dto.request.DoctorCreateRequest;
 import com.cuncung.dto.request.DoctorScheduleRequest;
 import com.cuncung.entity.DoctorProfile;
+import com.cuncung.entity.DoctorSchedule;
 import com.cuncung.exception.BusinessException;
 import com.cuncung.service.DoctorManagementService;
 import com.cuncung.service.DoctorManagementService.ToggleAcceptingResult;
 import com.cuncung.service.DoctorScheduleService;
 import jakarta.validation.Valid;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -25,7 +29,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Controller quản lý Đội ngũ Bác sĩ thú y & Ca trực (/admin/doctors).
- * Toàn bộ nghiệp vụ tạo/cập nhật bác sĩ được xử lý ở tầng DoctorManagementService.
+ * Hỗ trợ tìm kiếm, lọc theo chuyên khoa/trạng thái, sắp xếp, phân trang DB-level
+ * và đăng ký lịch trực qua Modal.
  */
 @Controller
 @RequestMapping("/admin/doctors")
@@ -48,11 +53,20 @@ public class AdminDoctorController {
     private final DoctorScheduleService doctorScheduleService;
 
     @GetMapping
-    public String listDoctors(Model model) {
+    public String listDoctors(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String specialization,
+            @RequestParam(required = false, defaultValue = "all") String status,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "6") int size,
+            Model model) {
+
         if (!model.containsAttribute("doctorForm")) {
             model.addAttribute("doctorForm", new DoctorCreateRequest());
         }
-        populateListModel(model);
+        populateListModel(model, keyword, specialization, status, sortBy, sortDir, page, size);
         return "admin/doctors";
     }
 
@@ -64,7 +78,8 @@ public class AdminDoctorController {
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            populateListModel(model);
+            model.addAttribute("openCreateModal", true);
+            populateListModel(model, null, null, "all", "id", "asc", 0, 6);
             return "admin/doctors";
         }
 
@@ -77,7 +92,8 @@ public class AdminDoctorController {
             return "redirect:/admin/doctors";
         } catch (BusinessException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
-            populateListModel(model);
+            model.addAttribute("openCreateModal", true);
+            populateListModel(model, null, null, "all", "id", "asc", 0, 6);
             return "admin/doctors";
         }
     }
@@ -139,16 +155,50 @@ public class AdminDoctorController {
 
         try {
             doctorScheduleService.addSchedule(id, request);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm ca trực mới cho bác sĩ.");
+            redirectAttributes.addFlashAttribute("successMessage", "Đã đăng ký ca trực mới cho bác sĩ.");
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/admin/doctors";
     }
 
-    private void populateListModel(Model model) {
-        model.addAttribute("doctors", doctorManagementService.listAllDoctors());
+    private void populateListModel(
+            Model model,
+            String keyword,
+            String specialization,
+            String status,
+            String sortBy,
+            String sortDir,
+            int page,
+            int size) {
+
+        Page<DoctorProfile> doctorPage = doctorManagementService.searchDoctors(
+                keyword, specialization, status, sortBy, sortDir, page, size);
+        List<DoctorSchedule> allSchedules = doctorManagementService.listAllSchedules();
+
+        // Nhóm ca trực đang hoạt động theo doctorId -> dayOfWeek (1..7) -> List<DoctorSchedule>
+        Map<Long, Map<Integer, List<DoctorSchedule>>> schedulesByDoctorAndDay = new LinkedHashMap<>();
+        for (DoctorSchedule sc : allSchedules) {
+            if (!sc.isActive() || sc.getDoctor() == null) {
+                continue;
+            }
+            schedulesByDoctorAndDay
+                    .computeIfAbsent(sc.getDoctor().getId(), k -> new LinkedHashMap<>())
+                    .computeIfAbsent(sc.getDayOfWeek(), k -> new ArrayList<>())
+                    .add(sc);
+        }
+
+        model.addAttribute("doctorPage", doctorPage);
+        model.addAttribute("doctors", doctorPage.getContent());
+        model.addAttribute("specialties", doctorManagementService.listSpecializations());
         model.addAttribute("dayNames", DAY_NAMES);
-        model.addAttribute("schedules", doctorManagementService.listAllSchedules());
+        model.addAttribute("schedules", allSchedules);
+        model.addAttribute("schedulesByDoctorAndDay", schedulesByDoctorAndDay);
+        model.addAttribute("keyword", keyword != null ? keyword.trim() : "");
+        model.addAttribute("selectedSpecialization", specialization != null ? specialization.trim() : "");
+        model.addAttribute("selectedStatus", status != null ? status : "all");
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("pageSize", doctorPage.getSize());
     }
 }

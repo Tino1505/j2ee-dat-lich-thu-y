@@ -18,7 +18,12 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,9 +43,65 @@ public class DoctorManagementService {
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
+    private static final int DEFAULT_PAGE_SIZE = 6;
+    private static final int MAX_PAGE_SIZE = 50;
+
+    private static final Map<String, String> SORT_WHITELIST = Map.of(
+            "id", "id",
+            "fullName", "user.fullName",
+            "experience", "yearsOfExperience",
+            "specialization", "specialization"
+    );
+
     @Transactional(readOnly = true)
     public List<DoctorProfile> listAllDoctors() {
         return doctorProfileRepository.findAllByOrderByIdAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> listSpecializations() {
+        return doctorProfileRepository.findDistinctSpecializations();
+    }
+
+    /**
+     * Tìm kiếm, lọc chuyên khoa/trạng thái, sắp xếp và phân trang DB-level cho danh sách Bác sĩ.
+     */
+    @Transactional(readOnly = true)
+    public Page<DoctorProfile> searchDoctors(
+            String keyword,
+            String specialization,
+            String status,
+            String sortBy,
+            String sortDir,
+            int page,
+            int size) {
+
+        String normalizedKeyword = keyword != null && !keyword.isBlank() ? keyword.trim() : null;
+        String normalizedSpec = specialization != null && !specialization.isBlank() ? specialization.trim() : null;
+        Boolean accepting = null;
+        if ("accepting".equalsIgnoreCase(status)) {
+            accepting = Boolean.TRUE;
+        } else if ("paused".equalsIgnoreCase(status)) {
+            accepting = Boolean.FALSE;
+        }
+
+        int safePage = Math.max(page, 0);
+        int safeSize = size <= 0 ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
+        String sortProp = SORT_WHITELIST.getOrDefault(sortBy != null ? sortBy : "id", "id");
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDir) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort sort = "id".equals(sortProp)
+                ? Sort.by(direction, "id")
+                : Sort.by(direction, sortProp).and(Sort.by(Sort.Direction.ASC, "id"));
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+        Page<DoctorProfile> result = doctorProfileRepository.searchDoctors(
+                normalizedKeyword, normalizedSpec, accepting, pageable);
+
+        if (result.getTotalPages() > 0 && safePage >= result.getTotalPages()) {
+            Pageable clamped = PageRequest.of(result.getTotalPages() - 1, safeSize, sort);
+            return doctorProfileRepository.searchDoctors(normalizedKeyword, normalizedSpec, accepting, clamped);
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

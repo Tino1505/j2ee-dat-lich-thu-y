@@ -67,6 +67,31 @@ public class GuestBookingService {
         return appointmentService.bookForResolvedCustomer(guestUser, bookingReq);
     }
 
+    /**
+     * Bác sĩ tạo mới khách hàng (nếu chưa tồn tại) + thú cưng và đặt lịch giúp khách (trạng thái CONFIRMED).
+     */
+    @Transactional
+    public Appointment bookByStaffForNewCustomer(Long staffUserId, Long doctorId, GuestBookingRequest request) {
+        String email = request.getGuestEmail().trim().toLowerCase();
+        String phone = request.getGuestPhone().trim();
+        String fullName = request.getGuestFullName().trim();
+
+        User customer = resolveOrCreateGuestUser(fullName, phone, email);
+        Pet pet = resolveOrCreateGuestPet(customer, request);
+
+        BookingRequest bookingReq = new BookingRequest();
+        bookingReq.setPetId(pet.getId());
+        bookingReq.setServiceId(request.getServiceId());
+        bookingReq.setDoctorId(doctorId);
+        bookingReq.setBookingDate(request.getBookingDate());
+        bookingReq.setStartTime(request.getStartTime());
+        bookingReq.setCustomerNote(request.getCustomerNote() != null && !request.getCustomerNote().isBlank()
+                ? request.getCustomerNote().trim()
+                : null);
+
+        return appointmentService.bookByStaffForCustomer(staffUserId, customer.getId(), bookingReq);
+    }
+
     private User resolveOrCreateGuestUser(String fullName, String phone, String email) {
         Optional<User> byEmail = userRepository.findByEmailIgnoreCase(email);
         if (byEmail.isPresent()) {

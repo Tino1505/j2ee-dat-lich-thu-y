@@ -3,74 +3,73 @@
       th:replace="~{layout/doctor :: layout('Lịch khám được phân công', ~{::section})}">
 <body>
 <section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
-        <div>
-            <h4 class="fw-bold mb-1">
-                <i class="bi bi-calendar2-check text-success me-2"></i><span th:text="#{doctor.appointments.title}">Quản lý Lịch khám được phân công</span>
-            </h4>
-            <p class="text-muted small mb-0" th:text="#{doctor.appointments.subtitle}">
-                Xem chi tiết, xác nhận lịch hẹn mới, đánh dấu vắng mặt hoặc lập hồ sơ bệnh án cho thú cưng.
-            </p>
-        </div>
-        <a class="btn btn-cuncung btn-sm rounded-pill px-3" th:href="@{/doctor/bookings/new}">
-            <i class="bi bi-telephone-plus me-1"></i>Đặt lịch giúp khách gọi điện
-        </a>
+    <!-- Header gọn sạch (đã bỏ dòng mô tả thừa) + Nút Đặt lịch giúp khách mở Modal -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-calendar2-check text-success me-2"></i><span th:text="#{doctor.appointments.title}">Quản lý Lịch khám được phân công</span>
+        </h4>
+        <button type="button" class="btn btn-cuncung btn-sm rounded-pill px-3 py-2 shadow-sm"
+                data-bs-toggle="modal" data-bs-target="#doctorBookModal">
+            <i class="bi bi-telephone-plus me-1"></i>Đặt lịch giúp khách
+        </button>
     </div>
 
-    <!-- Thanh Nút lọc nhanh 1-click (Tất cả / Lịch khám hôm nay / Chờ xác nhận / Sắp khám) -->
+    <!-- Thanh Nút lọc nhanh (đã bỏ nút Tất cả) -->
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <a th:href="@{/doctor/appointments}"
+        <a th:href="@{/doctor/appointments(fromDate=${today}, toDate=${today})}"
            class="btn btn-sm rounded-pill px-3"
-           th:classappend="${selectedStatus == null and selectedDate == null ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
-            Tất cả (<span th:text="${totalCount ?: 0}">0</span>)
-        </a>
-        <a th:href="@{/doctor/appointments(date=${today})}"
-           class="btn btn-sm rounded-pill px-3"
-           th:classappend="${selectedDate != null and selectedDate == today ? 'btn-cuncung' : 'btn-outline-success bg-white'}">
+           th:classappend="${fromDate != null and toDate != null and fromDate == today and toDate == today and selectedStatus == null ? 'btn-cuncung' : 'btn-outline-success bg-white'}">
             <i class="bi bi-calendar2-day me-1"></i>Lịch khám hôm nay (<span th:text="${todayCount ?: 0}">0</span>)
         </a>
-        <a th:href="@{/doctor/appointments(status='PENDING')}"
+        <a th:href="@{/doctor/appointments(status='PENDING', allDates=true)}"
            class="btn btn-sm rounded-pill px-3"
            th:classappend="${selectedStatus != null and selectedStatus.name() == 'PENDING' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
             <i class="bi bi-hourglass-split me-1"></i>Chờ xác nhận (<span th:text="${pendingCount ?: 0}">0</span>)
         </a>
-        <a th:href="@{/doctor/appointments(status='CONFIRMED')}"
+        <a th:href="@{/doctor/appointments(status='CONFIRMED', allDates=true)}"
            class="btn btn-sm rounded-pill px-3"
            th:classappend="${selectedStatus != null and selectedStatus.name() == 'CONFIRMED' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
             <i class="bi bi-clipboard2-check me-1"></i>Sắp khám (<span th:text="${confirmedCount ?: 0}">0</span>)
         </a>
     </div>
 
+    <!-- Bộ lọc Tìm kiếm + Trạng thái + Từ ngày – Đến ngày -->
     <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <form th:action="@{/doctor/appointments}" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="allDates" value="true">
             <div class="col-md-3">
                 <label class="form-label small fw-semibold mb-1">Tìm kiếm mã lịch / khách / thú cưng</label>
                 <input type="text" name="keyword" class="form-control form-control-sm"
                        placeholder="VD: APT-2026... / Milo / Nam" th:value="${keyword}">
             </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Trạng thái lịch hẹn</label>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
                 <select name="status" class="form-select form-select-sm">
-                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="">-- Tất cả --</option>
                     <option th:each="st : ${statuses}"
                             th:value="${st.name()}"
                             th:selected="${selectedStatus == st}"
                             th:text="${st.displayName}"></option>
                 </select>
             </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Ngày khám</label>
-                <input type="date" name="date" class="form-control form-control-sm" th:value="${selectedDate}">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+                <input type="date" name="fromDate" class="form-control form-control-sm" th:value="${fromDate}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+                <input type="date" name="toDate" class="form-control form-control-sm" th:value="${toDate}">
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-cuncung px-3">
+                <button type="submit" class="btn btn-sm btn-cuncung px-3 text-nowrap">
                     <i class="bi bi-funnel me-1"></i>Lọc &amp; Tìm
                 </button>
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{/doctor/appointments}">Xóa lọc</a>
+                <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/doctor/appointments(allDates=true)}">Xóa lọc</a>
             </div>
         </form>
     </div>
 
+    <!-- Bảng Danh sách Lịch khám + Pagination DB-level -->
     <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
         <div th:if="${#lists.isEmpty(appointments)}">
             <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{doctor.appointments.empty.title}, #{doctor.appointments.empty.desc})}"></div>
@@ -82,7 +81,7 @@
                     <th>Mã lịch</th>
                     <th>
                         <a class="text-decoration-none text-dark"
-                           th:href="@{/doctor/appointments(status=${selectedStatus}, date=${selectedDate}, keyword=${keyword}, sortBy='startAt', sortDir=${sortBy == 'startAt' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
+                           th:href="@{/doctor/appointments(status=${selectedStatus}, fromDate=${fromDate}, toDate=${toDate}, allDates=${allDates}, keyword=${keyword}, sortBy='startAt', sortDir=${sortBy == 'startAt' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
                             Khung giờ
                             <span th:if="${sortBy == 'startAt'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}">▼</span>
                         </a>
@@ -118,10 +117,7 @@
                                  th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"></div>
                             <div class="small text-muted mt-1" th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}">
                                 <i class="bi bi-chat-left-quote text-success me-1"></i>
-                                <span th:text="${apt.customerNote}">Ghi chú triệu chứng</span>
-                            </div>
-                            <div class="small text-danger mt-1" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}">
-                                <i class="bi bi-info-circle me-1"></i>Hủy: <span th:text="${apt.cancelReason}"></span>
+                                <span th:text="${apt.customerNote}"></span>
                             </div>
                         </td>
                         <td>
@@ -129,34 +125,32 @@
                         </td>
                         <td>
                             <span th:if="${apt.medicalRecord != null}"
-                                  class="badge bg-success-subtle text-success border border-success-subtle font-monospace px-2.5 py-1.5"
+                                  class="badge bg-success-subtle text-success border border-success-subtle font-monospace"
                                   th:text="'#' + ${apt.medicalRecord.code}">#MR-001</span>
-                            <span th:if="${apt.medicalRecord == null}" class="text-muted small">Chưa lập</span>
+                            <span th:unless="${apt.medicalRecord != null}" class="small text-muted">Chưa lập</span>
                         </td>
                         <td class="text-end">
-                            <div class="d-inline-flex gap-1 align-items-center">
-                                <!-- Hiển thị nút thao tác theo điều kiện trạng thái lịch (UI-09) -->
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                                 <form th:if="${apt.status.name() == 'PENDING'}"
-                                      th:action="@{/doctor/appointments/{id}/confirm(id=${apt.id})}" method="post">
+                                      th:action="@{/doctor/appointments/{id}/confirm(id=${apt.id})}"
+                                      method="post" class="d-inline">
                                     <input type="hidden" name="returnTo" value="list">
-                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5" title="Xác nhận lịch hẹn">
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5 text-nowrap"
+                                            title="Xác nhận lịch khám này">
                                         <i class="bi bi-check2 me-1"></i>Duyệt
                                     </button>
                                 </form>
-
                                 <a th:if="${apt.status.name() == 'CONFIRMED'}"
                                    class="btn btn-sm btn-cuncung rounded-pill px-3 text-nowrap"
                                    th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
                                     <i class="bi bi-clipboard2-pulse me-1"></i>Khám &amp; Lập bệnh án
                                 </a>
-
                                 <a th:if="${apt.status.name() == 'COMPLETED'}"
                                    class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap"
                                    th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
                                     <i class="bi bi-file-earmark-medical me-1"></i>Xem hồ sơ
                                 </a>
-
-                                <a th:if="${apt.status.name() == 'PENDING' or apt.status.name() == 'CANCELLED' or apt.status.name() == 'NO_SHOW'}"
+                                <a th:if="${apt.status.name() != 'CONFIRMED' and apt.status.name() != 'COMPLETED'}"
                                    class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-nowrap"
                                    th:href="@{/doctor/appointments/{id}(id=${apt.id})}">
                                     <i class="bi bi-eye me-1"></i>Chi tiết
@@ -170,34 +164,407 @@
         </div>
 
         <!-- Thanh Phân trang phía DB -->
-        <div th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
+        <div th:if="${appointmentPage != null and appointmentPage.totalElements > 0}"
              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
             <div class="text-muted">
                 Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
-                <strong th:text="${appointmentPage.totalPages}">2</strong>
-                (<span th:text="${appointmentPage.totalElements}">15</span> lịch khám)
+                <strong th:text="${appointmentPage.totalPages}">1</strong>
+                (<span th:text="${appointmentPage.totalElements}">0</span> lịch khám)
             </div>
-            <nav aria-label="Phân trang lịch khám bác sĩ">
+            <nav th:if="${appointmentPage.totalPages > 1}" aria-label="Phân trang lịch khám bác sĩ">
                 <ul class="pagination pagination-sm mb-0">
                     <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/doctor/appointments(status=${selectedStatus}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
+                           th:href="@{/doctor/appointments(status=${selectedStatus}, fromDate=${fromDate}, toDate=${toDate}, allDates=${allDates}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
                     </li>
                     <li class="page-item"
                         th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
                         th:classappend="${i == appointmentPage.number} ? 'active'">
                         <a class="page-link"
-                           th:href="@{/doctor/appointments(status=${selectedStatus}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
+                           th:href="@{/doctor/appointments(status=${selectedStatus}, fromDate=${fromDate}, toDate=${toDate}, allDates=${allDates}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
                            th:text="${i + 1}">1</a>
                     </li>
                     <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
                         <a class="page-link"
-                           th:href="@{/doctor/appointments(status=${selectedStatus}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
+                           th:href="@{/doctor/appointments(status=${selectedStatus}, fromDate=${fromDate}, toDate=${toDate}, allDates=${allDates}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
                     </li>
                 </ul>
             </nav>
         </div>
     </div>
+
+    <!-- ====================================================================
+         MODAL ĐẶT LỊCH GIÚP KHÁCH (Tìm khách có sẵn HOẶC Tạo mới khách & đặt lịch)
+         ==================================================================== -->
+    <div class="modal fade" id="doctorBookModal" tabindex="-1" aria-labelledby="doctorBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="doctorBookModalLabel">
+                        <i class="bi bi-telephone-plus text-success me-2"></i>Đặt lịch giúp khách
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+
+                <form id="doctorBookForm" th:action="@{/doctor/appointments/book-for-customer}" method="post">
+                    <input type="hidden" name="mode" id="modalBookMode" value="existing">
+                    <input type="hidden" name="customerId" id="modalCustomerId" value="">
+                    <input type="hidden" name="startTime" id="modalStartTime" value="">
+
+                    <div class="modal-body">
+                        <div id="modalBookError" class="alert alert-danger small py-2 mb-3 d-none"></div>
+
+                        <!-- Chuyển chế độ: Tìm khách có sẵn / Tạo khách hàng mới -->
+                        <ul class="nav nav-pills nav-fill gap-2 mb-3">
+                            <li class="nav-item">
+                                <button type="button" id="btnModeExisting" class="nav-link active bg-success text-white rounded-pill small fw-semibold py-2">
+                                    <i class="bi bi-search me-1"></i>Tìm khách đã có trong hệ thống
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" id="btnModeNew" class="nav-link bg-light text-dark border rounded-pill small fw-semibold py-2">
+                                    <i class="bi bi-person-plus me-1"></i>Tạo khách hàng mới &amp; đặt lịch
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- CHẾ ĐỘ 1: TÌM KHÁCH HÀNG ĐÃ TỒN TẠI -->
+                        <div id="panelModeExisting" class="p-3 rounded-3 border bg-light mb-3">
+                            <label class="form-label small fw-semibold mb-1">Tìm khách hàng (Họ tên / SĐT / Email)</label>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" id="customerLookupInput" class="form-control"
+                                       placeholder="Nhập tên, SĐT hoặc email khách hàng...">
+                                <button type="button" id="btnLookupCustomer" class="btn btn-cuncung px-3">
+                                    <i class="bi bi-search me-1"></i>Tìm
+                                </button>
+                            </div>
+                            <div id="customerLookupResults" class="list-group small mb-2" style="max-height: 150px; overflow-y: auto;"></div>
+
+                            <div id="selectedCustomerBox" class="p-2.5 rounded-3 bg-white border border-success d-none mb-2 small">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-person-check-fill text-success me-1"></i>
+                                        <strong id="selectedCustomerLabel"></strong>
+                                    </div>
+                                    <button type="button" id="btnClearCustomer" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Đổi khách</button>
+                                </div>
+                            </div>
+
+                            <!-- Chọn thú cưng của khách hoặc tạo nhanh thú cưng nếu khách chưa có -->
+                            <div id="existingPetSection" class="d-none">
+                                <label for="modalPetSelect" class="form-label small fw-semibold mb-1">Thú cưng của khách <span class="text-danger">*</span></label>
+                                <select id="modalPetSelect" name="petId" class="form-select form-select-sm mb-2">
+                                    <option value="">-- Chọn thú cưng --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CHẾ ĐỘ 2: TẠO KHÁCH HÀNG MỚI -->
+                        <div id="panelModeNew" class="p-3 rounded-3 border bg-light mb-3 d-none">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Họ tên khách hàng *</label>
+                                    <input type="text" id="newGuestName" name="guestFullName" class="form-control form-control-sm" placeholder="VD: Nguyễn Văn A">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Số điện thoại *</label>
+                                    <input type="tel" id="newGuestPhone" name="guestPhone" class="form-control form-control-sm font-monospace" placeholder="0901234567">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Email *</label>
+                                    <input type="email" id="newGuestEmail" name="guestEmail" class="form-control form-control-sm" placeholder="khach@email.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nhập thông tin thú cưng mới (hiện khi Tạo khách mới HOẶC khách cũ chưa có thú cưng) -->
+                        <div id="newPetFieldsBox" class="p-3 rounded-3 border bg-light mb-3 d-none">
+                            <div class="small fw-bold text-success mb-2">
+                                <i class="bi bi-hearts me-1"></i>Thông tin thú cưng mới
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Tên thú cưng *</label>
+                                    <input type="text" id="newPetName" name="petName" class="form-control form-control-sm" placeholder="VD: Milo">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Loài *</label>
+                                    <select id="newPetSpecies" name="petSpecies" class="form-select form-select-sm">
+                                        <option value="">-- Chọn loài --</option>
+                                        <option th:each="sp : ${speciesList}" th:value="${sp.name()}" th:text="${sp.displayName}">Chó</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Giống</label>
+                                    <input type="text" name="petBreed" class="form-control form-control-sm" placeholder="Poodle...">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold mb-1">Cân nặng (kg)</label>
+                                    <input type="number" step="0.1" min="0.1" max="150" name="petWeightKg" class="form-control form-control-sm" placeholder="4.5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phần dùng chung: Dịch vụ khám, Ngày hẹn & Khung giờ trống của Bác sĩ -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-7">
+                                <label for="modalServiceSelect" class="form-label small fw-semibold mb-1">Dịch vụ khám bệnh *</label>
+                                <select id="modalServiceSelect" name="serviceId" class="form-select form-select-sm" required>
+                                    <option value="">-- Chọn dịch vụ khám --</option>
+                                    <option th:each="sv : ${vetServices}"
+                                            th:value="${sv.id}"
+                                            th:text="${sv.name + ' (' + sv.durationMinutes + 'p – ' + #numbers.formatDecimal(sv.price, 0, 'POINT', 0, 'COMMA') + 'đ)'}">
+                                        Khám tổng quát
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="modalBookingDate" class="form-label small fw-semibold mb-1">Ngày hẹn *</label>
+                                <input type="date" id="modalBookingDate" name="bookingDate" class="form-control form-control-sm"
+                                       th:attr="min=${minBookingDate},max=${maxBookingDate}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">
+                                Khung giờ trống của bạn <span class="text-danger">*</span>
+                            </label>
+                            <div id="modalSlotPrompt" class="p-2.5 rounded-3 border text-center small text-muted bg-light">
+                                Vui lòng chọn dịch vụ khám và ngày hẹn để hiển thị các khung giờ trống.
+                            </div>
+                            <div id="modalSlotGrid" class="slot-grid d-none"></div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold mb-1">Ghi chú triệu chứng (tùy chọn)</label>
+                            <textarea name="customerNote" rows="2" maxlength="500" class="form-control form-control-sm"
+                                      placeholder="Ghi chú tình trạng sức khỏe của bé..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-cuncung btn-sm rounded-pill px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Xác nhận đặt lịch (CONFIRMED)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            const DOCTOR_ID = /*[[${doctor.id}]]*/ 0;
+            const OPEN_BOOK_MODAL = /*[[${openBookModal}]]*/ false;
+
+            const modeInput = document.getElementById("modalBookMode");
+            const btnModeExisting = document.getElementById("btnModeExisting");
+            const btnModeNew = document.getElementById("btnModeNew");
+            const panelModeExisting = document.getElementById("panelModeExisting");
+            const panelModeNew = document.getElementById("panelModeNew");
+            const newPetFieldsBox = document.getElementById("newPetFieldsBox");
+
+            const customerLookupInput = document.getElementById("customerLookupInput");
+            const btnLookupCustomer = document.getElementById("btnLookupCustomer");
+            const customerLookupResults = document.getElementById("customerLookupResults");
+            const selectedCustomerBox = document.getElementById("selectedCustomerBox");
+            const selectedCustomerLabel = document.getElementById("selectedCustomerLabel");
+            const btnClearCustomer = document.getElementById("btnClearCustomer");
+            const modalCustomerId = document.getElementById("modalCustomerId");
+            const existingPetSection = document.getElementById("existingPetSection");
+            const modalPetSelect = document.getElementById("modalPetSelect");
+
+            const modalServiceSelect = document.getElementById("modalServiceSelect");
+            const modalBookingDate = document.getElementById("modalBookingDate");
+            const modalStartTime = document.getElementById("modalStartTime");
+            const modalSlotPrompt = document.getElementById("modalSlotPrompt");
+            const modalSlotGrid = document.getElementById("modalSlotGrid");
+            const modalBookError = document.getElementById("modalBookError");
+            const doctorBookForm = document.getElementById("doctorBookForm");
+
+            function setMode(mode) {
+                modeInput.value = mode;
+                const isNew = mode === "new";
+                btnModeExisting.className = isNew
+                    ? "nav-link bg-light text-dark border rounded-pill small fw-semibold py-2"
+                    : "nav-link active bg-success text-white rounded-pill small fw-semibold py-2";
+                btnModeNew.className = isNew
+                    ? "nav-link active bg-success text-white rounded-pill small fw-semibold py-2"
+                    : "nav-link bg-light text-dark border rounded-pill small fw-semibold py-2";
+                panelModeExisting.classList.toggle("d-none", isNew);
+                panelModeNew.classList.toggle("d-none", !isNew);
+                if (isNew) {
+                    newPetFieldsBox.classList.remove("d-none");
+                } else {
+                    const hasCustomer = Boolean(modalCustomerId.value);
+                    const hasPetSelected = Boolean(modalPetSelect.value);
+                    newPetFieldsBox.classList.toggle("d-none", !hasCustomer || hasPetSelected);
+                }
+            }
+
+            btnModeExisting.addEventListener("click", () => setMode("existing"));
+            btnModeNew.addEventListener("click", () => setMode("new"));
+
+            async function lookupCustomers() {
+                const q = customerLookupInput.value.trim();
+                customerLookupResults.innerHTML = '<div class="list-group-item text-muted">Đang tìm kiếm...</div>';
+                try {
+                    const res = await fetch(`/doctor/appointments/customers/search?q=${encodeURIComponent(q)}`, {
+                        headers: { Accept: "application/json" }
+                    });
+                    const list = await res.json();
+                    customerLookupResults.innerHTML = "";
+                    if (!list || list.length === 0) {
+                        customerLookupResults.innerHTML = `
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Không tìm thấy khách hàng phù hợp.</span>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2" id="btnSwitchToNew">
+                                    + Tạo khách mới
+                                </button>
+                            </div>`;
+                        const switchBtn = document.getElementById("btnSwitchToNew");
+                        if (switchBtn) switchBtn.addEventListener("click", () => setMode("new"));
+                        return;
+                    }
+                    list.forEach((c) => {
+                        const item = document.createElement("button");
+                        item.type = "button";
+                        item.className = "list-group-item list-group-item-action d-flex justify-content-between align-items-center";
+                        item.innerHTML = `
+                            <div>
+                                <div class="fw-semibold">${c.fullName || c.email}</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">${c.phone || ""} · ${c.email}</div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success">${(c.pets || []).length} thú cưng</span>
+                        `;
+                        item.addEventListener("click", () => selectCustomer(c));
+                        customerLookupResults.appendChild(item);
+                    });
+                } catch (err) {
+                    customerLookupResults.innerHTML = '<div class="list-group-item text-danger">Lỗi tải danh sách khách hàng.</div>';
+                }
+            }
+
+            function selectCustomer(c) {
+                modalCustomerId.value = c.id;
+                selectedCustomerLabel.textContent = `${c.fullName || c.email} · ${c.phone || ""} (${c.email})`;
+                selectedCustomerBox.classList.remove("d-none");
+                customerLookupResults.innerHTML = "";
+                existingPetSection.classList.remove("d-none");
+
+                modalPetSelect.innerHTML = '<option value="">-- Tạo thú cưng mới cho khách này --</option>';
+                (c.pets || []).forEach((p, idx) => {
+                    const opt = document.createElement("option");
+                    opt.value = p.id;
+                    opt.textContent = `${p.name} (${p.speciesLabel}${p.breed ? " – " + p.breed : ""})`;
+                    if (idx === 0) opt.selected = true;
+                    modalPetSelect.appendChild(opt);
+                });
+                newPetFieldsBox.classList.toggle("d-none", Boolean(modalPetSelect.value));
+            }
+
+            modalPetSelect.addEventListener("change", () => {
+                if (modeInput.value === "existing") {
+                    newPetFieldsBox.classList.toggle("d-none", Boolean(modalPetSelect.value));
+                }
+            });
+
+            btnClearCustomer.addEventListener("click", () => {
+                modalCustomerId.value = "";
+                selectedCustomerBox.classList.add("d-none");
+                existingPetSection.classList.add("d-none");
+                newPetFieldsBox.classList.add("d-none");
+                customerLookupInput.focus();
+            });
+
+            btnLookupCustomer.addEventListener("click", lookupCustomers);
+            customerLookupInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") { e.preventDefault(); lookupCustomers(); }
+            });
+
+            async function loadModalSlots() {
+                const serviceId = modalServiceSelect.value;
+                const dateVal = modalBookingDate.value;
+                modalStartTime.value = "";
+                if (!serviceId || !dateVal) {
+                    modalSlotPrompt.textContent = "Vui lòng chọn dịch vụ khám và ngày hẹn để hiển thị các khung giờ trống.";
+                    modalSlotPrompt.classList.remove("d-none");
+                    modalSlotGrid.classList.add("d-none");
+                    return;
+                }
+                modalSlotPrompt.textContent = "Đang tải khung giờ trống...";
+                modalSlotPrompt.classList.remove("d-none");
+                modalSlotGrid.classList.add("d-none");
+
+                try {
+                    const res = await fetch(`/api/v1/availability/slots?serviceId=${serviceId}&doctorId=${DOCTOR_ID}&date=${dateVal}`, {
+                        headers: { Accept: "application/json" }
+                    });
+                    const data = await res.json();
+                    const visibleSlots = (data.slots || []).filter((s) => s.available || s.state === "BOOKED");
+                    modalSlotGrid.innerHTML = "";
+                    if (visibleSlots.length === 0) {
+                        modalSlotPrompt.textContent = "Không có khung giờ trực trong ngày này. Vui lòng chọn ngày khác.";
+                        return;
+                    }
+                    modalSlotPrompt.classList.add("d-none");
+                    modalSlotGrid.classList.remove("d-none");
+                    visibleSlots.forEach((slot) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = `booking-slot-btn ${slot.available ? "slot-available" : "slot-booked"}`;
+                        btn.disabled = !slot.available;
+                        btn.title = slot.reason || "";
+                        btn.textContent = slot.startTime;
+                        btn.addEventListener("click", () => {
+                            if (btn.disabled) return;
+                            modalStartTime.value = slot.startTime;
+                            modalSlotGrid.querySelectorAll(".booking-slot-btn").forEach((b) => b.classList.remove("slot-selected"));
+                            btn.classList.add("slot-selected");
+                        });
+                        modalSlotGrid.appendChild(btn);
+                    });
+                } catch (err) {
+                    modalSlotPrompt.textContent = "Lỗi tải khung giờ trống.";
+                }
+            }
+
+            modalServiceSelect.addEventListener("change", loadModalSlots);
+            modalBookingDate.addEventListener("change", loadModalSlots);
+
+            doctorBookForm.addEventListener("submit", (e) => {
+                const errs = [];
+                if (modeInput.value === "existing") {
+                    if (!modalCustomerId.value) errs.push("Vui lòng tìm và chọn khách hàng (hoặc chuyển sang Tạo khách hàng mới).");
+                    else if (!modalPetSelect.value && (!document.getElementById("newPetName").value.trim() || !document.getElementById("newPetSpecies").value)) {
+                        errs.push("Vui lòng chọn thú cưng hoặc nhập tên & loài thú cưng mới.");
+                    }
+                } else {
+                    if (!document.getElementById("newGuestName").value.trim()) errs.push("Vui lòng nhập họ tên khách hàng.");
+                    if (!/^0\d{9}$/.test(document.getElementById("newGuestPhone").value.trim())) errs.push("Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.");
+                    if (!document.getElementById("newGuestEmail").value.trim()) errs.push("Vui lòng nhập email khách hàng.");
+                    if (!document.getElementById("newPetName").value.trim() || !document.getElementById("newPetSpecies").value) errs.push("Vui lòng nhập tên và loài thú cưng.");
+                }
+                if (!modalServiceSelect.value) errs.push("Vui lòng chọn dịch vụ khám.");
+                if (!modalBookingDate.value) errs.push("Vui lòng chọn ngày hẹn.");
+                if (!modalStartTime.value) errs.push("Vui lòng chọn khung giờ trống.");
+
+                if (errs.length > 0) {
+                    e.preventDefault();
+                    modalBookError.innerHTML = errs.map((m) => `<div>• ${m}</div>`).join("");
+                    modalBookError.classList.remove("d-none");
+                } else {
+                    modalBookError.classList.add("d-none");
+                }
+            });
+
+            if (OPEN_BOOK_MODAL) {
+                const el = document.getElementById("doctorBookModal");
+                if (el && window.bootstrap) new bootstrap.Modal(el).show();
+            }
+        });
+    </script>
 </section>
 </body>
 </html>

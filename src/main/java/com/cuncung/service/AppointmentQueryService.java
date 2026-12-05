@@ -88,25 +88,34 @@ public class AppointmentQueryService {
     public Page<Appointment> searchDoctorAppointments(
             Long doctorId,
             AppointmentStatus statusFilter,
-            LocalDate dateFilter,
+            LocalDate fromDate,
+            LocalDate toDate,
             String keyword,
             String sortBy,
             String sortDir,
             int page,
             int size) {
 
-        LocalDateTime dayStart = dateFilter != null ? dateFilter.atStartOfDay() : null;
-        LocalDateTime dayEnd = dateFilter != null ? dateFilter.plusDays(1).atStartOfDay() : null;
+        LocalDate effectiveFrom = fromDate;
+        LocalDate effectiveTo = toDate;
+        if (effectiveFrom != null && effectiveTo != null && effectiveFrom.isAfter(effectiveTo)) {
+            LocalDate tmp = effectiveFrom;
+            effectiveFrom = effectiveTo;
+            effectiveTo = tmp;
+        }
+
+        LocalDateTime fromDateTime = effectiveFrom != null ? effectiveFrom.atStartOfDay() : null;
+        LocalDateTime toDateTime = effectiveTo != null ? effectiveTo.plusDays(1).atStartOfDay() : null;
         String trimmedKeyword = normalizeBlankToNull(keyword);
         int safeSize = clampPageSize(size);
         int safePage = Math.max(0, page);
         Sort sort = buildAppointmentSort(sortBy, sortDir);
 
         Page<Appointment> result = appointmentRepository.searchDoctorAppointments(
-                doctorId, statusFilter, dayStart, dayEnd, trimmedKeyword, PageRequest.of(safePage, safeSize, sort));
+                doctorId, statusFilter, fromDateTime, toDateTime, trimmedKeyword, PageRequest.of(safePage, safeSize, sort));
         if (result.getTotalPages() > 0 && safePage >= result.getTotalPages()) {
             result = appointmentRepository.searchDoctorAppointments(
-                    doctorId, statusFilter, dayStart, dayEnd, trimmedKeyword,
+                    doctorId, statusFilter, fromDateTime, toDateTime, trimmedKeyword,
                     PageRequest.of(result.getTotalPages() - 1, safeSize, sort));
         }
         return result;

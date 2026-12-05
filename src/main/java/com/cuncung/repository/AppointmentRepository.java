@@ -160,7 +160,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
             JOIN a.pet p
             WHERE a.doctor.id = :doctorId
               AND (:status IS NULL OR a.status = :status)
-              AND (:dayStart IS NULL OR (a.startAt >= :dayStart AND a.startAt < :dayEnd))
+              AND (:fromDateTime IS NULL OR a.startAt >= :fromDateTime)
+              AND (:toDateTime IS NULL OR a.startAt < :toDateTime)
               AND (:keyword IS NULL
                    OR LOWER(a.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR (c.fullName IS NOT NULL AND LOWER(c.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))
@@ -170,8 +171,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     Page<Appointment> searchDoctorAppointments(
             @Param("doctorId") Long doctorId,
             @Param("status") AppointmentStatus status,
-            @Param("dayStart") LocalDateTime dayStart,
-            @Param("dayEnd") LocalDateTime dayEnd,
+            @Param("fromDateTime") LocalDateTime fromDateTime,
+            @Param("toDateTime") LocalDateTime toDateTime,
             @Param("keyword") String keyword,
             Pageable pageable);
 
