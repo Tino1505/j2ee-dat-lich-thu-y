@@ -8,10 +8,21 @@
             <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical text-success me-2"></i>Hồ sơ bệnh án toàn phòng khám</h4>
             <p class="text-muted small mb-0">Tra cứu tất cả hồ sơ khám chữa bệnh do đội ngũ Bác sĩ thú y lập.</p>
         </div>
-        <form th:action="@{/admin/medical-records}" method="get" class="d-flex gap-2">
-            <input type="text" name="q" class="form-control form-control-sm"
-                   th:value="${keyword}" placeholder="Tìm mã MR, thú cưng, khách hàng...">
+        <form th:action="@{/admin/medical-records}" method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="text" name="q" class="form-control form-control-sm" style="width: 240px;"
+                   th:value="${keyword}" placeholder="Tìm mã MR, mã lịch, thú cưng, chẩn đoán...">
+            <select name="sortBy" class="form-select form-select-sm" style="width: 140px;" onchange="this.form.submit()">
+                <option value="createdAt" th:selected="${sortBy == 'createdAt'}">Ngày lập hồ sơ</option>
+                <option value="followUpDate" th:selected="${sortBy == 'followUpDate'}">Ngày tái khám</option>
+                <option value="code" th:selected="${sortBy == 'code'}">Mã hồ sơ</option>
+            </select>
+            <select name="sortDir" class="form-select form-select-sm" style="width: 110px;" onchange="this.form.submit()">
+                <option value="desc" th:selected="${sortDir == 'desc'}">Giảm dần</option>
+                <option value="asc" th:selected="${sortDir == 'asc'}">Tăng dần</option>
+            </select>
             <button type="submit" class="btn btn-sm btn-primary px-3">Tìm</button>
+            <a th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+               th:href="@{/admin/medical-records}" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
         </form>
     </div>
 
@@ -37,6 +48,35 @@
                 <div class="small"><strong>Chẩn đoán:</strong> <span class="text-danger fw-semibold" th:text="${r.diagnosis}"></span></div>
                 <div class="small" th:if="${r.treatment != null}"><strong>Phác đồ điều trị:</strong> <span th:text="${r.treatment}"></span></div>
             </div>
+        </div>
+
+        <!-- Thanh Phân trang phía DB -->
+        <div th:if="${recordPage != null and recordPage.totalPages > 1}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+            <div class="text-muted">
+                Trang <strong th:text="${recordPage.number + 1}">1</strong> /
+                <strong th:text="${recordPage.totalPages}">2</strong>
+                (<span th:text="${recordPage.totalElements}">15</span> hồ sơ bệnh án)
+            </div>
+            <nav aria-label="Phân trang hồ sơ bệnh án">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${recordPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/medical-records(q=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${recordPage.number - 1})}">&laquo;</a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, recordPage.totalPages - 1)}"
+                        th:classappend="${i == recordPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/medical-records(q=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${recordPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/medical-records(q=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${recordPage.number + 1})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </div>
 </section>

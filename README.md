@@ -298,3 +298,36 @@ Mở trình duyệt và truy cập:
 | `Schema-validation: missing table [...]` | Hibernate bật `ddl-auto=validate` nhưng bạn chưa chạy `02_schema.sql` vào `CunCungDB` | Chạy `01_create_database.sql` rồi `02_schema.sql` (Bước 4) |
 | `'mvn' is not recognized` hoặc lỗi phiên bản Java | Chưa cài Maven/JDK 21 hoặc chưa thêm thư mục `bin` vào biến `PATH` | Cài đủ JDK 21 & Maven ở Bước 1, sau đó mở lại terminal kiểm tra `java -version` và `mvn -v` |
 | Dữ liệu hiển thị trên web bị lỗi font tiếng Việt | Chạy `03_seed_data.sql` bằng `sqlcmd` nhưng thiếu cờ `-f 65001` | Chạy lại `02_schema.sql` và `03_seed_data.sql` kèm `-f 65001` |
+
+
+---
+
+## Bước 8: Đóng gói Executable JAR & Triển khai bằng Docker (Bài 8)
+
+### 1. Đóng gói và chạy bằng Executable JAR (`java -jar`)
+
+```powershell
+# Đóng gói ứng dụng thành Fat JAR (tích hợp sẵn Tomcat nhúng)
+mvn clean package -DskipTests
+
+# Nạp biến môi trường DB và khởi chạy trực tiếp từ file JAR
+$env:DB_USERNAME="cuncung_app"
+$env:DB_PASSWORD="CunCung@2026"
+java -jar target\cun-cung-0.0.1-SNAPSHOT.jar
+```
+
+### 2. Đóng gói & Chạy bằng Docker / Docker Compose
+
+Dự án đã có sẵn [Dockerfile](Dockerfile) (multi-stage build JDK 21 → JRE 21 Alpine) và [docker-compose.yml](docker-compose.yml):
+
+```powershell
+# Build Docker Image
+docker build -t cuncung-app .
+
+# Hoặc chạy nhanh bằng Docker Compose (truyền biến môi trường DB)
+$env:DB_USERNAME="cuncung_app"
+$env:DB_PASSWORD="CunCung@2026"
+docker compose up --build -d
+```
+
+Sau khi container khởi động, mở trình duyệt tại **http://localhost:8080** hoặc kiểm tra RESTful API tại **http://localhost:8080/api/v1/services**.

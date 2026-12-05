@@ -18,6 +18,9 @@ import org.springframework.data.repository.query.Param;
 public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, Long> {
 
     @EntityGraph(attributePaths = {"user"})
+    Optional<DoctorProfile> findWithUserById(Long id);
+
+    @EntityGraph(attributePaths = {"user"})
     Optional<DoctorProfile> findByUser_Id(Long userId);
 
     boolean existsByLicenseNumberIgnoreCase(String licenseNumber);

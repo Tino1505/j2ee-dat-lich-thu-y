@@ -10,46 +10,83 @@
         </div>
     </div>
 
+    <div th:if="${returnToBooking}" class="alert alert-info d-flex justify-content-between align-items-center rounded-4 mb-3">
+        <div class="small">
+            <i class="bi bi-calendar-check me-2"></i>
+            <strong>Đang từ trang Đặt lịch:</strong> Sau khi thêm thú cưng mới, hệ thống sẽ đưa bạn quay lại trang Đặt lịch và tự chọn sẵn bé vừa thêm.
+        </div>
+        <a th:href="@{/customer/booking}" class="btn btn-outline-primary btn-sm rounded-pill px-3 text-nowrap">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại đặt lịch
+        </a>
+    </div>
+
     <!-- Form thêm mới thú cưng -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
         <h6 class="fw-bold text-success mb-3"><i class="bi bi-plus-circle-fill me-1"></i>Thêm thú cưng mới</h6>
-        <form th:action="@{/customer/pets}" th:object="${petRequest}" method="post">
+        <form th:action="@{/customer/pets}" th:object="${petRequest}" method="post" novalidate>
+            <input type="hidden" name="returnToBooking" th:value="${returnToBooking}">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
+                <ul class="mb-0 ps-3">
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
+                </ul>
+            </div>
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Tên thú cưng <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{name}" placeholder="VD: Milo, Bơ, Miu..." required>
+                    <input type="text" class="form-control form-control-sm" th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                           placeholder="VD: Milo, Bơ, Miu..." required>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Loài <span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" th:field="*{species}">
+                    <select class="form-select form-select-sm" th:field="*{species}"
+                            th:classappend="${#fields.hasErrors('species')} ? 'is-invalid'">
                         <option th:each="sp : ${speciesList}" th:value="${sp}" th:text="${sp.displayName}">Chó</option>
                     </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('species')}" th:errors="*{species}"></div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Giống (Breed)</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{breed}" placeholder="VD: Poodle, Corgi, Mèo Anh...">
+                    <input type="text" class="form-control form-control-sm" th:field="*{breed}"
+                           th:classappend="${#fields.hasErrors('breed')} ? 'is-invalid'"
+                           placeholder="VD: Poodle, Corgi, Mèo Anh...">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-semibold">Giới tính <span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" th:field="*{gender}">
+                    <select class="form-select form-select-sm" th:field="*{gender}"
+                            th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
                         <option th:each="gd : ${genderList}" th:value="${gd}" th:text="${gd.displayName}">Đực</option>
                     </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-semibold">Ngày sinh</label>
-                    <input type="date" class="form-control form-control-sm" th:field="*{birthDate}">
+                    <input type="date" class="form-control form-control-sm" th:field="*{birthDate}"
+                           th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-semibold">Cân nặng (kg)</label>
-                    <input type="number" step="0.1" min="0.1" class="form-control form-control-sm" th:field="*{weightKg}" placeholder="VD: 4.2">
+                    <input type="number" step="0.1" min="0.1" class="form-control form-control-sm" th:field="*{weightKg}"
+                           th:classappend="${#fields.hasErrors('weightKg')} ? 'is-invalid'"
+                           placeholder="VD: 4.2">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-semibold">Màu lông</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{color}" placeholder="VD: Nâu đỏ">
+                    <input type="text" class="form-control form-control-sm" th:field="*{color}"
+                           th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'"
+                           placeholder="VD: Nâu đỏ">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></div>
                 </div>
                 <div class="col-md-9">
                     <label class="form-label small fw-semibold">Ghi chú sức khỏe / Dị ứng</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{notes}" placeholder="VD: Dị ứng hải sản, nhát người lạ...">
+                    <input type="text" class="form-control form-control-sm" th:field="*{notes}"
+                           th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"
+                           placeholder="VD: Dị ứng hải sản, nhát người lạ...">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div>
                 </div>
                 <div class="col-md-3 d-flex align-items-end justify-content-between">
                     <div class="form-check">
@@ -57,7 +94,7 @@
                         <label class="form-check-label small" for="neuteredCheck">Đã triệt sản</label>
                     </div>
                     <button type="submit" class="btn btn-cuncung btn-sm px-3">
-                        <i class="bi bi-plus-lg me-1"></i>Thêm bé
+                        <i class="bi bi-plus-lg me-1"></i><span th:text="${returnToBooking ? 'Thêm & Đặt lịch' : 'Thêm bé'}">Thêm bé</span>
                     </button>
                 </div>
             </div>

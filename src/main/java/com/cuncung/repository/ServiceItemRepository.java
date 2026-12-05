@@ -17,6 +17,9 @@ public interface ServiceItemRepository extends JpaRepository<ServiceItem, Long> 
     boolean existsByCodeIgnoreCase(String code);
 
     @EntityGraph(attributePaths = {"resource"})
+    Optional<ServiceItem> findWithResourceById(Long id);
+
+    @EntityGraph(attributePaths = {"resource"})
     List<ServiceItem> findByActiveTrueOrderByServiceTypeAscPriceAsc();
 
     @EntityGraph(attributePaths = {"resource"})

@@ -15,41 +15,40 @@
         </a>
     </div>
 
-    <!-- Thanh quy trình 4 bước đặt lịch -->
-    <div class="row g-2 mb-4">
+    <!-- Thanh quy trình 4 bước đặt lịch (Cập nhật trạng thái động theo tiến độ chọn) -->
+    <div class="row g-2 mb-4" id="bookingStepper">
         <div class="col-6 col-md-3">
-            <div class="p-2.5 px-3 rounded-3 border d-flex align-items-center gap-2 h-100"
-                 style="background-color: var(--cc-mint-soft); border-color: #bfe0cc !important;">
-                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem; background: var(--cc-primary); color: #fff;">1</span>
+            <div class="p-2.5 px-3 rounded-3 border d-flex align-items-center gap-2 h-100 bg-white js-step-card" id="stepCard1">
+                <span class="booking-step-number js-step-badge" style="width: 30px; height: 30px; font-size: 0.85rem;">1</span>
                 <div class="small lh-sm">
-                    <div class="fw-bold text-success">Chọn dịch vụ</div>
+                    <div class="fw-bold js-step-title">Chọn dịch vụ</div>
                     <div class="text-muted" style="font-size: 0.73rem;">Khám bệnh / Spa</div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
-                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">2</span>
+            <div class="p-2.5 px-3 rounded-3 border d-flex align-items-center gap-2 h-100 bg-white js-step-card" id="stepCard2">
+                <span class="booking-step-number js-step-badge" style="width: 30px; height: 30px; font-size: 0.85rem;">2</span>
                 <div class="small lh-sm">
-                    <div class="fw-bold">Chọn thú cưng</div>
+                    <div class="fw-bold js-step-title">Chọn thú cưng</div>
                     <div class="text-muted" style="font-size: 0.73rem;">Hồ sơ bé cưng</div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
-                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">3</span>
+            <div class="p-2.5 px-3 rounded-3 border d-flex align-items-center gap-2 h-100 bg-white js-step-card" id="stepCard3">
+                <span class="booking-step-number js-step-badge" style="width: 30px; height: 30px; font-size: 0.85rem;">3</span>
                 <div class="small lh-sm">
-                    <div class="fw-bold">Bác sĩ &amp; Giờ hẹn</div>
+                    <div class="fw-bold js-step-title">Bác sĩ &amp; Giờ hẹn</div>
                     <div class="text-muted" style="font-size: 0.73rem;">Khung 30 phút trống</div>
                 </div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2 h-100">
-                <span class="booking-step-number" style="width: 30px; height: 30px; font-size: 0.85rem;">4</span>
+            <div class="p-2.5 px-3 rounded-3 border d-flex align-items-center gap-2 h-100 bg-white js-step-card" id="stepCard4">
+                <span class="booking-step-number js-step-badge" style="width: 30px; height: 30px; font-size: 0.85rem;">4</span>
                 <div class="small lh-sm">
-                    <div class="fw-bold">Xác nhận</div>
+                    <div class="fw-bold js-step-title">Xác nhận</div>
                     <div class="text-muted" style="font-size: 0.73rem;">Hoàn tất đặt lịch</div>
                 </div>
             </div>
@@ -66,71 +65,86 @@
 
     <div th:if="${#lists.isEmpty(pets)}" class="alert alert-info d-flex justify-content-between align-items-center">
         <div>Bạn chưa có thú cưng nào trong hồ sơ. Vui lòng thêm thú cưng trước khi đặt lịch!</div>
-        <a th:href="@{/customer/pets}" class="btn btn-success btn-sm">Thêm thú cưng ngay</a>
+        <a th:href="@{/customer/pets(returnToBooking=true)}" class="btn btn-success btn-sm">Thêm thú cưng ngay</a>
     </div>
 
-    <!-- Bước 1: Bộ chọn Dịch vụ, Bác sĩ & Ngày hẹn để tải khung giờ trống -->
+    <!-- Bước 1: Bộ chọn Dịch vụ, Bác sĩ & Ngày hẹn (Tải khung giờ động qua REST API /api/v1/availability/slots) -->
     <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h6 class="fw-bold text-success mb-0">
                 <i class="bi bi-1-circle-fill me-1"></i><span th:text="#{booking.step1.title}">Bước 1: Chọn Dịch vụ, Bác sĩ (nếu Khám bệnh) &amp; Ngày hẹn</span>
             </h6>
-            <span class="badge rounded-pill px-3 py-1.5"
-                  th:classappend="${availableSlotCount != null and availableSlotCount > 0 ? 'badge-vet' : 'bg-secondary-subtle text-muted'}">
-                <i class="bi bi-clock-history me-1"></i>
-                Còn <strong th:text="${availableSlotCount != null ? availableSlotCount : 0}">8</strong> khung giờ trống trong ngày
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                <span id="slotLoadingSpinner" class="spinner-border spinner-border-sm text-success d-none" role="status" aria-label="Đang tải khung giờ"></span>
+                <span id="availableSlotBadge" class="badge rounded-pill px-3 py-1.5"
+                      th:classappend="${availableSlotCount != null and availableSlotCount > 0 ? 'badge-vet' : 'bg-secondary-subtle text-muted'}">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Còn <strong id="availableSlotCountText" th:text="${availableSlotCount != null ? availableSlotCount : 0}">8</strong> khung giờ trống trong ngày
+                </span>
+            </div>
         </div>
 
         <form id="filterSlotForm" th:action="@{/customer/booking}" method="get" class="row g-3 align-items-end">
             <input type="hidden" name="petId" id="filterPetIdInput" th:value="${bookingRequest.petId}">
 
             <div class="col-md-5">
-                <label class="form-label small fw-semibold">Dịch vụ <span class="text-danger">*</span></label>
-                <select name="serviceId" class="form-select" onchange="this.form.submit()">
+                <label for="filterServiceSelect" class="form-label small fw-semibold">Dịch vụ <span class="text-danger">*</span></label>
+                <select id="filterServiceSelect" name="serviceId" class="form-select">
                     <option th:each="svc : ${services}"
                             th:value="${svc.id}"
                             th:selected="${selectedService != null and selectedService.id == svc.id}"
+                            th:attr="data-type=${svc.serviceType.name()},
+                                     data-code=${svc.code},
+                                     data-resource=${svc.resource != null ? svc.resource.name + ' (' + svc.resource.capacity + ' chỗ/khung)' : 'Khu Spa'}"
                             th:text="'[' + ${svc.serviceType.displayName} + '] ' + ${svc.name} + ' (' + ${svc.durationMinutes} + 'p - ' + ${#numbers.formatDecimal(svc.price, 0, 'POINT', 0, 'COMMA')} + 'đ)'">
                         Dịch vụ
                     </option>
                 </select>
             </div>
 
-            <div class="col-md-4" th:if="${selectedService != null and selectedService.serviceType.name() == 'VET_EXAM'}">
-                <label class="form-label small fw-semibold">Bác sĩ phụ trách khám <span class="text-danger">*</span></label>
-                <select name="doctorId" class="form-select" onchange="this.form.submit()">
+            <div class="col-md-4" id="doctorSelectorCol"
+                 th:classappend="${selectedService != null and selectedService.serviceType.name() == 'GROOMING'} ? 'd-none' : ''">
+                <label for="filterDoctorSelect" class="form-label small fw-semibold">Bác sĩ phụ trách khám <span class="text-danger">*</span></label>
+                <select id="filterDoctorSelect" name="doctorId" class="form-select">
                     <option th:each="doc : ${doctors}"
                             th:value="${doc.id}"
                             th:selected="${bookingRequest.doctorId != null and bookingRequest.doctorId == doc.id}"
+                            th:attr="data-name=${doc.user.fullName}"
                             th:text="${doc.user.fullName} + ' (' + ${doc.specialization} + ')'">
                         BS. Minh
                     </option>
                 </select>
             </div>
 
-            <div class="col-md-4" th:if="${selectedService != null and selectedService.serviceType.name() == 'GROOMING'}">
+            <div class="col-md-4" id="groomingResourceCol"
+                 th:classappend="${selectedService == null or selectedService.serviceType.name() != 'GROOMING'} ? 'd-none' : ''">
                 <label class="form-label small fw-semibold">Khu vực phục vụ</label>
-                <input type="text" class="form-control bg-light"
-                       th:value="${selectedService.resource != null ? selectedService.resource.name + ' (' + selectedService.resource.capacity + ' chỗ/khung)' : 'Khu Spa'}"
+                <input type="text" id="groomingResourceDisplay" class="form-control bg-light"
+                       th:value="${selectedService != null and selectedService.resource != null ? selectedService.resource.name + ' (' + selectedService.resource.capacity + ' chỗ/khung)' : 'Khu Spa'}"
                        readonly>
             </div>
 
             <div class="col-md-3">
-                <label class="form-label small fw-semibold">Ngày hẹn <span class="text-danger">*</span></label>
-                <input type="date" name="bookingDate" class="form-control"
+                <label for="filterDateInput" class="form-label small fw-semibold">Ngày hẹn <span class="text-danger">*</span></label>
+                <input type="date" id="filterDateInput" name="bookingDate" class="form-control"
                        th:value="${bookingRequest.bookingDate}"
-                       th:attr="min=${minBookingDate},max=${maxBookingDate}"
-                       onchange="this.form.submit()">
+                       th:attr="min=${minBookingDate},max=${maxBookingDate}">
+            </div>
+
+            <div class="col-12 d-flex flex-wrap align-items-center gap-2 pt-0">
+                <span class="small text-muted">Chọn nhanh ngày:</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-0 js-quick-date" data-offset="0">Hôm nay</button>
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-2.5 py-0 js-quick-date" data-offset="1">Ngày mai</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-0 js-quick-date" data-offset="next">+1 ngày kế tiếp</button>
             </div>
         </form>
 
         <!-- Thẻ Tóm tắt Dịch vụ đang chọn -->
-        <div th:if="${selectedService != null}"
+        <div th:if="${selectedService != null}" id="serviceSummaryCard"
              class="mt-3 p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-3"
              style="background-color: #fbfdfc;">
             <div class="d-flex align-items-center gap-3">
-                <img class="booking-summary-thumb"
+                <img id="summaryServiceImage" class="booking-summary-thumb"
                      th:src="@{${(selectedService.imageUrl != null and !#strings.isEmpty(#strings.trim(selectedService.imageUrl)))
                         ? selectedService.imageUrl
                         : (selectedService.code == 'VET_GENERAL' ? '/images/services/vet-general.jpg'
@@ -146,20 +160,20 @@
                      onerror="this.onerror=null;this.src='/images/services/default-vet.svg';">
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                        <span class="badge rounded-pill"
+                        <span id="summaryServiceTypeBadge" class="badge rounded-pill"
                               th:classappend="${selectedService.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
                               th:text="${selectedService.serviceType.displayName}">Khám bệnh</span>
                         <span class="small text-muted">
-                            <i class="bi bi-clock me-1"></i>Thời lượng: <strong th:text="${selectedService.durationMinutes} + ' phút'">30 phút</strong>
+                            <i class="bi bi-clock me-1"></i>Thời lượng: <strong id="summaryServiceDuration" th:text="${selectedService.durationMinutes} + ' phút'">30 phút</strong>
                         </span>
                     </div>
-                    <div class="fw-bold" th:text="${selectedService.name}">Khám tổng quát &amp; Tư vấn sức khỏe</div>
-                    <div class="small text-secondary" th:text="${selectedService.description}">Mô tả dịch vụ</div>
+                    <div class="fw-bold" id="summaryServiceName" th:text="${selectedService.name}">Khám tổng quát &amp; Tư vấn sức khỏe</div>
+                    <div class="small text-secondary" id="summaryServiceDesc" th:text="${selectedService.description}">Mô tả dịch vụ</div>
                 </div>
             </div>
             <div class="text-sm-end">
                 <div class="small text-muted">Chi phí dịch vụ</div>
-                <div class="price-tag fs-5"
+                <div class="price-tag fs-5" id="summaryServicePrice"
                      th:text="${#numbers.formatDecimal(selectedService.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</div>
             </div>
         </div>
@@ -185,10 +199,10 @@
             </span>
         </div>
 
-        <form th:action="@{/customer/booking}" th:object="${bookingRequest}" method="post">
-            <input type="hidden" th:field="*{serviceId}">
-            <input type="hidden" th:field="*{doctorId}">
-            <input type="hidden" th:field="*{bookingDate}">
+        <form th:action="@{/customer/booking}" th:object="${bookingRequest}" method="post" id="bookingSubmitForm">
+            <input type="hidden" id="hiddenServiceId" th:field="*{serviceId}">
+            <input type="hidden" id="hiddenDoctorId" th:field="*{doctorId}">
+            <input type="hidden" id="hiddenBookingDate" th:field="*{bookingDate}">
 
             <!-- Khu vực hiển thị tổng hợp lỗi nhập liệu (UI-03) -->
             <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
@@ -206,7 +220,7 @@
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <label class="form-label small fw-semibold mb-0">Chọn Thú cưng của bạn <span class="text-danger">*</span></label>
-                    <a th:href="@{/customer/pets}" class="small text-success text-decoration-none">
+                    <a th:href="@{/customer/pets(returnToBooking=true)}" class="small text-success text-decoration-none">
                         <i class="bi bi-plus-circle me-1"></i>Thêm thú cưng mới
                     </a>
                 </div>
@@ -235,37 +249,27 @@
                     </th:block>
                 </div>
 
-                <!-- Dropdown đồng bộ để giữ 100% khả năng truy cập & form binding -->
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="petIdSelect" class="form-label small fw-semibold mb-1">
-                            Thú cưng đi khám <span class="text-danger">*</span>
-                        </label>
-                        <select id="petIdSelect" class="form-select form-select-sm" th:field="*{petId}" required>
-                            <option th:each="p : ${pets}"
-                                    th:value="${p.id}"
-                                    th:text="${p.name} + ' (' + ${p.species.displayName} + ' - ' + (${p.breed} ?: '') + ')'">
-                                Milo
-                            </option>
-                        </select>
-                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('petId')}" th:errors="*{petId}"></div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="startTimeSelect" class="form-label small fw-semibold mb-1">
-                            Giờ bắt đầu khám (bước 30 phút) <span class="text-danger">*</span>
-                        </label>
-                        <select id="startTimeSelect" class="form-select form-select-sm" th:field="*{startTime}" required>
-                            <option value="">-- Chọn khung giờ còn trống bên dưới --</option>
-                            <option th:each="slot : ${slots}"
-                                    th:if="${slot.available}"
-                                    th:value="${#temporals.format(slot.startTime, 'HH:mm')}"
-                                    th:text="${#temporals.format(slot.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(slot.endTime, 'HH:mm')} + ' (' + ${slot.reason} + ')'">
-                                09:00 – 09:30
-                            </option>
-                        </select>
-                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
-                    </div>
+                <!-- Dropdown kỹ thuật đồng bộ form binding (ẩn gọn để người dùng thao tác trực quan trên thẻ & lưới ô giờ) -->
+                <div class="d-none">
+                    <select id="petIdSelect" class="form-select form-select-sm" th:field="*{petId}" required>
+                        <option th:each="p : ${pets}"
+                                th:value="${p.id}"
+                                th:text="${p.name} + ' (' + ${p.species.displayName} + (${p.breed != null ? ' - ' + p.breed : ''}) + ')'">
+                            Milo
+                        </option>
+                    </select>
+                    <select id="startTimeSelect" class="form-select form-select-sm" th:field="*{startTime}" required>
+                        <option value="">-- Chọn khung giờ còn trống bên dưới --</option>
+                        <option th:each="slot : ${slots}"
+                                th:if="${slot.available}"
+                                th:value="${#temporals.format(slot.startTime, 'HH:mm')}"
+                                th:text="${#temporals.format(slot.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(slot.endTime, 'HH:mm')} + ' (' + ${slot.reason} + ')'">
+                            09:00 – 09:30
+                        </option>
+                    </select>
                 </div>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('petId')}" th:errors="*{petId}"></div>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
             </div>
 
             <!-- Sơ đồ Lưới các nút Khung giờ 30 phút (UI-04: AVAILABLE, BOOKED, UNAVAILABLE, SELECTED) -->
@@ -273,7 +277,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <div class="small fw-semibold">
                         <i class="bi bi-grid-3x3-gap-fill text-success me-1"></i>
-                        Sơ đồ khung giờ ngày <strong th:text="*{#temporals.format(bookingDate, 'dd/MM/yyyy')}">20/11/2026</strong>
+                        Sơ đồ khung giờ ngày <strong id="slotDateLabel" th:text="*{#temporals.format(bookingDate, 'dd/MM/yyyy')}">20/11/2026</strong>
                         <span class="text-muted fw-normal">(Bấm trực tiếp vào ô màu xanh để chọn giờ)</span>:
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-3 small">
@@ -284,18 +288,21 @@
                     </div>
                 </div>
 
-                <div th:if="${#lists.isEmpty(slots)}" class="alert alert-secondary small py-2 mb-0">
+                <div id="slotErrorAlert" class="alert alert-danger small py-2 mb-2 d-none"></div>
+
+                <div id="emptySlotsAlert" class="alert alert-secondary small py-2 mb-2"
+                     th:classappend="${!#lists.isEmpty(slots)} ? 'd-none' : ''">
                     <i class="bi bi-calendar-x me-1"></i>
                     Không có khung giờ phục vụ trong ngày đã chọn (Bác sĩ không có ca trực hoặc ngoài ngày làm việc). Vui lòng chọn ngày khác.
                 </div>
 
-                <div th:if="${!#lists.isEmpty(slots) and (availableSlotCount == null or availableSlotCount == 0)}"
-                     class="alert alert-warning small py-2 mb-2">
+                <div id="fullSlotsAlert" class="alert alert-warning small py-2 mb-2"
+                     th:classappend="${#lists.isEmpty(slots) or (availableSlotCount != null and availableSlotCount > 0)} ? 'd-none' : ''">
                     <i class="bi bi-exclamation-circle-fill me-1"></i>
                     Tất cả khung giờ của bác sĩ trong ngày này đã được đặt kín hoặc không khả dụng. Vui lòng chọn ngày khám hoặc bác sĩ khác!
                 </div>
 
-                <div th:unless="${#lists.isEmpty(slots)}" class="row g-2" id="timeSlotGrid">
+                <div class="row g-2" id="timeSlotGrid" th:classappend="${#lists.isEmpty(slots)} ? 'd-none' : ''">
                     <th:block th:each="slot : ${slots}">
                         <div class="col-6 col-sm-4 col-md-3 col-xl-2">
                             <button type="button"
@@ -352,11 +359,12 @@
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="text-muted">3. Dịch vụ</div>
-                        <div class="fw-semibold text-success" th:text="${selectedService != null ? selectedService.name : 'Chưa chọn'}">Khám tổng quát</div>
+                        <div class="fw-semibold text-success" id="confirmServiceDisplay"
+                             th:text="${selectedService != null ? selectedService.name : 'Chưa chọn'}">Khám tổng quát</div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="text-muted">4. Bác sĩ / Khu vực</div>
-                        <div class="fw-semibold"
+                        <div class="fw-semibold" id="confirmProviderDisplay"
                              th:text="${selectedService != null and selectedService.serviceType.name() == 'VET_EXAM'
                                 ? (selectedDoctor != null ? selectedDoctor.user.fullName : 'Chưa chọn bác sĩ')
                                 : (selectedService != null and selectedService.resource != null ? selectedService.resource.name : 'Khu Spa')}">
@@ -365,7 +373,8 @@
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="text-muted">5. Ngày khám</div>
-                        <div class="fw-semibold font-monospace" th:text="*{#temporals.format(bookingDate, 'dd/MM/yyyy')}">20/11/2026</div>
+                        <div class="fw-semibold font-monospace" id="confirmDateDisplay"
+                             th:text="*{#temporals.format(bookingDate, 'dd/MM/yyyy')}">20/11/2026</div>
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="text-muted">6. Khung giờ đã chọn</div>
@@ -379,7 +388,7 @@
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <div class="text-muted">8. Tổng chi phí dịch vụ</div>
-                        <div class="fw-bold fs-6" style="color: var(--cc-accent);"
+                        <div class="fw-bold fs-6" style="color: var(--cc-accent);" id="confirmPriceDisplay"
                              th:text="${selectedService != null ? #numbers.formatDecimal(selectedService.price, 0, 'POINT', 0, 'COMMA') + 'đ' : '0đ'}">150.000đ</div>
                     </div>
                 </div>
@@ -394,7 +403,7 @@
                     <a href="#filterSlotForm" class="btn btn-outline-secondary px-3 py-2 rounded-pill">
                         <i class="bi bi-arrow-up-circle me-1"></i>Chỉnh sửa lại
                     </a>
-                    <button type="submit" class="btn btn-cuncung px-4 py-2 rounded-pill shadow-sm"
+                    <button type="submit" id="confirmBookingBtn" class="btn btn-cuncung px-4 py-2 rounded-pill shadow-sm"
                             th:disabled="${availableSlotCount == null or availableSlotCount == 0}">
                         <i class="bi bi-calendar2-check-fill me-1"></i>Xác nhận Đặt lịch hẹn
                     </button>
@@ -405,26 +414,124 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            const serviceSelect = document.getElementById("filterServiceSelect");
+            const doctorSelect = document.getElementById("filterDoctorSelect");
+            const doctorCol = document.getElementById("doctorSelectorCol");
+            const groomingCol = document.getElementById("groomingResourceCol");
+            const groomingResourceDisplay = document.getElementById("groomingResourceDisplay");
+            const dateInput = document.getElementById("filterDateInput");
+            const quickDateButtons = document.querySelectorAll(".js-quick-date");
+
+            const hiddenServiceId = document.getElementById("hiddenServiceId");
+            const hiddenDoctorId = document.getElementById("hiddenDoctorId");
+            const hiddenBookingDate = document.getElementById("hiddenBookingDate");
+
             const startTimeSelect = document.getElementById("startTimeSelect");
-            const slotButtons = document.querySelectorAll(".js-slot-btn");
             const petSelect = document.getElementById("petIdSelect");
             const petCards = document.querySelectorAll(".js-pet-card");
             const filterPetIdInput = document.getElementById("filterPetIdInput");
+
+            const timeSlotGrid = document.getElementById("timeSlotGrid");
+            const emptySlotsAlert = document.getElementById("emptySlotsAlert");
+            const fullSlotsAlert = document.getElementById("fullSlotsAlert");
+            const slotErrorAlert = document.getElementById("slotErrorAlert");
+            const slotLoadingSpinner = document.getElementById("slotLoadingSpinner");
+            const availableSlotBadge = document.getElementById("availableSlotBadge");
+            const availableSlotCountText = document.getElementById("availableSlotCountText");
+            const slotDateLabel = document.getElementById("slotDateLabel");
+            const confirmBookingBtn = document.getElementById("confirmBookingBtn");
+
+            const summaryServiceImage = document.getElementById("summaryServiceImage");
+            const summaryServiceTypeBadge = document.getElementById("summaryServiceTypeBadge");
+            const summaryServiceDuration = document.getElementById("summaryServiceDuration");
+            const summaryServiceName = document.getElementById("summaryServiceName");
+            const summaryServiceDesc = document.getElementById("summaryServiceDesc");
+            const summaryServicePrice = document.getElementById("summaryServicePrice");
+
             const confirmPetDisplay = document.getElementById("confirmPetDisplay");
+            const confirmServiceDisplay = document.getElementById("confirmServiceDisplay");
+            const confirmProviderDisplay = document.getElementById("confirmProviderDisplay");
+            const confirmDateDisplay = document.getElementById("confirmDateDisplay");
             const confirmTimeDisplay = document.getElementById("confirmTimeDisplay");
+            const confirmPriceDisplay = document.getElementById("confirmPriceDisplay");
             const customerNoteInput = document.getElementById("customerNoteInput");
             const confirmNoteDisplay = document.getElementById("confirmNoteDisplay");
+
+            function formatVnd(amount) {
+                const num = Number(amount || 0);
+                return num.toLocaleString("vi-VN") + "đ";
+            }
+
+            function formatDateVn(isoDate) {
+                if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+                const parts = isoDate.split("-");
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            function resolveServiceImage(svc) {
+                if (svc.imageUrl && svc.imageUrl.trim() !== "") return svc.imageUrl;
+                const map = {
+                    VET_GENERAL: "/images/services/vet-general.jpg",
+                    VET_VACCINE: "/images/services/vet-vaccine.jpg",
+                    VET_DERMA: "/images/services/vet-derma.svg",
+                    GRM_BATH: "/images/services/grm-bath.jpg",
+                    GRM_FULL_SPA: "/images/services/grm-full-spa.svg",
+                    GRM_SHAVE: "/images/services/grm-shave.svg"
+                };
+                if (map[svc.code]) return map[svc.code];
+                return svc.serviceType === "VET_EXAM"
+                    ? "/images/services/cat-vet-exam.jpg"
+                    : "/images/services/cat-spa-grooming.jpg";
+            }
+
+            function updateStepper() {
+                const hasService = Boolean(hiddenServiceId && hiddenServiceId.value);
+                const hasPet = Boolean(petSelect && petSelect.value);
+                const hasSlot = Boolean(startTimeSelect && startTimeSelect.value);
+                const readyToConfirm = hasService && hasPet && hasSlot;
+
+                const states = [
+                    { id: "stepCard1", num: "1", done: hasService, active: !hasService },
+                    { id: "stepCard2", num: "2", done: hasPet, active: hasService && !hasPet },
+                    { id: "stepCard3", num: "3", done: hasSlot, active: hasService && hasPet && !hasSlot },
+                    { id: "stepCard4", num: "4", done: false, active: readyToConfirm }
+                ];
+
+                states.forEach((st) => {
+                    const card = document.getElementById(st.id);
+                    if (!card) return;
+                    const badge = card.querySelector(".js-step-badge");
+                    const title = card.querySelector(".js-step-title");
+                    if (st.done || st.active) {
+                        card.style.backgroundColor = "var(--cc-mint-soft)";
+                        card.style.borderColor = "#bfe0cc";
+                        if (badge) {
+                            badge.style.background = "var(--cc-primary)";
+                            badge.style.color = "#fff";
+                            badge.innerHTML = st.done ? '<i class="bi bi-check-lg"></i>' : st.num;
+                        }
+                        if (title) title.classList.add("text-success");
+                    } else {
+                        card.style.backgroundColor = "#fff";
+                        card.style.borderColor = "";
+                        if (badge) {
+                            badge.style.background = "";
+                            badge.style.color = "";
+                            badge.textContent = st.num;
+                        }
+                        if (title) title.classList.remove("text-success");
+                    }
+                });
+            }
 
             function syncSlotButtonsFromSelect() {
                 if (!startTimeSelect) return;
                 const selectedVal = startTimeSelect.value;
                 let selectedRange = selectedVal || "Chưa chọn giờ";
-                slotButtons.forEach((btn) => {
+                document.querySelectorAll(".js-slot-btn").forEach((btn) => {
                     if (btn.dataset.time === selectedVal) {
                         btn.classList.add("active", "slot-selected");
-                        if (btn.dataset.range) {
-                            selectedRange = btn.dataset.range;
-                        }
+                        if (btn.dataset.range) selectedRange = btn.dataset.range;
                     } else {
                         btn.classList.remove("active", "slot-selected");
                     }
@@ -432,37 +539,225 @@
                 if (confirmTimeDisplay) {
                     confirmTimeDisplay.textContent = selectedRange;
                 }
+                if (confirmBookingBtn) {
+                    confirmBookingBtn.disabled = !selectedVal;
+                }
+                updateStepper();
             }
 
-            slotButtons.forEach((btn) => {
-                btn.addEventListener("click", function () {
-                    if (btn.disabled || !startTimeSelect) return;
-                    startTimeSelect.value = btn.dataset.time;
-                    syncSlotButtonsFromSelect();
+            function bindSlotButtonClicks() {
+                document.querySelectorAll(".js-slot-btn").forEach((btn) => {
+                    btn.addEventListener("click", function () {
+                        if (btn.disabled || !startTimeSelect) return;
+                        startTimeSelect.value = btn.dataset.time;
+                        syncSlotButtonsFromSelect();
+                    });
                 });
-            });
+            }
 
-            if (startTimeSelect) {
-                startTimeSelect.addEventListener("change", syncSlotButtonsFromSelect);
+            function renderSlotsFromApi(data) {
+                const svc = data.service;
+                const doc = data.doctor;
+                const slots = data.slots || [];
+                const availableCount = data.availableCount || 0;
+
+                // 1. Cập nhật input ẩn gửi form POST
+                if (hiddenServiceId && svc) hiddenServiceId.value = svc.id;
+                if (hiddenDoctorId) hiddenDoctorId.value = doc ? doc.id : "";
+                if (hiddenBookingDate && data.bookingDate) hiddenBookingDate.value = data.bookingDate;
+
+                // 2. Toggle cột Bác sĩ / Khu vực Spa
+                if (svc && svc.serviceType === "VET_EXAM") {
+                    if (doctorCol) doctorCol.classList.remove("d-none");
+                    if (groomingCol) groomingCol.classList.add("d-none");
+                    if (doctorSelect && doc) doctorSelect.value = String(doc.id);
+                } else {
+                    if (doctorCol) doctorCol.classList.add("d-none");
+                    if (groomingCol) groomingCol.classList.remove("d-none");
+                    if (groomingResourceDisplay && svc) {
+                        groomingResourceDisplay.value = svc.resourceName
+                            ? `${svc.resourceName} (${svc.resourceCapacity} chỗ/khung)`
+                            : "Khu Spa";
+                    }
+                }
+
+                // 3. Cập nhật thẻ Tóm tắt dịch vụ & Hộp xác nhận Bước 4
+                if (svc) {
+                    if (summaryServiceImage) {
+                        summaryServiceImage.src = resolveServiceImage(svc);
+                        summaryServiceImage.alt = svc.name;
+                    }
+                    if (summaryServiceTypeBadge) {
+                        summaryServiceTypeBadge.textContent = svc.serviceTypeLabel;
+                        summaryServiceTypeBadge.className = "badge rounded-pill " +
+                            (svc.serviceType === "VET_EXAM" ? "badge-vet" : "badge-grooming");
+                    }
+                    if (summaryServiceDuration) summaryServiceDuration.textContent = `${svc.durationMinutes} phút`;
+                    if (summaryServiceName) summaryServiceName.textContent = svc.name;
+                    if (summaryServiceDesc) summaryServiceDesc.textContent = svc.description || "";
+                    if (summaryServicePrice) summaryServicePrice.textContent = formatVnd(svc.price);
+
+                    if (confirmServiceDisplay) confirmServiceDisplay.textContent = svc.name;
+                    if (confirmPriceDisplay) confirmPriceDisplay.textContent = formatVnd(svc.price);
+                    if (confirmProviderDisplay) {
+                        confirmProviderDisplay.textContent = svc.serviceType === "VET_EXAM"
+                            ? (doc ? doc.fullName : "Chưa chọn bác sĩ")
+                            : (svc.resourceName || "Khu Spa");
+                    }
+                }
+
+                const formattedDate = formatDateVn(data.bookingDate);
+                if (slotDateLabel) slotDateLabel.textContent = formattedDate;
+                if (confirmDateDisplay) confirmDateDisplay.textContent = formattedDate;
+
+                // 4. Cập nhật badge số lượng khung giờ trống
+                if (availableSlotCountText) availableSlotCountText.textContent = availableCount;
+                if (availableSlotBadge) {
+                    availableSlotBadge.classList.remove("badge-vet", "bg-secondary-subtle", "text-muted");
+                    if (availableCount > 0) {
+                        availableSlotBadge.classList.add("badge-vet");
+                    } else {
+                        availableSlotBadge.classList.add("bg-secondary-subtle", "text-muted");
+                    }
+                }
+
+                // 5. Cập nhật dropdown #startTimeSelect và lưới nút khung giờ
+                if (startTimeSelect) {
+                    const prevSelected = startTimeSelect.value;
+                    startTimeSelect.innerHTML = '<option value="">-- Chọn khung giờ còn trống bên dưới --</option>';
+                    let firstAvailable = "";
+                    let keepPrev = false;
+
+                    slots.forEach((slot) => {
+                        if (slot.available) {
+                            const opt = document.createElement("option");
+                            opt.value = slot.startTime;
+                            opt.textContent = `${slot.startTime} – ${slot.endTime} (${slot.reason})`;
+                            startTimeSelect.appendChild(opt);
+                            if (!firstAvailable) firstAvailable = slot.startTime;
+                            if (slot.startTime === prevSelected) keepPrev = true;
+                        }
+                    });
+                    startTimeSelect.value = keepPrev ? prevSelected : firstAvailable;
+                }
+
+                if (emptySlotsAlert) emptySlotsAlert.classList.toggle("d-none", slots.length > 0);
+                if (fullSlotsAlert) fullSlotsAlert.classList.toggle("d-none", !(slots.length > 0 && availableCount === 0));
+
+                if (timeSlotGrid) {
+                    timeSlotGrid.classList.toggle("d-none", slots.length === 0);
+                    timeSlotGrid.innerHTML = "";
+                    slots.forEach((slot) => {
+                        const col = document.createElement("div");
+                        col.className = "col-6 col-sm-4 col-md-3 col-xl-2";
+
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        const stateClass = slot.state === "AVAILABLE"
+                            ? "slot-available"
+                            : (slot.state === "BOOKED" ? "slot-booked" : "slot-unavailable");
+                        btn.className = `time-slot-btn js-slot-btn ${stateClass}`;
+                        btn.disabled = !slot.available;
+                        btn.dataset.time = slot.startTime;
+                        btn.dataset.range = `${slot.startTime} – ${slot.endTime}`;
+                        btn.dataset.state = slot.state;
+
+                        const iconClass = slot.available ? "bi-clock" : "bi-lock-fill";
+                        const subtextClass = slot.state === "AVAILABLE"
+                            ? "text-success fw-semibold"
+                            : (slot.state === "BOOKED" ? "text-danger fw-semibold" : "text-muted");
+
+                        btn.innerHTML = `
+                            <div class="fw-bold font-monospace small">
+                                <i class="bi ${iconClass} me-1"></i>
+                                <span>${slot.startTime} – ${slot.endTime}</span>
+                            </div>
+                            <div class="slot-subtext ${subtextClass}" style="font-size: 0.72rem;">${slot.reason}</div>
+                        `;
+                        col.appendChild(btn);
+                        timeSlotGrid.appendChild(col);
+                    });
+                    bindSlotButtonClicks();
+                }
+
                 syncSlotButtonsFromSelect();
             }
+
+            async function fetchSlotsAjax() {
+                if (!serviceSelect || !dateInput) return;
+                const serviceId = serviceSelect.value;
+                const selectedOpt = serviceSelect.options[serviceSelect.selectedIndex];
+                const isVet = selectedOpt && selectedOpt.dataset.type === "VET_EXAM";
+                const doctorId = isVet && doctorSelect ? doctorSelect.value : "";
+                const bookingDate = dateInput.value;
+                if (!serviceId || !bookingDate) return;
+
+                if (slotLoadingSpinner) slotLoadingSpinner.classList.remove("d-none");
+                if (slotErrorAlert) slotErrorAlert.classList.add("d-none");
+                if (timeSlotGrid) timeSlotGrid.style.opacity = "0.5";
+
+                try {
+                    const params = new URLSearchParams({ serviceId, date: bookingDate });
+                    if (doctorId) params.set("doctorId", doctorId);
+
+                    const res = await fetch(`/api/v1/availability/slots?${params.toString()}`, {
+                        headers: { "Accept": "application/json" }
+                    });
+                    const payload = await res.json();
+                    if (!res.ok) {
+                        throw new Error(payload.message || "Không thể tải danh sách khung giờ trống.");
+                    }
+                    renderSlotsFromApi(payload);
+                } catch (err) {
+                    if (slotErrorAlert) {
+                        slotErrorAlert.textContent = err.message || "Có lỗi xảy ra khi tải khung giờ trống.";
+                        slotErrorAlert.classList.remove("d-none");
+                    }
+                } finally {
+                    if (slotLoadingSpinner) slotLoadingSpinner.classList.add("d-none");
+                    if (timeSlotGrid) timeSlotGrid.style.opacity = "1";
+                }
+            }
+
+            if (serviceSelect) serviceSelect.addEventListener("change", fetchSlotsAjax);
+            if (doctorSelect) doctorSelect.addEventListener("change", fetchSlotsAjax);
+            if (dateInput) dateInput.addEventListener("change", fetchSlotsAjax);
+
+            quickDateButtons.forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    if (!dateInput) return;
+                    const offset = btn.dataset.offset;
+                    let target;
+                    if (offset === "next") {
+                        const base = dateInput.value ? new Date(dateInput.value + "T00:00:00") : new Date();
+                        base.setDate(base.getDate() + 1);
+                        target = base;
+                    } else {
+                        target = new Date();
+                        target.setDate(target.getDate() + Number(offset));
+                    }
+                    const yyyy = target.getFullYear();
+                    const mm = String(target.getMonth() + 1).padStart(2, "0");
+                    const dd = String(target.getDate()).padStart(2, "0");
+                    const iso = `${yyyy}-${mm}-${dd}`;
+                    if (dateInput.max && iso > dateInput.max) return;
+                    if (dateInput.min && iso < dateInput.min) return;
+                    dateInput.value = iso;
+                    fetchSlotsAjax();
+                });
+            });
 
             function syncPetCardsFromSelect() {
                 if (!petSelect) return;
                 const selectedPetId = petSelect.value;
-                if (filterPetIdInput) {
-                    filterPetIdInput.value = selectedPetId;
-                }
+                if (filterPetIdInput) filterPetIdInput.value = selectedPetId;
                 petCards.forEach((card) => {
-                    if (card.dataset.petId === selectedPetId) {
-                        card.classList.add("active");
-                    } else {
-                        card.classList.remove("active");
-                    }
+                    card.classList.toggle("active", card.dataset.petId === selectedPetId);
                 });
                 if (confirmPetDisplay && petSelect.selectedIndex >= 0) {
                     confirmPetDisplay.textContent = petSelect.options[petSelect.selectedIndex].text;
                 }
+                updateStepper();
             }
 
             petCards.forEach((card) => {
@@ -486,6 +781,13 @@
                 customerNoteInput.addEventListener("input", syncNote);
                 syncNote();
             }
+
+            bindSlotButtonClicks();
+            if (startTimeSelect) {
+                startTimeSelect.addEventListener("change", syncSlotButtonsFromSelect);
+                syncSlotButtonsFromSelect();
+            }
+            updateStepper();
         });
     </script>
 </section>

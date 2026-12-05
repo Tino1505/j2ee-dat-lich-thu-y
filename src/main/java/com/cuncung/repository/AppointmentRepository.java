@@ -2,11 +2,14 @@ package com.cuncung.repository;
 
 import com.cuncung.entity.Appointment;
 import com.cuncung.entity.enums.AppointmentStatus;
+import com.cuncung.entity.enums.ServiceType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -119,5 +122,94 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     BigDecimal sumCompletedRevenueBetween(
             @Param("fromDate") LocalDateTime fromDate,
             @Param("toDate") LocalDateTime toDate);
+
+    // =========================================================================
+    // Tìm kiếm, Sắp xếp & Phân trang phía Database (Phase 3 - Bài 7.1)
+    // =========================================================================
+
+    @EntityGraph(attributePaths = {"pet", "service", "doctor", "doctor.user", "resource", "medicalRecord"})
+    @Query("""
+            SELECT a FROM Appointment a
+            JOIN a.pet p
+            JOIN a.service s
+            LEFT JOIN a.doctor d
+            LEFT JOIN d.user du
+            WHERE a.customer.id = :customerId
+              AND (:filterByStatus = false OR a.status IN :statuses)
+              AND (:keyword IS NULL
+                   OR LOWER(a.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR (du.fullName IS NOT NULL AND LOWER(du.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))))
+            """)
+    Page<Appointment> searchCustomerAppointments(
+            @Param("customerId") Long customerId,
+            @Param("filterByStatus") boolean filterByStatus,
+            @Param("statuses") Collection<AppointmentStatus> statuses,
+            @Param("keyword") String keyword,
+            Pageable pageable);
+
+    long countByCustomer_Id(Long customerId);
+
+    long countByCustomer_IdAndStatusIn(Long customerId, Collection<AppointmentStatus> statuses);
+
+    @EntityGraph(attributePaths = {"customer", "pet", "service", "medicalRecord"})
+    @Query("""
+            SELECT a FROM Appointment a
+            JOIN a.customer c
+            JOIN a.pet p
+            WHERE a.doctor.id = :doctorId
+              AND (:status IS NULL OR a.status = :status)
+              AND (:dayStart IS NULL OR (a.startAt >= :dayStart AND a.startAt < :dayEnd))
+              AND (:keyword IS NULL
+                   OR LOWER(a.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR (c.fullName IS NOT NULL AND LOWER(c.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                   OR (c.phone IS NOT NULL AND LOWER(c.phone) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Appointment> searchDoctorAppointments(
+            @Param("doctorId") Long doctorId,
+            @Param("status") AppointmentStatus status,
+            @Param("dayStart") LocalDateTime dayStart,
+            @Param("dayEnd") LocalDateTime dayEnd,
+            @Param("keyword") String keyword,
+            Pageable pageable);
+
+    long countByDoctor_Id(Long doctorId);
+
+    long countByDoctor_IdAndStatus(Long doctorId, AppointmentStatus status);
+
+    long countByDoctor_IdAndStartAtGreaterThanEqualAndStartAtLessThan(
+            Long doctorId, LocalDateTime dayStart, LocalDateTime dayEnd);
+
+    @EntityGraph(attributePaths = {"customer", "pet", "service", "doctor", "doctor.user", "resource", "medicalRecord"})
+    @Query("""
+            SELECT a FROM Appointment a
+            JOIN a.customer c
+            JOIN a.pet p
+            JOIN a.service s
+            LEFT JOIN a.doctor d
+            WHERE (:status IS NULL OR a.status = :status)
+              AND (:serviceType IS NULL OR s.serviceType = :serviceType)
+              AND (:doctorId IS NULL OR d.id = :doctorId)
+              AND (:dayStart IS NULL OR (a.startAt >= :dayStart AND a.startAt < :dayEnd))
+              AND (:keyword IS NULL
+                   OR LOWER(a.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR (c.fullName IS NOT NULL AND LOWER(c.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                   OR (c.phone IS NOT NULL AND LOWER(c.phone) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Appointment> searchAdminAppointments(
+            @Param("status") AppointmentStatus status,
+            @Param("serviceType") ServiceType serviceType,
+            @Param("doctorId") Long doctorId,
+            @Param("dayStart") LocalDateTime dayStart,
+            @Param("dayEnd") LocalDateTime dayEnd,
+            @Param("keyword") String keyword,
+            Pageable pageable);
+
+    long countByService_ServiceType(ServiceType serviceType);
+
+    long countByStatus(AppointmentStatus status);
 }
 

@@ -98,10 +98,22 @@
                 <thead class="table-light">
                 <tr>
                     <th>Mã lịch</th>
-                    <th>Khung giờ</th>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='startAt', sortDir=${sortBy == 'startAt' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
+                            Khung giờ
+                            <span th:if="${sortBy == 'startAt'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}">▼</span>
+                        </a>
+                    </th>
                     <th>Khách hàng &amp; Thú cưng</th>
                     <th>Dịch vụ &amp; Phân công</th>
-                    <th>Phí DV</th>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy='price', sortDir=${sortBy == 'price' and sortDir == 'desc' ? 'asc' : 'desc'}, page=0)}">
+                            Phí DV
+                            <span th:if="${sortBy == 'price'}" th:text="${sortDir == 'asc' ? '▲' : '▼'}"></span>
+                        </a>
+                    </th>
                     <th>Trạng thái &amp; Bệnh án</th>
                     <th class="text-end">Cập nhật trạng thái</th>
                 </tr>
@@ -150,8 +162,9 @@
                                 <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
                             </div>
                             <div class="mt-1" th:if="${apt.medicalRecord != null}">
-                                <a th:href="@{/admin/medical-records}"
+                                <a th:href="@{/admin/medical-records(q=${apt.medicalRecord.code})}"
                                    class="badge bg-success-subtle text-success border border-success-subtle font-monospace text-decoration-none"
+                                   title="Mở đúng hồ sơ bệnh án này"
                                    th:text="'#' + ${apt.medicalRecord.code}">#MR-001</a>
                             </div>
                         </td>
@@ -178,6 +191,35 @@
                 </th:block>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Thanh Phân trang phía DB -->
+        <div th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
+             class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+            <div class="text-muted">
+                Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
+                <strong th:text="${appointmentPage.totalPages}">2</strong>
+                (<span th:text="${appointmentPage.totalElements}">20</span> lịch hẹn)
+            </div>
+            <nav aria-label="Phân trang lịch hẹn quản trị">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+                        th:classappend="${i == appointmentPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/appointments(status=${selectedStatus}, serviceType=${selectedType}, doctorId=${selectedDoctorId}, date=${selectedDate}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </div>
 </section>

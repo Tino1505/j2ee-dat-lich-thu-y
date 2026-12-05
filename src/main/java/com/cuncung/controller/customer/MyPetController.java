@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -34,11 +35,14 @@ public class MyPetController {
     private final MedicalRecordService medicalRecordService;
 
     @GetMapping
-    public String myPets(Model model) {
+    public String myPets(
+            @RequestParam(name = "returnToBooking", defaultValue = "false") boolean returnToBooking,
+            Model model) {
         Long userId = currentUser.requireUserId();
         model.addAttribute("pets", petService.findMyPets(userId));
         model.addAttribute("speciesList", Species.values());
         model.addAttribute("genderList", PetGender.values());
+        model.addAttribute("returnToBooking", returnToBooking);
         if (!model.containsAttribute("petRequest")) {
             PetRequest defaultForm = new PetRequest();
             defaultForm.setSpecies(Species.DOG);
@@ -61,6 +65,7 @@ public class MyPetController {
     public String createPet(
             @Valid @ModelAttribute("petRequest") PetRequest petRequest,
             BindingResult bindingResult,
+            @RequestParam(name = "returnToBooking", defaultValue = "false") boolean returnToBooking,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -69,14 +74,21 @@ public class MyPetController {
             model.addAttribute("pets", petService.findMyPets(userId));
             model.addAttribute("speciesList", Species.values());
             model.addAttribute("genderList", PetGender.values());
+            model.addAttribute("returnToBooking", returnToBooking);
             return "customer/pets";
         }
 
         try {
-            petService.createPet(userId, petRequest);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm thú cưng '" + petRequest.getName() + "' vào hồ sơ của bạn!");
+            Pet created = petService.createPet(userId, petRequest);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã thêm thú cưng '" + created.getName() + "' vào hồ sơ của bạn!");
+            if (returnToBooking) {
+                return "redirect:/customer/booking?petId=" + created.getId();
+            }
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            if (returnToBooking) {
+                return "redirect:/customer/pets?returnToBooking=true";
+            }
         }
         return "redirect:/customer/pets";
     }

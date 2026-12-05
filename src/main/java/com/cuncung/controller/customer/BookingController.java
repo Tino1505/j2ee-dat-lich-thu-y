@@ -18,6 +18,8 @@ import com.cuncung.repository.DoctorProfileRepository;
 import com.cuncung.repository.MedicalRecordRepository;
 import com.cuncung.repository.ServiceItemRepository;
 import com.cuncung.security.CurrentUser;
+import com.cuncung.service.AppointmentQueryService;
+import com.cuncung.service.AppointmentQueryService.CustomerAppointmentCounts;
 import com.cuncung.service.AppointmentService;
 import com.cuncung.service.AvailabilityService;
 import com.cuncung.service.PetService;
@@ -26,6 +28,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -53,6 +56,7 @@ public class BookingController {
     private final DoctorProfileRepository doctorProfileRepository;
     private final AvailabilityService availabilityService;
     private final AppointmentService appointmentService;
+    private final AppointmentQueryService appointmentQueryService;
     private final AppointmentRepository appointmentRepository;
     private final MedicalRecordRepository medicalRecordRepository;
     private final Clock clock;
@@ -98,9 +102,11 @@ public class BookingController {
             throw ex;
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("bookingRequest", bookingRequest);
             return "redirect:/customer/booking?serviceId="
                     + (bookingRequest.getServiceId() != null ? bookingRequest.getServiceId() : "")
                     + "&doctorId=" + (bookingRequest.getDoctorId() != null ? bookingRequest.getDoctorId() : "")
+                    + "&petId=" + (bookingRequest.getPetId() != null ? bookingRequest.getPetId() : "")
                     + "&bookingDate=" + (bookingRequest.getBookingDate() != null ? bookingRequest.getBookingDate() : "");
         }
     }
@@ -180,40 +186,29 @@ public class BookingController {
     @GetMapping("/appointments")
     public String myAppointments(
             @RequestParam(required = false) String filter,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "startAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             Model model) {
         Long userId = currentUser.requireUserId();
-        List<Appointment> allAppointments = appointmentRepository.findByCustomer_IdOrderByStartAtDesc(userId);
-
-        long upcomingCount = allAppointments.stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.PENDING || a.getStatus() == AppointmentStatus.CONFIRMED)
-                .count();
-        long completedCount = allAppointments.stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED)
-                .count();
-        long cancelledCount = allAppointments.stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.CANCELLED || a.getStatus() == AppointmentStatus.NO_SHOW)
-                .count();
-
         String normalizedFilter = filter != null && !filter.isBlank() ? filter.trim().toLowerCase() : "all";
-        List<Appointment> filtered = switch (normalizedFilter) {
-            case "upcoming" -> allAppointments.stream()
-                    .filter(a -> a.getStatus() == AppointmentStatus.PENDING || a.getStatus() == AppointmentStatus.CONFIRMED)
-                    .toList();
-            case "completed" -> allAppointments.stream()
-                    .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED)
-                    .toList();
-            case "cancelled" -> allAppointments.stream()
-                    .filter(a -> a.getStatus() == AppointmentStatus.CANCELLED || a.getStatus() == AppointmentStatus.NO_SHOW)
-                    .toList();
-            default -> allAppointments;
-        };
 
-        model.addAttribute("appointments", filtered);
+        CustomerAppointmentCounts counts = appointmentQueryService.getCustomerCounts(userId);
+        Page<Appointment> appointmentPage = appointmentQueryService.searchCustomerAppointments(
+                userId, normalizedFilter, keyword, sortBy, sortDir, page, size);
+
+        model.addAttribute("appointmentPage", appointmentPage);
+        model.addAttribute("appointments", appointmentPage.getContent());
         model.addAttribute("selectedFilter", normalizedFilter);
-        model.addAttribute("totalCount", allAppointments.size());
-        model.addAttribute("upcomingCount", upcomingCount);
-        model.addAttribute("completedCount", completedCount);
-        model.addAttribute("cancelledCount", cancelledCount);
+        model.addAttribute("keyword", keyword != null ? keyword.trim() : "");
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("totalCount", counts.total());
+        model.addAttribute("upcomingCount", counts.upcoming());
+        model.addAttribute("completedCount", counts.completed());
+        model.addAttribute("cancelledCount", counts.cancelled());
         return "customer/appointments";
     }
 

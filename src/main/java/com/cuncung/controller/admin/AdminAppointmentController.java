@@ -7,12 +7,15 @@ import com.cuncung.exception.BusinessException;
 import com.cuncung.exception.ResourceNotFoundException;
 import com.cuncung.repository.AppointmentRepository;
 import com.cuncung.repository.DoctorProfileRepository;
+import com.cuncung.service.AppointmentQueryService;
+import com.cuncung.service.AppointmentQueryService.AdminAppointmentCounts;
 import com.cuncung.service.AppointmentService;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,6 +37,7 @@ public class AdminAppointmentController {
     private final AppointmentRepository appointmentRepository;
     private final DoctorProfileRepository doctorProfileRepository;
     private final AppointmentService appointmentService;
+    private final AppointmentQueryService appointmentQueryService;
 
     @GetMapping
     public String listAppointments(
@@ -42,43 +46,27 @@ public class AdminAppointmentController {
             @RequestParam(name = "doctorId", required = false) Long doctorId,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFilter,
+            @RequestParam(defaultValue = "startAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             Model model) {
 
-        List<Appointment> allAppointments = appointmentRepository.findAllByOrderByStartAtDesc();
-        long vetCount = allAppointments.stream()
-                .filter(a -> a.getService().getServiceType() == ServiceType.VET_EXAM)
-                .count();
-        long groomingCount = allAppointments.stream()
-                .filter(a -> a.getService().getServiceType() == ServiceType.GROOMING)
-                .count();
-        long pendingCount = allAppointments.stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.PENDING)
-                .count();
-
-        String normalizedKeyword = keyword != null && !keyword.isBlank() ? keyword.trim().toLowerCase() : null;
-
-        List<Appointment> appointments = allAppointments.stream()
-                .filter(a -> statusFilter == null || a.getStatus() == statusFilter)
-                .filter(a -> typeFilter == null || a.getService().getServiceType() == typeFilter)
-                .filter(a -> doctorId == null || (a.getDoctor() != null && a.getDoctor().getId().equals(doctorId)))
-                .filter(a -> dateFilter == null || a.getStartAt().toLocalDate().equals(dateFilter))
-                .filter(a -> normalizedKeyword == null
-                        || (a.getCode() != null && a.getCode().toLowerCase().contains(normalizedKeyword))
-                        || (a.getCustomer() != null && a.getCustomer().getFullName() != null
-                                && a.getCustomer().getFullName().toLowerCase().contains(normalizedKeyword))
-                        || (a.getPet() != null && a.getPet().getName() != null
-                                && a.getPet().getName().toLowerCase().contains(normalizedKeyword)))
-                .toList();
+        AdminAppointmentCounts counts = appointmentQueryService.getAdminCounts();
+        Page<Appointment> appointmentPage = appointmentQueryService.searchAdminAppointments(
+                statusFilter, typeFilter, doctorId, dateFilter, keyword, sortBy, sortDir, page, size);
+        List<Appointment> appointments = appointmentPage.getContent();
 
         Map<Long, List<AppointmentStatus>> allowedStatusesById = new LinkedHashMap<>();
         for (Appointment apt : appointments) {
             allowedStatusesById.put(apt.getId(), appointmentService.getAllowedNextStatusesForAdmin(apt));
         }
 
-        model.addAttribute("totalCount", allAppointments.size());
-        model.addAttribute("vetCount", vetCount);
-        model.addAttribute("groomingCount", groomingCount);
-        model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("totalCount", counts.total());
+        model.addAttribute("vetCount", counts.vet());
+        model.addAttribute("groomingCount", counts.grooming());
+        model.addAttribute("pendingCount", counts.pending());
+        model.addAttribute("appointmentPage", appointmentPage);
         model.addAttribute("appointments", appointments);
         model.addAttribute("allowedStatusesById", allowedStatusesById);
         model.addAttribute("doctors", doctorProfileRepository.findAllByOrderByIdAsc());
@@ -89,6 +77,8 @@ public class AdminAppointmentController {
         model.addAttribute("selectedDoctorId", doctorId);
         model.addAttribute("selectedDate", dateFilter);
         model.addAttribute("keyword", keyword != null ? keyword.trim() : "");
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
         return "admin/appointments";
     }
 

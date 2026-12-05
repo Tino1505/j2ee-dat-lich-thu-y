@@ -3,8 +3,12 @@ package com.cuncung.repository;
 import com.cuncung.entity.MedicalRecord;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Repository truy vấn bảng medical_records (hồ sơ khám bệnh).
@@ -28,5 +32,22 @@ public interface MedicalRecordRepository extends JpaRepository<MedicalRecord, Lo
 
     @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.customer", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
     List<MedicalRecord> findAllByOrderByCreatedAtDesc();
+
+    @EntityGraph(attributePaths = {"appointment", "appointment.pet", "appointment.customer", "appointment.service", "appointment.doctor", "appointment.doctor.user"})
+    @Query("""
+            SELECT r FROM MedicalRecord r
+            JOIN r.appointment a
+            JOIN a.pet p
+            JOIN a.customer c
+            WHERE (:keyword IS NULL
+                   OR LOWER(r.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(a.code) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR (c.fullName IS NOT NULL AND LOWER(c.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                   OR LOWER(r.diagnosis) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<MedicalRecord> searchAdminMedicalRecords(
+            @Param("keyword") String keyword,
+            Pageable pageable);
 }
 
