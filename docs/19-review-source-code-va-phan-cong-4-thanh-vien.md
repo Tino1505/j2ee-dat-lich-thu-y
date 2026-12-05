@@ -6,6 +6,7 @@
   - **5 đối tượng/chức năng cốt lõi**: **Chủ nuôi**, **Thú cưng**, **Bác sĩ**, **Lịch khám**, **Hồ sơ khám** *(kết hợp mở rộng Giỏ hàng & Đặt hàng đáp ứng đầy đủ nội dung Bài 7 giáo trình COS141)*.
   - **Nghiệp vụ bắt buộc**: **Không trùng lịch bác sĩ; chỉ cho đặt lịch còn trống**.
 - **Nhóm thực hiện**: 4 thành viên (`TV1`, `TV2`, `TV3`, `TV4`).
+- **Trạng thái dự án**: **✅ Đã hoàn thành 4/4 Phase nâng cấp** (Commit `0bd8838` trên nhánh `main` · **70/70 tests PASS** · Đóng gói **Executable JAR** & **Docker** sẵn sàng).
 - **Tài liệu đối chiếu**:
   - Giáo trình `[COS141] Phát triển Ứng dụng với J2EE.pdf` (Bài 1 → Bài 8)
   - Đề cương Seminar `De_cuong_seminar_10_nhom_J2EE_Spring_Boot_Buoi_3.docx` (10 chuyên đề)
@@ -15,343 +16,219 @@
 
 ## PHẦN 1: REVIEW SOURCE CODE, KIẾN TRÚC, BACKEND & FRONTEND
 
-### 1.1. Tổng quan Cấu trúc Source Code hiện tại
+### 1.1. Tổng quan Cấu trúc Source Code hiện tại (Sau khi hoàn tất 4 Phase)
 
-Dự án được tổ chức theo **Layered Architecture (MVC chuẩn doanh nghiệp)** với mức độ hoàn thiện nền tảng rất tốt:
+Dự án được tổ chức theo **Layered Architecture (MVC + RESTful API chuẩn doanh nghiệp)** với đầy đủ kiểm thử tự động và cấu hình đóng gói triển khai:
 
 ```text
-src/main/java/com/cuncung/
-├── config/            # 4 files: AppProperties, TimeConfig (Clock Bean), WebMvcConfig
-├── controller/        # 35 MVC @Controller chia theo 4 cổng vai trò:
-│   ├── publicsite/    #   Home, Auth, Catalog (Services/Products/Pets)
-│   ├── customer/      #   Booking, MyPet, Profile, PhoneVerification, Cart, Checkout, MyOrder
-│   ├── doctor/        #   Dashboard, Schedule, Appointment, Booking (đặt hộ), MedicalRecord, Profile
-│   └── admin/         #   Dashboard, Doctor, Appointment, MedicalRecord, User, Order, Product...
-├── dto/               # 14 files: request/ (11 DTO có Bean Validation) + response/ (TimeSlotView...)
-├── entity/            # 25 JPA Entities + BaseEntity + 13 enums/ (ánh xạ 23 bảng SQL Server)
-├── exception/         # GlobalExceptionHandler (@ControllerAdvice) + 5 custom exceptions
-├── repository/        # 24 Spring Data JPA Repositories (có @EntityGraph & PESSIMISTIC_WRITE)
-├── security/          # Spring Security 6: SecurityConfig, BCrypt(10), RoleBasedSuccessHandler, CurrentUser
-├── service/           # 17 Services + sms/ (OTP) – xử lý nghiệp vụ & transaction
-└── validation/        # Custom Bean Validation (@PhoneNumber, @PasswordMatches)
-
-src/main/resources/
-├── application.properties & application-dev.properties (ddl-auto=validate, open-in-view=false)
-├── messages.properties (i18n tiếng Việt UTF-8)
-├── static/            # css/style.css, js/app.js, images/
-└── templates/         # layout/ (4 layout + fragments), public/, auth/, customer/, doctor/, admin/, error/
-
-src/test/java/com/cuncung/
-└── 10 lớp test (63/63 test PASS): Unit Test, SecurityAccessTest, BookingFlowIntegrationTest, ConcurrentBookingTest
+2410060219-cun-cung/
+├── Dockerfile                     # Multi-stage build (Maven JDK 21 -> JRE 21 Alpine)
+├── docker-compose.yml             # Chạy ứng dụng qua Docker kết nối DB bằng biến môi trường
+├── .dockerignore                  # Loại trừ target/, docs/, database/, .git/ khi build image
+├── database/                      # 4 script SQL Server (00_create_login -> 03_seed_data)
+├── src/main/java/com/cuncung/
+│   ├── config/                    # 4 files: AppProperties, TimeConfig (Clock Bean), WebMvcConfig
+│   ├── controller/                # 36 Controllers chia theo 5 nhóm rõ ràng:
+│   │   ├── api/                   #   BookingApiController (@RestController /api/v1/**)
+│   │   ├── publicsite/            #   Home, Auth, Catalog (Services/Products/Pets)
+│   │   ├── customer/              #   Booking, MyPet, Profile, PhoneVerification, Cart, Checkout, MyOrder
+│   │   ├── doctor/                #   Dashboard, Schedule, Appointment, Booking (đặt hộ), MedicalRecord, Profile
+│   │   └── admin/                 #   Dashboard, Doctor, Appointment, MedicalRecord, User, Order, Product...
+│   ├── dto/                       # 20 files: request/ (12 DTO có Bean Validation) + response/ (8 Response DTO)
+│   ├── entity/                    # 25 JPA Entities + BaseEntity + 13 enums/ (ánh xạ 23 bảng SQL Server)
+│   ├── exception/                 # GlobalExceptionHandler (MVC HTML) + ApiExceptionHandler (REST JSON) + 5 custom exceptions
+│   ├── repository/                # 24 Spring Data JPA Repositories (@EntityGraph, PESSIMISTIC_WRITE, DB Pageable)
+│   ├── security/                  # Spring Security 6: SecurityConfig (MVC + API 401/403 JSON), BCrypt(10), CurrentUser
+│   ├── service/                   # 19 Services (gồm DoctorManagementService, AppointmentQueryService) + sms/ (OTP)
+│   └── validation/                # Custom Bean Validation (@PhoneNumber, @PasswordMatches)
+├── src/main/resources/
+│   ├── application.properties & application-dev.properties (ddl-auto=validate, open-in-view=false)
+│   ├── messages.properties        # i18n tiếng Việt UTF-8
+│   ├── static/                    # css/style.css, js/app.js, images/
+│   └── templates/                 # layout/ (4 layout + fragments), public/, auth/, customer/, doctor/, admin/, error/
+└── src/test/java/com/cuncung/
+    └── 11 lớp test (70/70 test PASS): Unit Test, SecurityAccessTest, BookingApiControllerTest,
+        BookingFlowIntegrationTest, ConcurrentBookingTest, StockConcurrencyTest
 ```
 
 ---
 
 ### 1.2. Review Chi tiết Backend (BE)
 
-#### A. Điểm mạnh nổi bật (Giữ nguyên & phát huy khi báo cáo)
-1. **Nghiệp vụ chống trùng lịch bác sĩ cực kỳ chặt chẽ (`AppointmentService` + `AvailabilityService`)**:
-   - Dùng **Pessimistic Locking (`PESSIMISTIC_WRITE`)** theo thứ tự cố định `(DoctorProfile / ServiceResource) → Pet` để chống **Double Booking** khi nhiều khách đặt cùng khung giờ và tránh **Deadlock**.
+#### A. Điểm mạnh nổi bật
+1. **Nghiệp vụ chống trùng lịch bác sĩ chặt chẽ (`AppointmentService` + `AvailabilityService`)**:
+   - Dùng **Pessimistic Locking (`PESSIMISTIC_WRITE` → `UPDLOCK, ROWLOCK` trên SQL Server)** theo thứ tự cố định `(DoctorProfile / ServiceResource) → Pet` để chống **Double Booking** khi $\ge 2$ khách hàng bấm đặt cùng 1 bác sĩ và cùng 1 khung giờ, đồng thời tránh **Deadlock**.
    - Kiểm tra đầy đủ 6 tầng điều kiện: khung giờ bội số 30 phút (`:00` / `:30`), đặt trước tối thiểu 30 phút & tối đa 30 ngày, bác sĩ còn nhận lịch & có ca trực (`DoctorSchedule`), không rơi vào lịch nghỉ (`DoctorTimeOff`), không trùng lịch bác sĩ, không trùng lịch của chính thú cưng.
-   - Đã có **ConcurrentBookingTest** và **BookingFlowIntegrationTest** (63/63 PASS).
-2. **Thiết kế JPA & Transaction chuẩn Production**:
-   - Tắt `spring.jpa.open-in-view=false` (tránh N+1 query ẩn ở View), bật `ddl-auto=validate` kết hợp script SQL chuẩn hóa (`00` → `03`).
-   - Sử dụng `@Transactional` cho các nghiệp vụ nhạy cảm: đặt lịch, lưu bệnh án (tự động chuyển `CONFIRMED → COMPLETED` và đồng bộ cân nặng `Pet.weightKg`), đặt hàng (trừ kho nguyên tử `decreaseStockIfAvailable` & hoàn kho khi hủy).
-3. **Bảo mật Spring Security 6 bài bản**:
-   - Phân quyền URL theo 3 vai trò (`ADMIN`, `DOCTOR`, `CUSTOMER`), mã hóa mật khẩu bằng `BCryptPasswordEncoder(10)`, kích hoạt `@EnableMethodSecurity`, điều hướng sau đăng nhập theo role (`RoleBasedSuccessHandler`), kiểm tra quyền sở hữu tài nguyên (IDOR protection → ném `AccessDeniedBusinessException` trả HTTP 403).
-4. **State Machine rõ ràng cho trạng thái lịch hẹn**:
-   - Không cho chuyển ngược trạng thái kết thúc (`COMPLETED`, `CANCELLED`, `NO_SHOW`) về trạng thái mở để tránh phá vỡ tính toàn vẹn lịch bác sĩ.
+   - Đã kiểm chứng bằng `ConcurrentBookingTest` (4 luồng đặt đồng thời → đúng 1 người thành công, 3 người nhận `BookingConflictException`) và `BookingApiControllerTest` (trả `201 Created` cho người đặt trước và `409 Conflict` JSON cho người đặt trùng).
+2. **RESTful API hoàn chỉnh (`/api/v1/**`) & Xử lý lỗi JSON tập trung**:
+   - `BookingApiController` cung cấp 5 endpoint chuẩn REST (`GET /services`, `GET /doctors`, `GET /availability/slots`, `POST /appointments`, `PATCH /appointments/{id}/cancel`), chỉ trả DTO Record sạch, không expose JPA Entity.
+   - `ApiExceptionHandler` (`@RestControllerAdvice`, `@Order(HIGHEST_PRECEDENCE)`) trả chuẩn `ApiErrorResponse` JSON (`400`, `403`, `404`, `409`).
+3. **Thiết kế JPA, Phân trang phía DB & Transaction chuẩn Production**:
+   - Tắt `spring.jpa.open-in-view=false`, bật `ddl-auto=validate`.
+   - `AppointmentQueryService` + `AppointmentRepository` / `MedicalRecordRepository` thực hiện tìm kiếm, sắp xếp và phân trang trực tiếp trên SQL Server (`Pageable` / `Page<T>`), tự chống lỗi khi `page < 0` hoặc `page >= totalPages`.
+   - Sử dụng `@Transactional` cho đặt lịch, tạo bác sĩ (`DoctorManagementService`), lập bệnh án (tự chuyển `CONFIRMED → COMPLETED` và đồng bộ cân nặng `Pet.weightKg`), đặt hàng (trừ kho nguyên tử & hoàn kho khi hủy).
+4. **Bảo mật Spring Security 6 toàn diện cho cả MVC & API**:
+   - Phân quyền URL cho 3 vai trò (`ADMIN`, `DOCTOR`, `CUSTOMER`), mã hóa mật khẩu bằng `BCryptPasswordEncoder(10)`, `@EnableMethodSecurity`, IDOR protection (`403`).
+   - Request `/api/**` chưa đăng nhập trả JSON `401 Unauthorized`, sai role trả JSON `403 Forbidden`; các form MVC vẫn giữ nguyên bảo vệ CSRF 100% và redirect `/login` / `/access-denied`.
 
-#### B. Các vấn đề & lỗ hổng cần cải thiện ở Backend (Action Items)
+#### B. Kết quả xử lý các vấn đề Backend đã phát hiện khi Review
 
-| Mức độ | Hạng mục | Thực trạng trong Source Code | Tác động & Hướng khắc phục |
+| Mức độ | Hạng mục phát hiện ban đầu | Giải pháp đã triển khai | Trạng thái |
 |---|---|---|---|
-| **Cao** | **Thiếu hoàn toàn RESTful API (`@RestController`)** | 35/35 Controller đều là `@Controller` trả View HTML; chưa có bất kỳ `@RestController` hay endpoint `/api/**` nào. | **Thiếu chuyên đề 4** (*Xây dựng RESTful API với Spring Boot*) trong đề cương. Cần tạo các `@RestController` phục vụ tải khung giờ trống động, tra cứu bác sĩ/dịch vụ và thao tác lịch hẹn dạng JSON. |
-| **Cao** | **Thiếu Phân trang & Sắp xếp phía DB cho Lịch khám & Hồ sơ khám** | `BookingController.myAppointments()`, `DoctorAppointmentController.listAppointments()`, `AdminAppointmentController.listAppointments()` đang gọi `findAll...()` tải toàn bộ vào RAM rồi lọc bằng Java Stream. `Pageable` hiện chỉ dùng cho Product/Category/Order/User. | Chưa đạt chuẩn Bài 7.1 (*Phân biệt phân trang phía DB vs giao diện*) ngay trên đối tượng **Lịch khám** cốt lõi của đề tài. Cần bổ sung `Page<Appointment>` với `Pageable` + `Sort` tại `AppointmentRepository`. |
-| **Trung bình** | **Vi phạm phân tầng MVC ở một số Controller** | `BookingController`, `DoctorAppointmentController`, `AdminAppointmentController` inject trực tiếp `Repository`. Đặc biệt `AdminDoctorController.createDoctor()` nhận 8 `@RequestParam` thô, không dùng DTO `@Valid`, đặt `@Transactional` và gọi `PasswordEncoder` + `UserRepository` ngay trong Controller. | Dễ bị giảng viên hỏi xoáy khi chấm kiến trúc MVC & Validation. Cần tạo `DoctorCreateRequest` DTO (`@Valid`) và đưa logic tạo bác sĩ vào `DoctorManagementService`. |
-| **Trung bình** | **Chưa có `@RestControllerAdvice` cho API JSON** | `GlobalExceptionHandler` hiện chỉ trả về trang HTML (`error/404`, `error/403`, `error/500`). | Khi có `/api/**`, nếu lỗi validation hoặc trùng lịch (`409 Conflict`) sẽ trả HTML thay vì JSON. Cần tách `ApiExceptionHandler` (`@RestControllerAdvice`) trả chuẩn JSON `ApiErrorResponse`. |
-| **Trung bình** | **Mất dữ liệu form khi đặt lịch gặp `BusinessException`** | `BookingController.submitBooking()` (dòng 99–105) redirect về `/customer/booking?serviceId=...&doctorId=...&bookingDate=...` nhưng **bỏ quên** `petId` và `customerNote`. | Khách hàng bị mất ghi chú triệu chứng và thú cưng đã chọn khi chẳng may bị trùng slot. Cần giữ lại bằng `RedirectAttributes` hoặc xử lý qua AJAX. |
-| **Trung bình** | **Thiếu cấu hình Đóng gói & Triển khai Docker** | Chưa có `Dockerfile`, `docker-compose.yml` và hướng dẫn build/chạy `java -jar` với biến môi trường. | Cần thiết cho **Bài 8 / Chuyên đề 10** (*Kiểm thử và triển khai ứng dụng Spring Boot*). |
+| **Cao** | Thiếu hoàn toàn RESTful API (`@RestController`) | Xây dựng `BookingApiController` (`/api/v1/**`) cùng 4 Response DTO + `@EntityGraph` (`findWithResourceById`, `findWithUserById`) | ✅ Đã hoàn thành (Phase 2) |
+| **Cao** | Thiếu Phân trang & Sắp xếp phía DB cho Lịch khám & Hồ sơ khám | Bổ sung JPQL `Pageable` + `COUNT` tại `AppointmentRepository` & `MedicalRecordRepository`, tạo `AppointmentQueryService` và áp dụng cho 4 Controller (Customer, Doctor, Admin Appointments & Admin Medical Records) | ✅ Đã hoàn thành (Phase 3) |
+| **Trung bình** | Vi phạm phân tầng MVC & thiếu DTO Validation tại `AdminDoctorController` | Tạo `DoctorCreateRequest` (`@Valid`) và `DoctorManagementService` (`@Transactional`), tách toàn bộ logic tạo/sửa/bật-tắt bác sĩ khỏi Controller | ✅ Đã hoàn thành (Phase 1) |
+| **Trung bình** | Chưa có `@RestControllerAdvice` cho API JSON | Tạo `ApiErrorResponse` & `ApiExceptionHandler` + cập nhật `SecurityConfig` trả JSON `401`/`403` cho `/api/**` | ✅ Đã hoàn thành (Phase 1) |
+| **Trung bình** | Mất `petId` & `customerNote` khi đặt lịch gặp `BusinessException` | Giữ lại `bookingRequest` qua `RedirectAttributes` & truyền `petId` trên URL redirect tại `BookingController` | ✅ Đã hoàn thành (Phase 2) |
+| **Trung bình** | Thiếu cấu hình Đóng gói & Triển khai Docker | Tạo `Dockerfile` (multi-stage JDK 21 → JRE 21), `docker-compose.yml`, `.dockerignore`, cập nhật `README.md` và build kiểm chứng `target/cun-cung-0.0.1-SNAPSHOT.jar` | ✅ Đã hoàn thành (Phase 4) |
 
 ---
 
 ### 1.3. Review Chi tiết Frontend (FE) & Trải nghiệm Người dùng (UX)
 
 #### A. Điểm mạnh nổi bật
-- **Bố cục tách bạch 4 layout rõ ràng**: `layout/public.html`, `layout/customer.html`, `layout/doctor.html`, `layout/admin.html` kèm các fragment tái sử dụng (`alerts.html`, `ui-components.html`, `service-card.html`).
-- **Trang đặt lịch (`customer/booking.html`) trực quan**: Có thanh quy trình 4 bước, thẻ chọn thú cưng trực quan, lưới khung giờ phân 4 màu trạng thái (`SELECTED`, `AVAILABLE`, `BOOKED`, `UNAVAILABLE`), và hộp tóm tắt xác nhận ở Bước 4.
-- **Tích hợp `sec:authorize`** để ẩn/hiện nút bấm đúng vai trò và hỗ trợ `messages.properties` tiếng Việt đầy đủ.
+- **4 Layout tách biệt rõ ràng**: `layout/public.html`, `layout/customer.html`, `layout/doctor.html`, `layout/admin.html` + các fragment tái sử dụng (`alerts.html`, `ui-components.html`, `service-card.html`).
+- **Tích hợp `sec:authorize`** ẩn/hiện nút chức năng đúng 3 vai trò và `messages.properties` tiếng Việt đầy đủ.
 
-#### B. Các điểm nghẽn UX cần điều chỉnh để thân thiện hơn với người dùng
+#### B. Kết quả nâng cấp UX cho người dùng cuối
 
-| Trang / Luồng | Vấn đề UX hiện tại trong code | Giải pháp nâng cấp thân thiện hơn |
-|---|---|---|
-| **Đặt lịch khám** (`customer/booking.html`) | Khi đổi Dịch vụ / Bác sĩ / Ngày hẹn, thẻ `<select>` và `<input type="date">` gọi `onchange="this.form.submit()"` → **reload toàn bộ trang**, giật màn hình, nhảy về đầu trang và dễ mất ghi chú triệu chứng đang gõ. | Gọi **REST API `GET /api/v1/availability/slots`** bằng `fetch()` để cập nhật lưới khung giờ mượt mà không reload trang, kèm trạng thái Loading spinner. |
-| **Đặt lịch khám** (`customer/booking.html`) | Thanh 4 bước ở đầu trang hiện đang **tĩnh** (chỉ tô xanh cứng Bước 1, không đổi trạng thái khi người dùng đã chọn xong Bước 2, 3, 4). | Cập nhật JS tự động đổi trạng thái `completed / active` cho từng bước 1 → 4 khi khách chọn xong, giúp khách biết mình đang ở bước nào. |
-| **Đặt lịch khám** (`customer/booking.html`) | Người dùng phải nhìn đồng thời cả **Thẻ thú cưng + Dropdown thú cưng** và cả **Lưới ô giờ + Dropdown giờ** (trùng lặp UI, hơi rối mắt trên màn hình nhỏ). | Ẩn 2 dropdown kỹ thuật (`d-none`) hoặc chỉ giữ dạng input ẩn đồng bộ, để người dùng chỉ cần bấm trực quan vào **Thẻ thú cưng** và **Ô giờ màu xanh**. |
-| **Lịch hẹn khách hàng** (`customer/appointments.html`) | Form hủy lịch đặt ô `<input placeholder="Lý do hủy">` + nút Hủy nằm ngang trực tiếp trong cột Thao tác của bảng → làm bảng rất chật và khó bấm trên mobile; chưa có ô tìm kiếm & phân trang. | Đưa thao tác Hủy lịch vào **Bootstrap Modal xác nhận** (có gợi ý nhanh lý do hủy: *Bận đột xuất*, *Đổi giờ khác*, *Thú cưng đã khỏe* + ô nhập tự do) và bổ sung thanh tìm kiếm/sắp xếp/phân trang. |
-| **Cổng Bác sĩ** (`doctor/appointments.html`) | Bấm nút **Duyệt** ở trang danh sách sẽ redirect sang trang chi tiết (`/doctor/appointments/{id}`), gây bất tiện nếu bác sĩ muốn duyệt nhanh nhiều lịch liên tiếp. Chưa có phân trang & sắp xếp theo giờ khám. | Giữ bác sĩ ở lại trang danh sách (hoặc hỗ trợ duyệt nhanh 1-click kèm toast thông báo), thêm sắp xếp theo giờ tăng/giảm và phân trang. |
-| **Quản lý Thú cưng** (`customer/pets.html`) | Cần kiểm tra trải nghiệm thêm/sửa nhanh thú cưng ngay từ luồng đặt lịch (nếu khách chưa có thú cưng hoặc muốn thêm bé mới). | Bổ sung nút quay lại đặt lịch ngay sau khi tạo thú cưng thành công (`?returnToBooking=true`) để không bị đứt mạch trải nghiệm. |
-| **Quản trị Admin** (`admin/doctors.html`, `admin/appointments.html`) | Form thêm bác sĩ chưa hiển thị lỗi validation chi tiết từng trường (`is-invalid` + `invalid-feedback`); bảng lịch hẹn chưa phân trang; link mã bệnh án ở `admin/appointments.html` (dòng 153) đang trỏ chung về `/admin/medical-records` thay vì lọc/mở đúng bệnh án đó. | Áp dụng hiển thị lỗi từng trường chuẩn Bootstrap 5, bổ sung phân trang/sắp xếp và liên kết chính xác đến chi tiết hồ sơ khám. |
+| Trang / Luồng | Điểm nghẽn UX ban đầu | Cải tiến đã hoàn thành | Trạng thái |
+|---|---|---|---|
+| **Đặt lịch khám** (`customer/booking.html`) | Đổi Dịch vụ / Bác sĩ / Ngày phải reload toàn trang (`this.form.submit()`) gây giật màn hình & mất ghi chú | Gọi **AJAX `fetch('/api/v1/availability/slots')`** kèm spinner loading, tự động cập nhật lưới slot 4 màu, thẻ dịch vụ, cột Bác sĩ/Khu Spa & hộp xác nhận Bước 4 không reload trang; thêm nút chọn nhanh ngày (**Hôm nay**, **Ngày mai**, **+1 ngày**) | ✅ Đã hoàn thành (Phase 2) |
+| **Đặt lịch khám** (`customer/booking.html`) | Stepper 4 bước tĩnh & trùng lặp 2 dropdown kỹ thuật với Thẻ thú cưng / Lưới khung giờ | Làm **Stepper 4 bước động** tự đánh dấu tích xanh theo tiến độ; ẩn gọn `#petIdSelect`, `#startTimeSelect` (`d-none`) để người dùng thao tác trực quan | ✅ Đã hoàn thành (Phase 2) |
+| **Lịch hẹn khách hàng** (`customer/appointments.html`) | Form hủy lịch inline chật chội trong bảng; chưa có tìm kiếm, sắp xếp & phân trang | Thay bằng **Bootstrap Modal `#cancelAppointmentModal`** có 3 chip chọn nhanh lý do hủy; bổ sung ô tìm kiếm, chọn sắp xếp & thanh phân trang phía DB | ✅ Đã hoàn thành (Phase 2 & 3) |
+| **Cổng Bác sĩ** (`doctor/appointments.html`) | Bấm **Duyệt** bị nhảy sang trang chi tiết; chưa có sắp xếp & phân trang | Thêm `returnTo=list` giúp **Duyệt nhanh** nhiều lịch liên tiếp ngay trên bảng; bổ sung sắp xếp cột `Khung giờ ▲/▼` & phân trang phía DB | ✅ Đã hoàn thành (Phase 3) |
+| **Quản lý Thú cưng** (`customer/pets.html`) | Thêm thú cưng từ trang đặt lịch bị đứt mạch phải tự quay lại; thiếu hiển thị lỗi inline | Hỗ trợ `?returnToBooking=true` tự đưa khách quay về `/customer/booking?petId={id}` chọn sẵn bé vừa tạo + hiển thị lỗi validation inline từng ô | ✅ Đã hoàn thành (Phase 1) |
+| **Quản trị Admin** (`admin/doctors.html`, `admin/appointments.html`, `admin/medical-records.html`, `admin/orders.html`) | Form thêm bác sĩ chưa báo lỗi inline; bảng lịch/bệnh án chưa phân trang; link mã bệnh án trỏ chung chung; lỗi icon voucher | Hiển thị lỗi inline `is-invalid`/`invalid-feedback` trên `admin/doctors.html`; thêm sắp xếp & phân trang cho `admin/appointments.html` & `admin/medical-records.html`; sửa link `#MR-...` lọc đúng bệnh án; sửa icon voucher trên `admin/orders.html` | ✅ Đã hoàn thành (Phase 1, 3 & 4) |
 
 ---
 
-### 1.4. Đánh giá Đối chiếu với 10 Chuyên đề Giáo trình COS141
+### 1.4. Đánh giá Đối chiếu với 10 Chuyên đề Giáo trình COS141 (Cập nhật mới nhất)
 
-| STT | Chuyên đề trong Đề cương / Báo cáo | Mức độ hiện có trong Source Code | Việc cần bổ sung để đạt điểm tối đa |
+| STT | Chuyên đề trong Đề cương / Báo cáo | Trạng thái hiện tại | Minh chứng thực tế trong Source Code |
 |---|---|---|---|
-| 1 | Spring Bean, Dependency Injection & Kiến trúc MVC | ✅ Đạt 90% | Dọn dẹp Controller gọi trực tiếp Repository, vẽ sơ đồ Request Flow chuẩn |
-| 2 | Thiết kế giao diện với Thymeleaf & Bootstrap | ✅ Đạt 90% | Tinh gọn UX form đặt lịch, Modal hủy lịch, active stepper 4 bước |
-| 3 | Spring Boot Validation & xử lý lỗi dữ liệu | ⚠️ Đạt 80% | Chuẩn hóa DTO + `@Valid` cho `AdminDoctorController`, thêm `ApiExceptionHandler` JSON |
-| 4 | Spring Data JPA & xây dựng CRUD | ✅ Đạt 95% | Đầy đủ Entity, quan hệ `1-N`/`1-1`, `@EntityGraph`, CRUD Chủ nuôi/Thú cưng/Bác sĩ/Lịch/Bệnh án |
-| 5 | **Xây dựng RESTful API với Spring Boot** | ❌ **Chưa có (0%)** | **Bắt buộc bổ sung** cụm `/api/v1/**` (`@RestController`) + tài liệu test Postman/Swagger hoặc curl |
-| 6 | Spring Security – Đăng nhập & phân quyền | ✅ Đạt 95% | Bổ sung cấu hình bảo vệ `/api/**` (trả `401/403` JSON thay vì redirect HTML) |
-| 7 | Tìm kiếm, sắp xếp & phân trang | ⚠️ Đạt 65% | Mới có ở Product/Order/User; **cần bổ sung cho Lịch khám & Hồ sơ khám** |
-| 8 | Xây dựng chức năng giỏ hàng | ✅ Đạt 95% | Đã có `CartService` lưu DB (vượt chuẩn Session trong giáo trình, phân tích so sánh trong báo cáo) |
-| 9 | Xây dựng chức năng đặt hàng | ✅ Đạt 95% | Đã có `OrderService` (`@Transactional`, trừ/hoàn kho, nhận tại shop & COD) |
-| 10 | Kiểm thử & triển khai ứng dụng Spring Boot | ⚠️ Đạt 75% | Đã có 63 test PASS; **cần thêm test cho REST API + tạo `Dockerfile` & hướng dẫn build JAR** |
+| 1 | Spring Bean, Dependency Injection & Kiến trúc MVC | ✅ **Đạt 100%** | Phân tầng chuẩn `Controller → Service → Repository`, Constructor Injection (`@RequiredArgsConstructor`), tách `DoctorManagementService` & `AppointmentQueryService` |
+| 2 | Thiết kế giao diện với Thymeleaf & Bootstrap | ✅ **Đạt 100%** | 4 layout + fragments tái sử dụng, Booking AJAX không reload, Stepper 4 bước động, Modal Hủy lịch thân thiện |
+| 3 | Spring Boot Validation & xử lý lỗi dữ liệu | ✅ **Đạt 100%** | 12 Request DTO (`@Valid`), Custom Validator (`@PhoneNumber`, `@PasswordMatches`), `GlobalExceptionHandler` (HTML) + `ApiExceptionHandler` (JSON `fieldErrors`) |
+| 4 | Spring Data JPA & xây dựng CRUD | ✅ **Đạt 100%** | 25 Entities ánh xạ 23 bảng SQL Server, quan hệ `1-1`/`1-N`, `@EntityGraph`, `ddl-auto=validate`, CRUD trọn vẹn Chủ nuôi, Thú cưng, Bác sĩ, Lịch khám, Hồ sơ khám |
+| 5 | **Xây dựng RESTful API với Spring Boot** | ✅ **Đạt 100%** | `BookingApiController` (`/api/v1/services`, `/doctors`, `/availability/slots`, `/appointments`, `/appointments/{id}/cancel`) + `BookingApiControllerTest` (6/6 PASS) |
+| 6 | Spring Security – Đăng nhập & phân quyền | ✅ **Đạt 100%** | `SecurityConfig` phân quyền 3 role + `/api/**`, mã hóa `BCrypt(10)`, IDOR protection, trả JSON `401`/`403` cho API & redirect `/login`, `/access-denied` cho MVC |
+| 7 | Tìm kiếm, sắp xếp & phân trang | ✅ **Đạt 100%** | Phân trang & sắp xếp phía DB (`Pageable`, `Page<T>`, `Sort`) trên cả Lịch khám (Customer/Doctor/Admin), Hồ sơ khám, Đơn hàng, Sản phẩm, Danh mục, Người dùng |
+| 8 | Xây dựng chức năng giỏ hàng | ✅ **Đạt 100%** | `CartService` lưu DB 1-1 với `User` (bền vững hơn Session trong Bài 7.2), kiểm tra tồn kho real-time |
+| 9 | Xây dựng chức năng đặt hàng | ✅ **Đạt 100%** | `OrderService` (`@Transactional`, trừ kho nguyên tử `decreaseStockIfAvailable`, hoàn kho khi hủy, hỗ trợ 2 hình thức: Hẹn nhận tại shop & Giao COD) |
+| 10 | Kiểm thử & triển khai ứng dụng Spring Boot | ✅ **Đạt 100%** | **70/70 tests PASS** (`mvn clean package`), đóng gói `target/cun-cung-0.0.1-SNAPSHOT.jar`, có sẵn `Dockerfile` & `docker-compose.yml` |
 
 ---
 
 ## PHẦN 2: BẢNG PHÂN CÔNG NHIỆM VỤ CHI TIẾT CHO 4 THÀNH VIÊN
 
-Nguyên tắc chia việc: **Mỗi thành viên phụ trách trọn gói (BE + FE + Viết báo cáo + Slide/Demo) trên nhóm module độc lập** nhằm hạn chế tối đa xung đột Git (`merge conflict`), đảm bảo khi vấn đáp ai cũng nắm chắc cả code lẫn lý thuyết.
+Nguyên tắc chia việc: **Mỗi thành viên phụ trách trọn gói (BE + FE + Viết báo cáo + Slide/Demo) trên nhóm module độc lập** nhằm hạn chế tối đa xung đột Git và đảm bảo khi vấn đáp ai cũng nắm chắc cả code lẫn lý thuyết.
 
 ### 2.1. Bảng Phân công Tổng thể (4 Thành viên)
 
 | Thành viên | Vai trò & Mảng nghiệp vụ phụ trách | Đầu việc Backend (BE) | Đầu việc Frontend (FE) | Chương Báo cáo phụ trách (Word/MD) | Phần Slide & Kịch bản Demo |
 |---|---|---|---|---|---|
-| **TV1** | **Kiến trúc lõi, Bảo mật, Chủ nuôi & Thú cưng** | • Chuẩn hóa kiến trúc MVC, tách logic khỏi Controller gọi trực tiếp Repository (`AdminDoctorController`, `MyPetController`).<br>• Tạo `DoctorCreateRequest` DTO (`@Valid`) + `DoctorManagementService`.<br>• Cập nhật `SecurityConfig` phân quyền chuẩn cho cả MVC và `/api/**` (trả `401/403` JSON cho API).<br>• Bổ sung `ApiExceptionHandler` (`@RestControllerAdvice`) xử lý lỗi Validation & Exception trả JSON.<br>• Hoàn thiện luồng Chủ nuôi (Đăng ký, OTP, Profile) & CRUD Thú cưng. | • Nâng cấp trang Hồ sơ Thú cưng (`customer/pets.html`, `pet-detail.html`): hỗ trợ thêm nhanh thú cưng rồi quay lại đúng trang đặt lịch (`returnToBooking`).<br>• Hiển thị lỗi Validation inline (`is-invalid`, `invalid-feedback`) đồng bộ trên form Đăng ký, Hồ sơ cá nhân, Thêm thú cưng & Thêm bác sĩ.<br>• Kiểm tra ẩn/hiện menu & nút theo `sec:authorize` cho cả 3 role. | **1.** Spring Bean, Dependency Injection & Kiến trúc MVC *(Bài 2–3)*<br>**2.** Spring Boot Validation & xử lý lỗi dữ liệu *(Bài 4)*<br>**3.** Spring Security – Đăng nhập & phân quyền *(Bài 6)* | • Slide Giới thiệu đề tài, Kiến trúc hệ thống, Security & Validation.<br>• **Demo**: Đăng nhập 3 role, test truy cập trái phép (`403`), đăng ký/xác thực OTP & CRUD Thú cưng (có test nhập sai dữ liệu). |
-| **TV2** | **Đặt lịch khám cốt lõi & RESTful API chống trùng lịch** | • **Xây dựng cụm RESTful API (`@RestController`)**:<br>  - `GET /api/v1/availability/slots` (lấy danh sách khung giờ trống theo dịch vụ, bác sĩ, ngày)<br>  - `GET /api/v1/doctors` & `GET /api/v1/services`<br>  - `POST /api/v1/appointments` & `PATCH /api/v1/appointments/{id}/cancel`<br>• Chuẩn hóa `BookingController` gọi qua `BookingQueryService` (không inject Repository trực tiếp).<br>• Giữ lại `petId` & `customerNote` khi đặt lịch lỗi nghiệp vụ.<br>• Rà soát khóa bi quan `PESSIMISTIC_WRITE` chống trùng lịch bác sĩ. | • **Nâng cấp `customer/booking.html` dùng `fetch()` gọi REST API**: đổi Dịch vụ / Bác sĩ / Ngày cập nhật lưới khung giờ mượt mà **không reload trang**, có hiệu ứng loading.<br>• Tinh gọn UI: dùng Thẻ thú cưng & Lưới khung giờ trực quan (ẩn dropdown trùng lặp), làm **Stepper 4 bước động** đổi màu theo tiến độ.<br>• Nâng cấp `customer/appointments.html`: thay form hủy inline bằng **Modal Hủy lịch** có lý do gợi ý nhanh. | **4.** Thiết kế giao diện với Thymeleaf & Bootstrap *(Bài 3)*<br>**5.** Xây dựng RESTful API với Spring Boot *(Mở rộng Bài 2–3)* | • Slide Giao diện Thymeleaf/Bootstrap & Thiết kế RESTful API (JSON Request/Response).<br>• **Demo**: Khách hàng đặt lịch 4 bước mượt mà không reload trang; test REST API trên Postman/Browser (1 thành công + 1 lỗi trùng lịch `409`); hủy lịch mở lại slot trống. |
-| **TV3** | **Bác sĩ, Ca trực/Nghỉ phép, Hồ sơ khám & Tìm kiếm/Phân trang** | • Nâng cấp **Tìm kiếm, Sắp xếp & Phân trang phía DB (`Pageable`, `Page<T>`, `Sort`)** cho `AppointmentRepository` & `MedicalRecordRepository` trên cả 3 cổng: Customer, Doctor, Admin.<br>• Xử lý giới hạn `size` hợp lệ & chống lỗi khi truyền `page` âm hoặc vượt `totalPages`.<br>• Chuẩn hóa luồng Bác sĩ: duyệt lịch nhanh (không bắt buộc nhảy trang), đặt lịch hộ khách gọi điện, quản lý ca trực & ngày nghỉ phép (`DoctorScheduleService`), lập Hồ sơ khám bệnh (`MedicalRecordService`). | • Thêm thanh **Phân trang (Pagination)**, **Sắp xếp cột (Sort ↑/↓)** và giữ nguyên bộ lọc/từ khóa khi chuyển trang cho:<br>  - `customer/appointments.html`<br>  - `doctor/appointments.html`<br>  - `admin/appointments.html`<br>  - `admin/medical-records.html`<br>• Nâng cấp `doctor/appointments.html`: nút **Duyệt nhanh** giữ nguyên vị trí danh sách, bổ sung badge đếm ca hôm nay.<br>• Sửa link mã bệnh án trên `admin/appointments.html` mở đúng chi tiết hồ sơ khám. | **6.** Spring Data JPA & xây dựng CRUD *(Bài 5)*<br>**7.** Tìm kiếm, sắp xếp & phân trang *(Bài 7.1)* | • Slide ERD 10 bảng cốt lõi, JPA Mapping & Kỹ thuật phân trang/sắp xếp phía DB.<br>• **Demo**: Bác sĩ khóa ca nghỉ phép (kiểm chứng slot bị khóa bên khách), duyệt lịch, lập Hồ sơ bệnh án (tự chuyển `COMPLETED` + cập nhật cân nặng bé), demo tìm kiếm + sắp xếp + chuyển trang giữ bộ lọc. |
-| **TV4** | **Giỏ hàng, Đặt hàng (Mở rộng), Kiểm thử & Triển khai** | • Rà soát `CartService` (lưu DB 1-1 với User) & `OrderService` (`@Transactional`, trừ/hoàn kho nguyên tử, nhận tại shop khung 30p & giao COD).<br>• Bổ sung **Unit Test & Integration Test cho RESTful API** (`BookingApiControllerTest` với `MockMvc`: test 200 OK, 400 Validation Error, 409 Conflict trùng lịch, 401/403 Unauthorized).<br>• Đóng gói **Executable JAR** (`mvn clean package`) và viết **`Dockerfile` + `docker-compose.yml`**. | • Nâng cấp `admin/orders.html`: hiển thị rõ **Giờ hẹn đến shop nhận hàng** và **Tóm tắt danh sách món hàng** ngay trên bảng, thêm thẻ thống kê đơn nhận tại shop vs giao COD.<br>• Kiểm tra hiển thị badge số lượng giỏ hàng trên navbar & thông báo lỗi hết hàng thân thiện trên `customer/cart.html`, `checkout.html`.<br>• Rà soát toàn bộ giao diện responsive (desktop/mobile) & không còn link chết. | **8.** Xây dựng chức năng giỏ hàng *(Bài 7.2)*<br>**9.** Xây dựng chức năng đặt hàng *(Bài 7.3)*<br>**10.** Kiểm thử & triển khai ứng dụng Spring Boot *(Bài 8)* | • Slide Giỏ hàng, Đặt hàng (`@Transactional`), Kết quả Kiểm thử & Kiến trúc Triển khai JAR/Docker.<br>• **Demo**: Mua phụ kiện/thú cưng → chọn Hẹn đến shop nhận → Admin xác nhận; chạy `mvn test` pass 100% (nhấn mạnh `ConcurrentBookingTest`); chạy ứng dụng từ file `.jar` / Docker. |
+| **TV1** | **Kiến trúc lõi, Bảo mật, Chủ nuôi & Thú cưng** *(Phase 1 – ✅ Xong)* | • Tạo `DoctorCreateRequest` DTO (`@Valid`) + `DoctorManagementService` (`@Transactional`).<br>• Refactor `AdminDoctorController` tách sạch logic khỏi Controller.<br>• Tạo `ApiErrorResponse` + `ApiExceptionHandler` (`@RestControllerAdvice`).<br>• Cập nhật `SecurityConfig` phân quyền `/api/**` (trả `401`/`403` JSON) & giữ nguyên CSRF/redirect cho MVC.<br>• Hoàn thiện Chủ nuôi (Đăng ký, OTP, Profile) & CRUD Thú cưng. | • Nâng cấp `customer/pets.html` + `booking.html`: luồng `returnToBooking=true` quay lại đặt lịch ngay sau khi thêm bé + lỗi Validation inline.<br>• Nâng cấp `admin/doctors.html`: hiển thị lỗi Validation inline (`is-invalid`, `invalid-feedback`).<br>• Rà soát ẩn/hiện menu & nút theo `sec:authorize` cho 3 role. | **1.** Spring Bean, Dependency Injection & Kiến trúc MVC *(Bài 2–3)*<br>**2.** Spring Boot Validation & xử lý lỗi dữ liệu *(Bài 4)*<br>**3.** Spring Security – Đăng nhập & phân quyền *(Bài 6)* | • Slide Giới thiệu đề tài, Kiến trúc hệ thống, Security & Validation.<br>• **Demo**: Đăng nhập 3 role, test truy cập trái phép (`403`), thêm thú cưng từ trang đặt lịch (có test nhập sai dữ liệu Validation). |
+| **TV2** | **Đặt lịch khám cốt lõi & RESTful API chống trùng lịch** *(Phase 2 – ✅ Xong)* | • Xây dựng `BookingApiController` (`/api/v1/**`: `services`, `doctors`, `availability/slots`, `appointments`, `cancel`) + 4 DTO Response sạch.<br>• Bổ sung `@EntityGraph` tại `ServiceItemRepository` & `DoctorProfileRepository`.<br>• Giữ lại `petId` & `customerNote` khi đặt lịch lỗi nghiệp vụ tại `BookingController`.<br>• Rà soát khóa bi quan `PESSIMISTIC_WRITE` chống trùng lịch bác sĩ. | • Nâng cấp `customer/booking.html` gọi **AJAX `fetch('/api/v1/availability/slots')`** không reload trang, có loading spinner & nút chọn nhanh ngày.<br>• Làm **Stepper 4 bước động**, ẩn gọn dropdown kỹ thuật trùng lặp.<br>• Thay form hủy inline trên `customer/appointments.html` bằng **Modal `#cancelAppointmentModal`** có 3 chip lý do nhanh. | **4.** Thiết kế giao diện với Thymeleaf & Bootstrap *(Bài 3)*<br>**5.** Xây dựng RESTful API với Spring Boot *(Mở rộng Bài 2–3)* | • Slide Giao diện Thymeleaf/Bootstrap & Thiết kế RESTful API (JSON Request/Response).<br>• **Demo**: Khách hàng đặt lịch 4 bước mượt mà không reload trang; test REST API (1 thành công `201` + 1 lỗi trùng lịch bác sĩ `409`); hủy lịch qua Modal mở lại slot trống. |
+| **TV3** | **Bác sĩ, Ca trực/Nghỉ phép, Hồ sơ khám & Tìm kiếm/Phân trang** *(Phase 3 – ✅ Xong)* | • Bổ sung truy vấn JPQL `Pageable` + `COUNT` tại `AppointmentRepository` & `MedicalRecordRepository`.<br>• Tạo `AppointmentQueryService` xử lý tìm kiếm, sắp xếp whitelist & phân trang an toàn (`page < 0`, `page >= totalPages`).<br>• Áp dụng cho `BookingController`, `DoctorAppointmentController`, `AdminAppointmentController`, `AdminMedicalRecordController`.<br>• Bổ sung `returnTo=list` duyệt nhanh cho Bác sĩ. | • Thêm Tìm kiếm, Sắp xếp cột (`▲/▼`) và Thanh Phân trang giữ nguyên bộ lọc trên 4 màn hình:<br>  - `customer/appointments.html`<br>  - `doctor/appointments.html`<br>  - `admin/appointments.html`<br>  - `admin/medical-records.html`<br>• Nút **Duyệt nhanh** trên `doctor/appointments.html` giữ nguyên trang danh sách.<br>• Sửa link badge `#MR-...` trên `admin/appointments.html` lọc đúng bệnh án. | **6.** Spring Data JPA & xây dựng CRUD *(Bài 5)*<br>**7.** Tìm kiếm, sắp xếp & phân trang *(Bài 7.1)* | • Slide ERD 10 bảng cốt lõi, JPA Mapping & Phân trang/Sắp xếp phía DB.<br>• **Demo**: Bác sĩ duyệt nhanh lịch hẹn, lập Hồ sơ bệnh án (tự chuyển `COMPLETED` + đồng bộ cân nặng bé), khóa lịch nghỉ phép & demo tìm kiếm + sắp xếp + phân trang giữ bộ lọc. |
+| **TV4** | **Giỏ hàng, Đặt hàng (Mở rộng), Kiểm thử & Triển khai** *(Phase 4 – ✅ Xong)* | • Rà soát `CartService` (lưu DB 1-1) & `OrderService` (`@Transactional`, trừ/hoàn kho nguyên tử, nhận tại shop & COD).<br>• Viết `BookingApiControllerTest` (6 test tích hợp cho REST API, `401/403/400/409`, phân trang biên & Doctor Validation).<br>• Đóng gói **Executable JAR** (`mvn clean package`) và tạo **`Dockerfile` + `docker-compose.yml` + `.dockerignore`**. | • Rà soát & hoàn thiện `admin/orders.html` (4 thẻ KPI, giờ hẹn nhận tại shop, danh sách món hàng, sửa icon voucher).<br>• Kiểm tra giỏ hàng, thanh toán & responsive toàn trang.<br>• Cập nhật hướng dẫn build JAR & chạy Docker trong `README.md`. | **8.** Xây dựng chức năng giỏ hàng *(Bài 7.2)*<br>**9.** Xây dựng chức năng đặt hàng *(Bài 7.3)*<br>**10.** Kiểm thử & triển khai ứng dụng Spring Boot *(Bài 8)* | • Slide Giỏ hàng, Đặt hàng (`@Transactional`), Tổng kết **70/70 Tests PASS** & Kiến trúc Triển khai JAR/Docker.<br>• **Demo**: Đặt hàng Hẹn nhận tại shop → Admin xác nhận; chạy `mvn test` pass 70/70 (nhấn mạnh `ConcurrentBookingTest` & `BookingApiControllerTest`); giới thiệu file `.jar` / Docker. |
 
-> **Lưu ý về mục báo cáo**: Trong danh sách yêu cầu có 2 dòng *"Spring Data JPA và xây dựng CRUD"* bị lặp — đã được gộp thành **1 chương thống nhất do TV3 phụ trách** để báo cáo mạch lạc, không trùng lặp nội dung.
+> **Lưu ý về mục báo cáo**: 2 dòng *"Spring Data JPA và xây dựng CRUD"* bị lặp trong đề bài đã được gộp thành **1 chương thống nhất do TV3 phụ trách**.
 
 ### 2.2. Trách nhiệm Chung về Slide & Kịch bản Thuyết trình (4 người nối tiếp)
 
 - **Tổng thời lượng dự kiến**: 12–15 phút (hoặc rút gọn 8 phút cho buổi seminar).
-- **Phân chia làm Slide**: Mỗi thành viên tự soạn 3–4 slide cho phần chuyên đề của mình theo 1 template thống nhất (màu chủ đạo xanh mint/trắng của thương hiệu *Cún Cưng*). **TV2** tổng hợp bố cục & hình ảnh UI, **TV4** kiểm tra kịch bản demo tổng thể và chuẩn bị bản chạy dự phòng (`.jar` đã build sẵn).
+- **Phân chia làm Slide**: Mỗi thành viên soạn 3–4 slide cho chuyên đề của mình theo cùng 1 template (tông màu xanh mint/trắng của *Cún Cưng*). **TV2** tổng hợp bố cục & ảnh chụp giao diện, **TV4** kiểm tra kịch bản demo tổng thể và chuẩn bị sẵn file `target/cun-cung-0.0.1-SNAPSHOT.jar` dự phòng.
 
 ---
 
-## PHẦN 3: DANH SÁCH CHI TIẾT TÍNH NĂNG CẦN ĐIỀU CHỈNH & EXPECT (ACCEPTANCE CRITERIA) CHO TỪNG THÀNH VIÊN
+## PHẦN 3: CHECKLIST CHI TIẾT TÍNH NĂNG ĐÃ ĐIỀU CHỈNH & EXPECT (ACCEPTANCE CRITERIA)
 
-Mục tiêu của phần này là giúp từng thành viên **đọc là hiểu ngay mình cần sửa file nào, logic thế nào và kết quả mong đợi (Expect) ra sao** để sản phẩm vừa đạt chuẩn kỹ thuật J2EE vừa cực kỳ dễ dùng, thân thiện với người dùng cuối.
+### 👤 THÀNH VIÊN 1 (TV1) – Phase 1 (`✅ Đã hoàn thành`)
 
----
+- **Task 1.1 – Chuẩn hóa DTO + Validation & Tách Service cho Quản lý Bác sĩ** (`✅`):
+  - Files: `DoctorCreateRequest.java`, `DoctorManagementService.java`, `AdminDoctorController.java`, `admin/doctors.html`.
+  - **Expect đạt được**: Bỏ trống tên / sai email / sai SĐT VN / mật khẩu < 6 ký tự → form hiển thị lỗi màu đỏ ngay dưới từng ô (`is-invalid` + `invalid-feedback`), không mất dữ liệu đã nhập; `AdminDoctorController` không còn chứa `@Transactional` hay `PasswordEncoder`.
+- **Task 1.2 – `ApiExceptionHandler` JSON & `SecurityConfig` cho `/api/**`** (`✅`):
+  - Files: `ApiErrorResponse.java`, `ApiExceptionHandler.java`, `SecurityConfig.java`.
+  - **Expect đạt được**: Gọi `POST /api/v1/appointments` chưa login → `401 UNAUTHORIZED` JSON; sai role → `403 FORBIDDEN` JSON; thiếu trường → `400 VALIDATION_ERROR` kèm `fieldErrors`; trùng lịch bác sĩ → `409 BOOKING_CONFLICT` JSON; mọi route MVC vẫn redirect `/login` và `/access-denied` bình thường.
+- **Task 1.3 – Liền mạch luồng Thêm thú cưng ↔ Đặt lịch (`returnToBooking`)** (`✅`):
+  - Files: `MyPetController.java`, `customer/pets.html`, `customer/booking.html`.
+  - **Expect đạt được**: Bấm *"Thêm thú cưng ngay/mới"* từ `/customer/booking` → thêm bé thành công tự chuyển về `/customer/booking?petId={newPetId}` chọn sẵn bé vừa tạo.
 
-### 👤 THÀNH VIÊN 1 (TV1) – Kiến trúc MVC, Validation, Security, Chủ nuôi & Thú cưng
+### 👤 THÀNH VIÊN 2 (TV2) – Phase 2 (`✅ Đã hoàn thành`)
 
-#### Task 1.1: Chuẩn hóa DTO + Validation & Tách Service cho Quản lý Bác sĩ
-- **File liên quan**:
-  - `src/main/java/com/cuncung/controller/admin/AdminDoctorController.java`
-  - Tạo mới: `src/main/java/com/cuncung/dto/request/DoctorCreateRequest.java`
-  - Tạo mới: `src/main/java/com/cuncung/service/DoctorManagementService.java`
-  - `src/main/resources/templates/admin/doctors.html`
-- **Cần điều chỉnh**:
-  - Thay 8 `@RequestParam` ở `createDoctor()` bằng `@Valid @ModelAttribute("doctorForm") DoctorCreateRequest` + `BindingResult`.
-  - Di chuyển toàn bộ logic kiểm tra trùng email/SĐT, mã hóa `BCrypt`, lưu `User` và `DoctorProfile` vào `DoctorManagementService` (`@Transactional`).
-  - Trên `admin/doctors.html`, hiển thị lỗi validation màu đỏ ngay dưới từng ô nhập (`th:errors`, class `is-invalid`) và giữ lại dữ liệu đã nhập khi sai.
-- **Expect chi tiết**:
-  - Khi Admin bỏ trống Họ tên / nhập Email sai định dạng / SĐT sai chuẩn VN / mật khẩu < 6 ký tự → Form không bị trắng, hiện đúng thông báo lỗi tiếng Việt ngay dưới từng trường bị lỗi.
-  - Khi nhập email hoặc SĐT đã tồn tại → Hiện thông báo rõ ràng, không tạo bản ghi rác trong DB.
-  - `AdminDoctorController` không còn chứa `@Transactional` hay gọi `PasswordEncoder` trực tiếp.
+- **Task 2.1 – Bộ RESTful API `/api/v1/**`** (`✅`):
+  - Files: `BookingApiController.java`, `ServiceSummaryResponse.java`, `DoctorSummaryResponse.java`, `SlotAvailabilityResponse.java`, `AppointmentSummaryResponse.java`, `ServiceItemRepository.java`, `DoctorProfileRepository.java`.
+  - **Expect đạt được**: 5 endpoint trả DTO JSON sạch, không lỗi `LazyInitializationException`; `POST /api/v1/appointments` dùng chung `AppointmentService` (khóa bi quan `PESSIMISTIC_WRITE`), đảm bảo khi $\ge 2$ khách đặt cùng slot bác sĩ thì chỉ 1 khách đặt trước nhận `201 Created`, khách sau nhận `409 Conflict`.
+- **Task 2.2 – Nâng cấp `customer/booking.html` AJAX không reload & Stepper 4 bước động** (`✅`):
+  - Files: `customer/booking.html`, `BookingController.java`.
+  - **Expect đạt được**: Đổi Dịch vụ / Bác sĩ / Ngày gọi `fetch('/api/v1/availability/slots')` mượt mà không reload trang, không mất ghi chú triệu chứng; ô đã đặt/nghỉ bị khóa `disabled`; có nút chọn nhanh ngày (**Hôm nay**, **Ngày mai**, **+1 ngày**); Stepper 4 bước tự đánh dấu xanh theo tiến độ.
+- **Task 2.3 – Modal Hủy lịch thân thiện trên `customer/appointments.html`** (`✅`):
+  - Files: `customer/appointments.html`.
+  - **Expect đạt được**: Nút **Hủy lịch** mở `#cancelAppointmentModal` hiển thị tóm tắt lịch + 3 chip lý do nhanh; hủy xong slot lập tức mở lại trạng thái **Còn trống**.
 
-#### Task 1.2: Hoàn thiện xử lý lỗi tập trung cho REST API (`ApiExceptionHandler`) & Security cho `/api/**`
-- **File liên quan**:
-  - Tạo mới: `src/main/java/com/cuncung/exception/ApiExceptionHandler.java` (`@RestControllerAdvice(basePackages = "com.cuncung.controller.api")`)
-  - Tạo mới: `src/main/java/com/cuncung/dto/response/ApiErrorResponse.java`
-  - `src/main/java/com/cuncung/security/SecurityConfig.java`
-- **Cần điều chỉnh**:
-  - Cấu hình `ApiExceptionHandler` trả JSON thống nhất `{ "status": 409, "error": "CONFLICT", "message": "...", "fieldErrors": {...}, "timestamp": "..." }` cho các lỗi: `MethodArgumentNotValidException` (400), `BookingConflictException` (409), `BusinessException` (400), `ResourceNotFoundException` (404), `AccessDeniedBusinessException` (403).
-  - Trong `SecurityConfig`: cho phép `GET /api/v1/services/**`, `GET /api/v1/doctors/**`, `GET /api/v1/availability/**` công khai (`permitAll()`), yêu cầu `ROLE_CUSTOMER` cho `POST/PATCH /api/v1/appointments/**`; cấu hình `exceptionHandling` sao cho request vào `/api/**` khi chưa đăng nhập trả JSON `401 Unauthorized` (không redirect về trang HTML `/login`).
-- **Expect chi tiết**:
-  - Gọi `POST /api/v1/appointments` khi chưa đăng nhập → Trả HTTP `401` kèm JSON thông báo *"Vui lòng đăng nhập để thực hiện chức năng này"*.
-  - Gọi API với dữ liệu không hợp lệ → Trả HTTP `400` kèm danh sách `fieldErrors` rõ ràng từng trường.
-  - Luồng MVC web (`/customer/**`, `/doctor/**`, `/admin/**`) vẫn hoạt động bình thường, không bị ảnh hưởng.
+### 👤 THÀNH VIÊN 3 (TV3) – Phase 3 (`✅ Đã hoàn thành`)
 
-#### Task 1.3: Tối ưu UX Quản lý Chủ nuôi & Thú cưng liền mạch với Đặt lịch
-- **File liên quan**:
-  - `src/main/java/com/cuncung/controller/customer/MyPetController.java`
-  - `src/main/resources/templates/customer/pets.html`
-  - `src/main/resources/templates/customer/booking.html`
-- **Cần điều chỉnh**:
-  - Khi khách chưa có thú cưng bấm nút *"Thêm thú cưng ngay"* từ trang `/customer/booking`, truyền thêm `?returnToBooking=true`.
-  - Sau khi thêm thú cưng thành công, nếu `returnToBooking=true` thì tự động chuyển thẳng về `/customer/booking?petId={newPetId}` kèm thông báo thành công.
-  - Kiểm tra validation trên form Thêm/Sửa thú cưng (tên bắt buộc, cân nặng > 0 và ≤ 150kg, ngày sinh không ở tương lai) hiển thị mượt trên UI.
-- **Expect chi tiết**:
-  - Khách hàng mới đăng ký: thêm bé *Milo* xong được đưa ngay về màn hình Đặt lịch với bé *Milo* đã được chọn sẵn, giảm số bước thao tác từ 4 lần click xuống còn 1.
-  - Khách A thử sửa/xóa/xem thú cưng của Khách B qua URL trực tiếp → Bị chặn `403 Forbidden` thân thiện.
+- **Task 3.1 – Tìm kiếm, Sắp xếp & Phân trang phía DB (`Pageable` / `Page<T>`)** (`✅`):
+  - Files: `AppointmentRepository.java`, `MedicalRecordRepository.java`, `AppointmentQueryService.java`, `BookingController.java`, `DoctorAppointmentController.java`, `AdminAppointmentController.java`, `AdminMedicalRecordController.java`.
+  - **Expect đạt được**: Phân trang thực sự dưới SQL Server (`OFFSET ... FETCH NEXT`), chịu lỗi tốt khi truyền `?page=-1` hoặc `?page=999`, whitelist cột sắp xếp an toàn.
+- **Task 3.2 – Giao diện Tìm kiếm, Sắp xếp & Phân trang trên 4 màn hình** (`✅`):
+  - Files: `customer/appointments.html`, `doctor/appointments.html`, `admin/appointments.html`, `admin/medical-records.html`.
+  - **Expect đạt được**: Chuyển trang giữ nguyên từ khóa, bộ lọc & chiều sắp xếp; link mã bệnh án `#MR-...` trên `admin/appointments.html` mở lọc đúng bệnh án đó (`/admin/medical-records?q={code}`).
+- **Task 3.3 – Duyệt lịch nhanh cho Bác sĩ** (`✅`):
+  - Files: `DoctorAppointmentController.java`, `doctor/appointments.html`.
+  - **Expect đạt được**: Nút **Duyệt** trên danh sách gửi `returnTo=list`, giữ bác sĩ ở lại trang danh sách để duyệt liên tiếp nhiều lịch hẹn chỉ bằng 1 click mỗi ca.
 
----
+### 👤 THÀNH VIÊN 4 (TV4) – Phase 4 (`✅ Đã hoàn thành`)
 
-### 👤 THÀNH VIÊN 2 (TV2) – Đặt lịch khám & RESTful API chống trùng lịch
-
-#### Task 2.1: Xây dựng bộ RESTful API Đặt lịch khám (`/api/v1/**`)
-- **File liên quan**:
-  - Tạo mới: `src/main/java/com/cuncung/controller/api/BookingApiController.java` (`@RestController`, `@RequestMapping("/api/v1")`)
-  - Tạo mới: `src/main/java/com/cuncung/dto/response/SlotAvailabilityResponse.java`, `AppointmentSummaryResponse.java`, `DoctorSummaryResponse.java`
-- **Các endpoint cần xây dựng**:
-  1. `GET /api/v1/services` — Trả danh sách dịch vụ đang hoạt động (lọc tùy chọn theo `type=VET_EXAM|GROOMING`).
-  2. `GET /api/v1/doctors` — Trả danh sách bác sĩ đang nhận lịch (kèm chuyên khoa, số năm kinh nghiệm).
-  3. `GET /api/v1/availability/slots?serviceId={id}&doctorId={id}&date={yyyy-MM-dd}` — Trả JSON gồm tổng số slot trống (`availableCount`), thông tin dịch vụ và mảng `slots` (`startTime`, `endTime`, `available`, `remainingCapacity`, `state`: `AVAILABLE|BOOKED|UNAVAILABLE`, `reason`).
-  4. `POST /api/v1/appointments` — Nhận JSON `BookingRequest` (`@Valid`), gọi `AppointmentService.bookByCustomer(...)`, trả HTTP `201 Created` kèm mã lịch hẹn `APT-...`. Nếu trùng lịch bác sĩ → trả HTTP `409 Conflict` + message rõ ràng.
-  5. `PATCH /api/v1/appointments/{id}/cancel` — Khách hủy lịch hẹn của mình, trả HTTP `200 OK` và giải phóng slot.
-- **Expect chi tiết**:
-  - Không trả trực tiếp Entity JPA (tránh vòng lặp JSON vô hạn & lộ `passwordHash`); mọi response đều dùng DTO sạch.
-  - Khi 2 request gửi đồng thời vào cùng 1 bác sĩ & khung giờ → Đúng 1 request nhận `201 Created`, request còn lại nhận `409 Conflict`.
-
-#### Task 2.2: Nâng cấp UX Trang Đặt lịch (`customer/booking.html`) bằng AJAX (Không reload trang)
-- **File liên quan**:
-  - `src/main/resources/templates/customer/booking.html`
-  - `src/main/java/com/cuncung/controller/customer/BookingController.java`
-  - `src/main/resources/static/css/style.css`
-- **Cần điều chỉnh**:
-  - Loại bỏ `onchange="this.form.submit()"` ở 3 ô chọn Dịch vụ, Bác sĩ, Ngày hẹn. Thay bằng JavaScript gọi `fetch('/api/v1/availability/slots?...')` để vẽ lại lưới khung giờ, cập nhật thẻ tóm tắt dịch vụ, số khung giờ trống và hộp Xác nhận Bước 4 ngay lập tức.
-  - Hiển thị **Spinner loading** khi đang tải khung giờ và thông báo rõ ràng nếu bác sĩ nghỉ/hết lịch (gợi ý: *"Thử chọn ngày kế tiếp hoặc bác sĩ khác"* + nút bấm nhanh **"Ngày mai"** / **"Ngày tiếp theo"**).
-  - Làm **Thanh quy trình 4 bước (Stepper)** hoạt động thật: bước đã xong hiện dấu tích xanh, bước đang thao tác nổi bật.
-  - Ẩn 2 dropdown kỹ thuật trùng lặp (`#petIdSelect`, `#startTimeSelect` hoặc đặt `d-none`) để giao diện gọn gàng, người dùng chỉ thao tác trực tiếp trên **Thẻ thú cưng** và **Lưới ô giờ màu xanh**.
-  - Trong `BookingController`: giữ lại `petId`, `customerNote` qua `RedirectAttributes` nếu submit truyền thống gặp `BusinessException`, và tách việc truy vấn sang Service thay vì inject Repository trực tiếp.
-- **Expect chi tiết**:
-  - Khách chọn dịch vụ → chọn bác sĩ → đổi ngày: trang **không bị chớp/reload**, ghi chú triệu chứng đã gõ **không bị mất**, vị trí cuộn trang giữ nguyên.
-  - Ô giờ **Còn trống** màu xanh bấm chọn được; ô **Đã đặt** (đỏ nhạt) và **Bác sĩ nghỉ / Đã qua giờ** (xám) bị vô hiệu hóa (`disabled`) kèm lý do rõ ràng, tuyệt đối không bấm đặt nhầm được.
-  - Khi không còn slot trống trong ngày → Nút *"Xác nhận Đặt lịch hẹn"* tự động `disabled` và hiện cảnh báo dễ hiểu.
-
-#### Task 2.3: Nâng cấp UX Hủy lịch bằng Modal thân thiện trên `customer/appointments.html`
-- **File liên quan**:
-  - `src/main/resources/templates/customer/appointments.html`
-- **Cần điều chỉnh**:
-  - Thay ô `<input name="cancelReason">` nhỏ xíu trong bảng bằng 1 nút **"Hủy lịch"** gọn gàng mở **Bootstrap Modal**.
-  - Trong Modal hiển thị tóm tắt lịch sắp hủy (Mã lịch, Thú cưng, Bác sĩ, Giờ hẹn), các chip chọn nhanh lý do (*"Bận việc đột xuất"*, *"Muốn đổi sang khung giờ khác"*, *"Thú cưng đã khỏe"*) + ô nhập lý do tùy chọn + nút xác nhận hủy.
-- **Expect chi tiết**:
-  - Bảng lịch hẹn thoáng, không bị tràn ngang trên màn hình laptop 13 inch và mobile.
-  - Sau khi xác nhận hủy → Hiện thông báo *"Đã hủy lịch hẹn thành công. Khung giờ đã được mở trống lại"*, và khi quay lại trang Đặt lịch, slot đó lập tức hiện màu xanh **Còn trống**.
+- **Task 4.1 – Rà soát & Hoàn thiện UX Quản lý Đơn hàng Admin** (`✅`):
+  - Files: `admin/orders.html`.
+  - **Expect đạt được**: Hiển thị rõ 4 thẻ KPI (`Tổng đơn hàng`, `Hẹn nhận`, `Giao hàng`, `Doanh thu`), giờ hẹn đến shop nhận, danh sách sản phẩm trong đơn & icon voucher chuẩn xác.
+- **Task 4.2 – Mở rộng Bộ Kiểm thử Tự động (70/70 Tests PASS)** (`✅`):
+  - Files: `BookingApiControllerTest.java` (6 test tích hợp mới).
+  - **Expect đạt được**: `mvn clean package` chạy pass **70/70 tests** (`0 Failures`, `0 Errors`, `0 Skipped`).
+- **Task 4.3 – Đóng gói Executable JAR & Docker** (`✅`):
+  - Files: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `README.md`.
+  - **Expect đạt được**: Build thành công `target/cun-cung-0.0.1-SNAPSHOT.jar`, sẵn sàng chạy `java -jar` hoặc `docker compose up --build -d`.
 
 ---
 
-### 👤 THÀNH VIÊN 3 (TV3) – Bác sĩ, Hồ sơ khám & Tìm kiếm / Sắp xếp / Phân trang phía DB
+## PHẦN 4: TỔNG KẾT KIỂM THỬ (70/70 PASS) & KỊCH BẢN DEMO 4 THÀNH VIÊN
 
-#### Task 3.1: Xây dựng Tìm kiếm, Sắp xếp & Phân trang phía Database (`Pageable` / `Page<T>`) cho Lịch khám & Hồ sơ khám
-- **File liên quan**:
-  - `src/main/java/com/cuncung/repository/AppointmentRepository.java`
-  - `src/main/java/com/cuncung/repository/MedicalRecordRepository.java`
-  - `src/main/java/com/cuncung/service/AppointmentService.java` (hoặc `AppointmentQueryService.java`)
-  - `src/main/java/com/cuncung/controller/customer/BookingController.java`
-  - `src/main/java/com/cuncung/controller/doctor/DoctorAppointmentController.java`
-  - `src/main/java/com/cuncung/controller/admin/AdminAppointmentController.java`
-  - `src/main/java/com/cuncung/controller/admin/AdminMedicalRecordController.java`
-- **Cần điều chỉnh**:
-  - Thay thế các truy vấn tải toàn bộ `List<Appointment>` rồi lọc bằng Java Stream bằng truy vấn **JPQL / Specification có `Pageable`** tại Repository:
-    - Tìm theo `keyword` (mã lịch `APT-...`, tên chủ nuôi, SĐT, tên thú cưng)
-    - Lọc theo `status`, `serviceType`, `doctorId`, `date`
-    - Sắp xếp linh hoạt (`sortBy`: `startAt`, `createdAt`, `price`, `status`; `sortDir`: `asc`/`desc`)
-    - Phân trang chuẩn (`page` mặc định 0, `size` mặc định 10, giới hạn tối đa 50; nếu `page < 0` ép về 0, nếu `page >= totalPages` tự điều chỉnh về trang cuối).
-- **Expect chi tiết**:
-  - Mở log SQL thấy câu lệnh có `OFFSET ... ROWS FETCH NEXT ... ROWS ONLY` (SQL Server pagination thật dưới DB, không tải toàn bảng).
-  - Chuyển sang Trang 2, Trang 3 vẫn **giữ nguyên từ khóa tìm kiếm, bộ lọc trạng thái/ngày và thứ tự sắp xếp** trên URL.
-  - Truyền tay `?page=-5` hoặc `?page=999` trên URL không bị lỗi 500 mà tự hiển thị trang hợp lệ.
+### 4.1. Bảng Tổng hợp Kết quả Kiểm thử Tự động (`mvn clean package`)
 
-#### Task 3.2: Bổ sung UI Tìm kiếm, Sắp xếp & Thanh Phân trang dùng chung
-- **File liên quan**:
-  - `src/main/resources/templates/layout/fragments/ui-components.html` (thêm fragment `pagination`)
-  - `src/main/resources/templates/customer/appointments.html`
-  - `src/main/resources/templates/doctor/appointments.html`
-  - `src/main/resources/templates/admin/appointments.html`
-  - `src/main/resources/templates/admin/medical-records.html`
-- **Cần điều chỉnh**:
-  - Tạo fragment phân trang Bootstrap 5 dùng chung (nút `«`, số trang, `»`, hiển thị *"Hiển thị 1–10 trên tổng 25 bản ghi"*).
-  - Thêm tiêu đề cột có thể bấm để đổi chiều sắp xếp (`Thời gian hẹn ▲/▼`, `Chi phí ▲/▼`) trên bảng lịch hẹn.
-  - Sửa đường dẫn mã bệnh án `#MR-...` trên `admin/appointments.html` để mở thẳng chi tiết hoặc lọc đúng bệnh án đó thay vì trỏ chung chung về `/admin/medical-records`.
-- **Expect chi tiết**:
-  - Giao diện phân trang đồng bộ đẹp mắt trên cả 3 cổng (Customer, Doctor, Admin).
-  - Khi tìm kiếm không có kết quả → Hiện Empty State rõ ràng kèm nút **"Xóa bộ lọc"** để quay lại danh sách đầy đủ ngay.
-
-#### Task 3.3: Tối ưu UX Quy trình làm việc cho Bác sĩ (Ca trực, Duyệt nhanh & Bệnh án)
-- **File liên quan**:
-  - `src/main/java/com/cuncung/controller/doctor/DoctorAppointmentController.java`
-  - `src/main/resources/templates/doctor/appointments.html`
-  - `src/main/resources/templates/doctor/appointment-detail.html`
-  - `src/main/resources/templates/doctor/schedule.html`
-- **Cần điều chỉnh**:
-  - Ở `DoctorAppointmentController.confirmAppointment()`: nhận thêm tham số tùy chọn `returnTo` (`list` hoặc `detail`) để khi Bác sĩ bấm **"Duyệt"** ngoài danh sách sẽ ở lại đúng danh sách lịch hẹn kèm thông báo xanh (không bị nhảy trang bất ngờ).
-  - Trên trang `doctor/appointment-detail.html`: hiển thị rõ **Tiền sử bệnh án trước đây của thú cưng** ở cột bên cạnh form lập bệnh án mới, để bác sĩ dễ đối chiếu cân nặng/chẩn đoán cũ trước khi kê đơn.
-  - Trên `doctor/schedule.html`: hiển thị thông báo rõ ràng khi đăng ký nghỉ phép trùng với lịch đã có khách đặt (chặn nghỉ hoặc cảnh báo xử lý lịch trước).
-- **Expect chi tiết**:
-  - Bác sĩ duyệt 3 lịch chờ liên tiếp trên cùng 1 trang chỉ cần 3 cú click, không phải bấm Back liên tục.
-  - Khi Bác sĩ lưu Hồ sơ bệnh án (`MedicalRecord`) lần đầu → Lịch tự chuyển sang `COMPLETED`, cân nặng mới tự đồng bộ sang hồ sơ Thú cưng, và Khách hàng mở `/customer/medical-records` thấy ngay kết quả khám + ngày hẹn tái khám.
-
----
-
-### 👤 THÀNH VIÊN 4 (TV4) – Giỏ hàng, Đặt hàng, Kiểm thử & Triển khai
-
-#### Task 4.1: Nâng cấp UX Giỏ hàng & Quản lý Đơn hàng Admin (Mở rộng Bài 7.2 & 7.3)
-- **File liên quan**:
-  - `src/main/resources/templates/admin/orders.html`
-  - `src/main/java/com/cuncung/controller/admin/AdminOrderController.java`
-  - `src/main/resources/templates/customer/cart.html` & `checkout.html`
-- **Cần điều chỉnh**:
-  - Trên `admin/orders.html`: bổ sung 2 thẻ thống kê nhanh (**Đơn hẹn nhận tại shop** vs **Đơn giao tận nơi COD**), hiển thị nổi bật **Giờ hẹn khách đến shop nhận** (badge màu xanh/vàng) và danh sách tóm tắt các món hàng ngay trên dòng đơn để Admin chuẩn bị hàng kịp giờ.
-  - Trên `customer/cart.html`: đảm bảo cập nhật số lượng có kiểm tra tồn kho mượt mà, thông báo rõ nếu số lượng vượt tồn kho, hiển thị đúng số lượng sản phẩm trên icon Giỏ hàng thanh navbar.
-- **Expect chi tiết**:
-  - Khách thêm sản phẩm vào giỏ, chọn **Hẹn đến shop nhận** (khung 30 phút, phí ship `0đ`) hoặc **Giao tận nơi COD** (phí ship `30.000đ`), áp dụng mã giảm giá và đặt hàng thành công.
-  - Khi đơn hàng lỗi ở bước trừ tồn kho → `@Transactional` rollback toàn bộ, không tạo đơn rỗng và không trừ sai kho.
-  - Khi hủy đơn → Tồn kho tự động được hoàn lại chính xác.
-
-#### Task 4.2: Mở rộng Bộ Kiểm thử Tự động (JUnit 5 + Mockito + MockMvc) cho REST API & Phân trang
-- **File liên quan**:
-  - Tạo mới: `src/test/java/com/cuncung/controller/api/BookingApiControllerTest.java`
-  - Cập nhật: `src/test/java/com/cuncung/integration/BookingFlowIntegrationTest.java`
-- **Các test case bắt buộc bổ sung**:
-  1. `GET /api/v1/availability/slots` trả `200 OK` với đúng trạng thái `AVAILABLE` / `BOOKED` / `UNAVAILABLE`.
-  2. `POST /api/v1/appointments` thành công → trả `201 Created` + mã `APT-...`.
-  3. `POST /api/v1/appointments` trùng lịch bác sĩ → trả `409 Conflict` JSON.
-  4. `POST /api/v1/appointments` thiếu trường bắt buộc → trả `400 Bad Request` JSON kèm `fieldErrors`.
-  5. `POST /api/v1/appointments` chưa đăng nhập → trả `401 Unauthorized` JSON.
-  6. Kiểm thử phân trang & sắp xếp lịch khám (trang 0, trang 1, trang vượt giới hạn, lọc theo từ khóa & ngày).
-- **Expect chi tiết**:
-  - Chạy `mvn test` đạt **100% PASS** (dự kiến tăng từ 63 lên **70+ test cases**, `0 Failures`, `0 Errors`).
-  - Có bảng tổng hợp Test Case (ID, Mô tả, Input, Expected, Actual, Status) đưa vào Chương 10 báo cáo.
-
-#### Task 4.3: Đóng gói Executable JAR & Cấu hình Triển khai Docker (Bài 8)
-- **File liên quan**:
-  - Tạo mới: `Dockerfile` (multi-stage build: `maven:3.9-eclipse-temurin-21` → `eclipse-temurin:21-jre-alpine`)
-  - Tạo mới: `docker-compose.yml` (chạy service `app` kết nối DB qua biến môi trường, không hardcode mật khẩu)
-  - Tạo mới: `.dockerignore`
-  - Cập nhật: `README.md` (thêm mục Build JAR & chạy bằng `java -jar` / Docker)
-- **Expect chi tiết**:
-  - Chạy `mvn clean package -DskipTests` tạo thành công file `target/cun-cung-0.0.1-SNAPSHOT.jar`.
-  - Chạy `java -jar target/cun-cung-0.0.1-SNAPSHOT.jar` khởi động được ứng dụng ở cổng `8080` trên máy cá nhân.
-  - Chạy `docker build -t cuncung-app .` build thành công Image gọn nhẹ, sẵn sàng demo cho Chuyên đề 10.
-
----
-
-## PHẦN 4: LỘ TRÌNH THỰC HIỆN & QUY TRÌNH PHỐI HỢP NHÓM (GIT WORKFLOW)
-
-### 4.1. Quy ước Git nhánh (Tránh xung đột code)
-- Nhánh chính: `main` (luôn build xanh & pass `mvn test`).
-- Mỗi thành viên làm trên nhánh riêng:
-  - `TV1`: `feat/tv1-mvc-validation-security`
-  - `TV2`: `feat/tv2-booking-rest-api-ux`
-  - `TV3`: `feat/tv3-doctor-pagination-search`
-  - `TV4`: `feat/tv4-order-testing-docker`
-- **Thứ tự Merge khuyến nghị**: `TV1` (DTO/Security/ApiExceptionHandler) → `TV2` (REST API + Booking AJAX) → `TV3` (Pagination + Doctor UX) → `TV4` (API Tests + Docker + Order UI).
+| STT | Lớp kiểm thử (`src/test/java/com/cuncung/`) | Số test | Kết quả | Phạm vi kiểm thử chính |
+|---|---|---:|---|---|
+| 1 | `BookingApiControllerTest` *(Mới – Phase 4)* | 6 | ✅ PASS | RESTful API `/api/v1/**`, `401/403/400/409`, hủy lịch mở slot, phân trang biên (`-1`, `999`), Doctor DTO Validation |
+| 2 | `ConcurrentBookingTest` | 2 | ✅ PASS | Khóa bi quan `PESSIMISTIC_WRITE`: 4 khách đặt đồng thời 1 bác sĩ → đúng 1 thành công; Spa capacity = 2 → đúng 2 thành công |
+| 3 | `BookingFlowIntegrationTest` | 14 | ✅ PASS | 7 kịch bản đặt lịch tích hợp + State Machine Admin, chặn thú cưng xóa mềm, bảo vệ lịch khi khóa bác sĩ |
+| 4 | `SecurityAccessTest` | 24 | ✅ PASS | Đăng nhập/xuất, phân quyền 3 role, chặn truy cập chéo thú cưng (`403`), CRUD ca trực & giao diện |
+| 5 | `StockConcurrencyTest` | 1 | ✅ PASS | Chống tranh chấp tồn kho đồng thời khi đặt hàng |
+| 6 | `AppointmentServiceTest` | 5 | ✅ PASS | Unit Test nghiệp vụ đặt / hủy / duyệt lịch hẹn |
+| 7 | `MedicalRecordServiceTest` | 3 | ✅ PASS | Unit Test lập hồ sơ bệnh án & đồng bộ cân nặng |
+| 8 | `OrderServiceTest` | 5 | ✅ PASS | Unit Test đặt hàng `@Transactional`, trừ & hoàn kho |
+| 9 | `PromotionServiceTest` | 6 | ✅ PASS | Unit Test áp dụng mã giảm giá |
+| 10 | `AdminPetListingControllerTest` | 3 | ✅ PASS | Kiểm thử Controller quản trị thú cưng đang bán |
+| 11 | `CunCungApplicationTests` | 1 | ✅ PASS | Khởi tạo Spring Context & Hibernate `ddl-auto=validate` |
+| | **Tổng cộng** | **70** | **✅ 100% PASS** | **0 Failures · 0 Errors · 0 Skipped · `BUILD SUCCESS`** |
 
 ### 4.2. Kịch bản Demo Nối tiếp 4 Thành viên khi Bảo vệ Đồ án
 
 1. **TV1 (Chủ nuôi, Thú cưng & Bảo mật)**:
-   - Giới thiệu tổng quan kiến trúc 3 tầng & bảo mật Spring Security.
-   - Đăng nhập bằng tài khoản Khách hàng (`khach1@cuncung.vn`) → Thử truy cập trực tiếp `/admin` để chứng minh bị chặn `403 Forbidden`.
-   - Thêm mới 1 thú cưng (test cố tình bỏ trống tên để show Validation → nhập đúng để lưu thành công).
+   - Giới thiệu kiến trúc 3 tầng, Spring Bean/DI & phân quyền Spring Security 6.
+   - Đăng nhập Khách hàng (`khach1@cuncung.vn` / `Test@123`) → thử vào `/admin` chứng minh bị chặn `403 Forbidden`; gọi `POST /api/v1/appointments` chưa login chứng minh trả `401` JSON.
+   - Bấm *"Thêm thú cưng mới"* từ trang Đặt lịch (cố tình bỏ trống tên để show Validation inline → nhập đúng để tự quay lại trang Đặt lịch chọn sẵn bé vừa tạo).
 2. **TV2 (Đặt lịch khám & RESTful API chống trùng lịch)**:
-   - Vào `/customer/booking` → Chọn dịch vụ *Khám tổng quát*, chọn thú cưng vừa tạo, chọn *BS. Minh*, đổi ngày để cho thấy lưới khung giờ tải động qua **REST API `GET /api/v1/availability/slots`** không reload trang.
-   - Chọn 1 ô giờ xanh còn trống → Xác nhận đặt lịch thành công (`APT-...`).
-   - Quay lại khung giờ đó (hoặc gọi Postman `POST /api/v1/appointments` cùng bác sĩ & khung giờ) → Cho thấy ô giờ đã khóa đỏ (`BOOKED`) và API trả `409 Conflict` chặn trùng lịch bác sĩ.
+   - Trên `/customer/booking`: đổi Dịch vụ / Bác sĩ / Ngày để trình diễn lưới khung giờ tải động qua **REST API `GET /api/v1/availability/slots`** không reload trang, Stepper 4 bước tự cập nhật.
+   - Chọn 1 ô giờ xanh còn trống → đặt lịch thành công (`APT-...`).
+   - Mở tài khoản Khách khác (hoặc Postman `POST /api/v1/appointments` cùng bác sĩ & khung giờ) → ô giờ đã khóa đỏ (`BOOKED`) và API trả **`409 Conflict`** chặn trùng lịch bác sĩ.
+   - Demo hủy lịch qua **Modal Hủy lịch** (chọn nhanh lý do) → slot mở xanh trở lại.
 3. **TV3 (Bác sĩ, Bệnh án & Tìm kiếm/Phân trang)**:
-   - Đăng nhập Bác sĩ (`bs.minh@cuncung.vn`) → Thấy ngay lịch hẹn vừa đặt của TV2 → Bấm **Duyệt** nhanh.
-   - Vào lập **Hồ sơ khám bệnh** (nhập cân nặng, triệu chứng, chẩn đoán, đơn thuốc, ngày tái khám) → Lưu thành công (lịch tự chuyển `COMPLETED`, cân nặng thú cưng tự cập nhật).
-   - Demo đăng ký lịch nghỉ phép của bác sĩ để khóa slot & demo **Tìm kiếm + Sắp xếp + Phân trang** trên danh sách lịch khám Admin/Doctor.
+   - Đăng nhập Bác sĩ (`bs.minh@cuncung.vn` / `Test@123`) → bấm **Duyệt** nhanh ngay trên bảng danh sách (không nhảy trang).
+   - Lập **Hồ sơ khám bệnh** (cân nặng, triệu chứng, chẩn đoán, đơn thuốc, ngày tái khám) → lưu thành công (lịch tự chuyển `COMPLETED`, cân nặng thú cưng tự đồng bộ).
+   - Demo đăng ký lịch nghỉ phép của bác sĩ để khóa slot & demo **Tìm kiếm + Sắp xếp cột (`▲/▼`) + Phân trang** giữ nguyên bộ lọc trên cổng Bác sĩ / Admin.
 4. **TV4 (Giỏ hàng, Đặt hàng, Kiểm thử & Triển khai)**:
-   - Demo nhanh mua phụ kiện → Giỏ hàng → Đặt hàng **Hẹn nhận tại shop** → Admin kiểm tra giờ hẹn nhận & xác nhận đơn.
-   - Chạy lệnh `mvn test` trực tiếp trên terminal cho giảng viên xem **100% test PASS** (nhấn mạnh `ConcurrentBookingTest` chứng minh chống double booking đồng thời).
-   - Trình bày kết quả đóng gói `cun-cung.jar` / `Dockerfile` và kết thúc phần trình bày.
+   - Demo mua phụ kiện → Giỏ hàng → Đặt hàng **Hẹn đến shop nhận** (khung 30p, miễn phí ship) → Admin kiểm tra giờ hẹn nhận & 4 thẻ KPI trên `/admin/orders`.
+   - Chạy `mvn test` trực tiếp cho giảng viên xem **70/70 tests PASS** (nhấn mạnh `ConcurrentBookingTest` & `BookingApiControllerTest`).
+   - Giới thiệu file `target/cun-cung-0.0.1-SNAPSHOT.jar` và `Dockerfile` / `docker-compose.yml` cho phần Triển khai (Bài 8).

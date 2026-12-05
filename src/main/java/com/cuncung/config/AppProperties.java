@@ -31,6 +31,12 @@ public class AppProperties {
     @Getter
     @Setter
     public static class Store {
+        /** Mã cơ sở mặc định (kiến trúc mở rộng cho nhiều chi nhánh trong tương lai). */
+        private String branchCode = "CN-BINHTHANH";
+        /** Tên cơ sở mặc định hiển thị trên trang đặt lịch và trang xác nhận. */
+        private String branchName = "Cún Cưng Pet Care & Clinic – Cơ sở Bình Thạnh";
+        /** Địa chỉ cơ sở mặc định. */
+        private String branchAddress = "475A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, TP.HCM";
         /** Giờ mở cửa nhận đơn IN_STORE (mặc định 08:00). */
         private LocalTime openTime = LocalTime.of(8, 0);
         /** Giờ đóng cửa nhận đơn IN_STORE (mặc định 20:00). */

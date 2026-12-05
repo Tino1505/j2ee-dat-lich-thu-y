@@ -73,7 +73,7 @@
             </div>
 
             <a th:if="${svc.active}"
-               th:href="@{/customer/booking(serviceId=${svc.id})}"
+               th:href="@{/booking(serviceId=${svc.id})}"
                class="btn btn-sm px-3 py-2 rounded-pill fw-semibold"
                th:classappend="${svc.serviceType.name() == 'VET_EXAM' ? 'btn-cuncung' : 'btn-accent'}">
                 <i class="bi me-1"

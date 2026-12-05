@@ -1,5 +1,6 @@
 package com.cuncung.controller.customer;
 
+import com.cuncung.config.AppProperties;
 import com.cuncung.dto.request.BookingRequest;
 import com.cuncung.dto.response.TimeSlotView;
 import com.cuncung.entity.Appointment;
@@ -8,7 +9,6 @@ import com.cuncung.entity.MedicalRecord;
 import com.cuncung.entity.Pet;
 import com.cuncung.entity.ServiceItem;
 import com.cuncung.entity.User;
-import com.cuncung.entity.enums.AppointmentStatus;
 import com.cuncung.entity.enums.ServiceType;
 import com.cuncung.exception.AccessDeniedBusinessException;
 import com.cuncung.exception.BusinessException;
@@ -26,7 +26,9 @@ import com.cuncung.service.PetService;
 import jakarta.validation.Valid;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -59,7 +61,35 @@ public class BookingController {
     private final AppointmentQueryService appointmentQueryService;
     private final AppointmentRepository appointmentRepository;
     private final MedicalRecordRepository medicalRecordRepository;
+    private final AppProperties appProperties;
     private final Clock clock;
+
+    /**
+     * Cấu trúc dữ liệu Cơ sở/Chi nhánh sẵn sàng mở rộng nhiều chi nhánh trong tương lai.
+     */
+    public record BranchOption(String code, String name, String address) {}
+
+    /**
+     * Cấu trúc dữ liệu Phương thức thanh toán sẵn sàng mở rộng khi Admin bật thêm phương thức khác.
+     */
+    public record PaymentMethodOption(String code, String name, String description, String icon, boolean enabled) {}
+
+    private List<BranchOption> getActiveBranches() {
+        AppProperties.Store store = appProperties.getStore();
+        return List.of(new BranchOption(
+                store.getBranchCode(),
+                store.getBranchName(),
+                store.getBranchAddress()));
+    }
+
+    private List<PaymentMethodOption> getActivePaymentMethods() {
+        return List.of(new PaymentMethodOption(
+                "CASH",
+                "Tiền mặt",
+                "Thanh toán trực tiếp tại cơ sở khi sử dụng dịch vụ.",
+                "bi-cash-stack",
+                true));
+    }
 
     @GetMapping("/booking")
     public String bookingPage(
@@ -76,6 +106,7 @@ public class BookingController {
     public String submitBooking(
             @Valid @ModelAttribute("bookingRequest") BookingRequest bookingRequest,
             BindingResult bindingResult,
+            @RequestParam(name = "extraPetNames", required = false) String extraPetNames,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -92,12 +123,16 @@ public class BookingController {
                     model);
         }
 
+        if (extraPetNames != null && !extraPetNames.isBlank()) {
+            String prefix = "[Thú cưng đi cùng: " + extraPetNames.trim() + "]";
+            String existingNote = bookingRequest.getCustomerNote() != null ? bookingRequest.getCustomerNote().trim() : "";
+            String combined = existingNote.isEmpty() ? prefix : prefix + " " + existingNote;
+            bookingRequest.setCustomerNote(combined.length() > 500 ? combined.substring(0, 500) : combined);
+        }
+
         try {
             Appointment saved = appointmentService.bookByCustomer(currentUser.requireUserId(), bookingRequest);
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Đặt lịch hẹn thành công! Mã lịch hẹn của bạn là " + saved.getCode() + ".");
-            return "redirect:/customer/appointments";
+            return "redirect:/customer/booking-success/" + saved.getId();
         } catch (AccessDeniedBusinessException ex) {
             throw ex;
         } catch (BusinessException ex) {
@@ -111,6 +146,25 @@ public class BookingController {
         }
     }
 
+    @GetMapping("/booking-success/{bookingId}")
+    public String bookingSuccess(@PathVariable Long bookingId, Model model) {
+        Long userId = currentUser.requireUserId();
+        Appointment appointment = appointmentRepository.findWithDetailsById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch hẹn #" + bookingId));
+        if (!appointment.getCustomer().getId().equals(userId)) {
+            throw new AccessDeniedBusinessException("Bạn không có quyền xem xác nhận lịch hẹn của tài khoản khác.");
+        }
+
+        List<BranchOption> branches = getActiveBranches();
+        List<PaymentMethodOption> paymentMethods = getActivePaymentMethods();
+
+        model.addAttribute("hideSidebar", true);
+        model.addAttribute("appointment", appointment);
+        model.addAttribute("branch", branches.getFirst());
+        model.addAttribute("paymentMethod", paymentMethods.getFirst());
+        return "customer/booking-success";
+    }
+
     private String populateBookingModel(
             Long serviceId,
             Long doctorId,
@@ -120,42 +174,61 @@ public class BookingController {
 
         User user = currentUser.requireUser();
         List<Pet> myPets = petService.findMyPets(user.getId());
-        List<ServiceItem> services = serviceItemRepository.findByActiveTrueOrderByServiceTypeAscPriceAsc();
+        List<ServiceItem> allServices = serviceItemRepository.findByActiveTrueOrderByServiceTypeAscPriceAsc();
+        List<ServiceItem> groomingServices = allServices.stream()
+                .filter(s -> s.getServiceType() == ServiceType.GROOMING)
+                .toList();
+        List<ServiceItem> vetServices = allServices.stream()
+                .filter(s -> s.getServiceType() == ServiceType.VET_EXAM)
+                .toList();
         List<DoctorProfile> doctors = doctorProfileRepository.findByAcceptingAppointmentsTrueAndUser_EnabledTrueOrderByIdAsc();
+        List<String> specialties = doctors.stream()
+                .map(DoctorProfile::getSpecialization)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new))
+                .stream()
+                .toList();
 
-        LocalDate selectedDate = bookingDate != null ? bookingDate : LocalDate.now(clock).plusDays(1);
-        Long selectedServiceId = serviceId != null
-                ? serviceId
-                : (services.isEmpty() ? null : services.getFirst().getId());
+        LocalDate today = LocalDate.now(clock);
+        LocalDate selectedDate = bookingDate;
 
-        ServiceItem selectedService = services.stream()
-                .filter(s -> s.getId().equals(selectedServiceId))
-                .findFirst()
-                .orElse(null);
-
-        Long selectedDoctorId = doctorId;
-        if (selectedService != null && selectedService.getServiceType() == ServiceType.VET_EXAM && selectedDoctorId == null && !doctors.isEmpty()) {
-            selectedDoctorId = doctors.getFirst().getId();
+        ServiceItem selectedService = null;
+        if (serviceId != null) {
+            selectedService = allServices.stream()
+                    .filter(s -> s.getId().equals(serviceId))
+                    .findFirst()
+                    .orElse(null);
         }
 
-        final Long finalDoctorId = selectedDoctorId;
-        DoctorProfile selectedDoctor = doctors.stream()
-                .filter(d -> d.getId().equals(finalDoctorId))
-                .findFirst()
-                .orElse(null);
+        Long selectedServiceId = selectedService != null ? selectedService.getId() : null;
+        boolean isMedicalTab = (selectedService != null && selectedService.getServiceType() == ServiceType.VET_EXAM)
+                || (selectedService == null && doctorId != null);
+        String activeTab = isMedicalTab ? "MEDICAL" : "SERVICE";
 
-        List<TimeSlotView> slots = selectedServiceId != null
-                ? availabilityService.getSlotsForDate(selectedServiceId, selectedDoctorId, selectedDate)
+        Long selectedDoctorId = isMedicalTab ? doctorId : null;
+        final Long effectiveDoctorId = selectedDoctorId;
+        DoctorProfile selectedDoctor = effectiveDoctorId != null
+                ? doctors.stream().filter(d -> d.getId().equals(effectiveDoctorId)).findFirst().orElse(null)
+                : null;
+
+        String selectedSpecialty = selectedDoctor != null ? selectedDoctor.getSpecialization() : "";
+
+        // Chỉ tải slot khi đã có ngày hẹn và dịch vụ (nếu Khám bệnh thì cần thêm bác sĩ)
+        boolean canLoadSlots = selectedServiceId != null
+                && selectedDate != null
+                && (!isMedicalTab || effectiveDoctorId != null);
+        List<TimeSlotView> slots = canLoadSlots
+                ? availabilityService.getSlotsForDate(selectedServiceId, effectiveDoctorId, selectedDate)
                 : List.of();
 
         if (!model.containsAttribute("bookingRequest")) {
             BookingRequest form = new BookingRequest();
-            form.setPetId(petId != null ? petId : (myPets.isEmpty() ? null : myPets.getFirst().getId()));
+            form.setPetId(petId);
             form.setServiceId(selectedServiceId);
-            form.setDoctorId(selectedDoctorId);
+            form.setDoctorId(effectiveDoctorId);
             form.setBookingDate(selectedDate);
-            slots.stream().filter(TimeSlotView::available).findFirst()
-                    .ifPresent(firstSlot -> form.setStartTime(firstSlot.startTime()));
             model.addAttribute("bookingRequest", form);
         }
 
@@ -165,17 +238,28 @@ public class BookingController {
         Pet selectedPet = myPets.stream()
                 .filter(p -> activeForm != null && activeForm.getPetId() != null && p.getId().equals(activeForm.getPetId()))
                 .findFirst()
-                .orElse(myPets.isEmpty() ? null : myPets.getFirst());
+                .orElse(null);
 
-        LocalDate today = LocalDate.now(clock);
+        List<BranchOption> branches = getActiveBranches();
+        List<PaymentMethodOption> paymentMethods = getActivePaymentMethods();
+
         model.addAttribute("hideSidebar", true);
         model.addAttribute("user", user);
+        model.addAttribute("branches", branches);
+        model.addAttribute("defaultBranch", branches.getFirst());
+        model.addAttribute("paymentMethods", paymentMethods);
+        model.addAttribute("defaultPaymentMethod", paymentMethods.getFirst());
         model.addAttribute("minBookingDate", today);
         model.addAttribute("maxBookingDate", today.plusDays(30));
         model.addAttribute("pets", myPets);
         model.addAttribute("selectedPet", selectedPet);
-        model.addAttribute("services", services);
+        model.addAttribute("services", allServices);
+        model.addAttribute("groomingServices", groomingServices);
+        model.addAttribute("vetServices", vetServices);
         model.addAttribute("doctors", doctors);
+        model.addAttribute("specialties", specialties);
+        model.addAttribute("selectedSpecialty", selectedSpecialty);
+        model.addAttribute("activeTab", activeTab);
         model.addAttribute("selectedService", selectedService);
         model.addAttribute("selectedDoctor", selectedDoctor);
         model.addAttribute("slots", slots);

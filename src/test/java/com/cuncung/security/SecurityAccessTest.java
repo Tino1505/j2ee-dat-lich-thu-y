@@ -120,14 +120,14 @@ class SecurityAccessTest {
                 .andExpect(content().string(containsString("Dịch vụ Spa &amp; Grooming Thú cưng")))
                 .andExpect(content().string(containsString("Quy trình đặt lịch (4 bước)")))
                 .andExpect(content().string(containsString("Vì sao chọn Cún Cưng?")))
-                .andExpect(content().string(containsString("/customer/booking?serviceId=")));
+                .andExpect(content().string(containsString("/booking?serviceId=")));
 
         mockMvc.perform(get("/services"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Chăm sóc bé cưng")))
                 .andExpect(content().string(containsString("Bạn đang tìm dịch vụ nào cho bé?")))
                 .andExpect(content().string(containsString("Quy trình đặt lịch chăm sóc tại Cún Cưng")))
-                .andExpect(content().string(containsString("/customer/booking?serviceId=")));
+                .andExpect(content().string(containsString("/booking?serviceId=")));
     }
 
     @Test
@@ -136,29 +136,27 @@ class SecurityAccessTest {
         User customer = userRepository.findByEmailIgnoreCase("khach1@cuncung.vn").orElseThrow();
         CustomUserDetails principal = new CustomUserDetails(customer);
 
-        mockMvc.perform(get("/customer/booking").param("serviceId", "1").with(user(principal)))
+        mockMvc.perform(get("/customer/booking")
+                        .param("serviceId", "1")
+                        .param("doctorId", "1")
+                        .param("bookingDate", java.time.LocalDate.now().plusDays(2).toString())
+                        .with(user(principal)))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Đặt lịch hẹn (Khám bệnh &amp; Spa Grooming)")))
+                .andExpect(content().string(containsString("Nội dung chi tiết đặt hẹn")))
+                .andExpect(content().string(containsString("Thông tin cơ sở")))
+                .andExpect(content().string(containsString("tabBtnService")))
+                .andExpect(content().string(containsString("tabBtnMedical")))
                 .andExpect(content().string(containsString("Chủ nuôi đặt lịch")))
-                .andExpect(content().string(containsString("Chọn dịch vụ")))
                 .andExpect(content().string(containsString("js-pet-card")))
                 .andExpect(content().string(containsString("js-slot-btn")))
                 .andExpect(content().string(containsString("slot-available")))
-                .andExpect(content().string(containsString("slot-selected")))
-                .andExpect(content().string(containsString("AVAILABLE (Còn trống)")))
-                .andExpect(content().string(containsString("BOOKED (Đã được đặt)")))
-                .andExpect(content().string(containsString("UNAVAILABLE (Không khả dụng)")))
                 .andExpect(content().string(containsString("timeSlotGrid")))
-                .andExpect(content().string(containsString("bookingConfirmBox")))
-                .andExpect(content().string(containsString("1. Chủ nuôi")))
-                .andExpect(content().string(containsString("2. Thú cưng")))
-                .andExpect(content().string(containsString("3. Dịch vụ")))
-                .andExpect(content().string(containsString("4. Bác sĩ / Khu vực")))
-                .andExpect(content().string(containsString("5. Ngày khám")))
-                .andExpect(content().string(containsString("6. Khung giờ đã chọn")))
-                .andExpect(content().string(containsString("7. Ghi chú triệu chứng")))
-                .andExpect(content().string(containsString("8. Tổng chi phí dịch vụ")))
-                .andExpect(content().string(containsString("Quay lại chỉnh sửa")))
-                .andExpect(content().string(containsString("Xác nhận Đặt lịch hẹn")));
+                .andExpect(content().string(containsString("Phương thức thanh toán")))
+                .andExpect(content().string(containsString("Tiền mặt")))
+                .andExpect(content().string(containsString("bookingSummaryPanel")))
+                .andExpect(content().string(containsString("Tổng quan đặt lịch")))
+                .andExpect(content().string(containsString("XÁC NHẬN ĐẶT LỊCH")));
 
         // Kiểm thử gửi form thiếu trường bắt buộc (startTime) vẫn giữ nguyên trang form và hiển thị thông báo lỗi
         mockMvc.perform(post("/customer/booking")
@@ -364,7 +362,7 @@ class SecurityAccessTest {
 
         mockMvc.perform(get("/customer/booking").with(user(customerPrincipal)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("bookingConfirmBox")))
+                .andExpect(content().string(containsString("bookingSummaryPanel")))
                 .andExpect(content().string(containsString("Chủ nuôi đặt lịch")));
 
         User doctor = userRepository.findByEmailIgnoreCase("bs.minh@cuncung.vn").orElseThrow();

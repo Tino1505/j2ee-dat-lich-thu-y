@@ -58,7 +58,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Tài nguyên tĩnh (CSS, JS, ảnh)
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**", "/favicon.ico").permitAll()
-                        // Các trang công khai ai cũng xem được
+                        // Các trang công khai ai cũng xem được (bao gồm Đặt lịch không cần đăng nhập /booking)
                         .requestMatchers(
                                 "/",
                                 "/about",
@@ -66,6 +66,8 @@ public class SecurityConfig {
                                 "/pets/**",
                                 "/services/**",
                                 "/promotions/**",
+                                "/booking",
+                                "/booking/**",
                                 "/login",
                                 "/register",
                                 "/access-denied",

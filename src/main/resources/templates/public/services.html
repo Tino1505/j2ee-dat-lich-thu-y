@@ -23,7 +23,7 @@
                 </p>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                    <a th:href="@{/customer/booking}" class="btn btn-accent btn-lg px-4 py-2.5 rounded-pill shadow-sm">
+                    <a th:href="@{/booking}" class="btn btn-accent btn-lg px-4 py-2.5 rounded-pill shadow-sm">
                         <i class="bi bi-calendar2-check-fill me-2"></i>Đặt lịch ngay →
                     </a>
                     <a href="#vet-services" class="btn btn-cuncung btn-lg px-4 py-2.5 rounded-pill">
@@ -110,7 +110,7 @@
                                 Xem <span th:text="${#lists.size(vetServices)}">3</span> dịch vụ khám →
                             </a>
                             <a th:if="${!#lists.isEmpty(vetServices)}"
-                               th:href="@{/customer/booking(serviceId=${vetServices[0].id})}"
+                               th:href="@{/booking(serviceId=${vetServices[0].id})}"
                                class="btn btn-outline-success btn-sm rounded-pill px-3 bg-white">
                                 Đặt lịch khám ngay
                             </a>
@@ -142,7 +142,7 @@
                                 Xem <span th:text="${#lists.size(groomingServices)}">3</span> gói Spa →
                             </a>
                             <a th:if="${!#lists.isEmpty(groomingServices)}"
-                               th:href="@{/customer/booking(serviceId=${groomingServices[0].id})}"
+                               th:href="@{/booking(serviceId=${groomingServices[0].id})}"
                                class="btn btn-outline-dark btn-sm rounded-pill px-3 bg-white">
                                 Đặt lịch Spa ngay
                             </a>
@@ -167,7 +167,7 @@
                     Bác sĩ chuyên khoa trực tiếp thăm khám · Hệ thống khóa chống đặt trùng lịch Bác sĩ ở cùng khung giờ
                 </p>
             </div>
-            <a th:href="@{/customer/booking}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+            <a th:href="@{/booking}" class="btn btn-outline-success btn-sm rounded-pill px-3">
                 <i class="bi bi-calendar2-week me-1"></i>Xem khung giờ trống của Bác sĩ
             </a>
         </div>
@@ -368,7 +368,7 @@
                                         <i class="bi bi-award text-warning me-1"></i>
                                         <code th:text="${doc.licenseNumber}">CCHN-TY-2018-015</code>
                                     </span>
-                                    <a th:href="@{/customer/booking(doctorId=${doc.id})}"
+                                    <a th:href="@{/booking(doctorId=${doc.id})}"
                                        class="btn btn-cuncung btn-sm rounded-pill px-3">
                                         Đặt lịch BS →
                                     </a>
@@ -479,7 +479,7 @@
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <a th:href="@{/customer/booking}" class="btn btn-accent btn-lg px-4 py-3 rounded-pill shadow">
+                <a th:href="@{/booking}" class="btn btn-accent btn-lg px-4 py-3 rounded-pill shadow">
                     <i class="bi bi-calendar2-heart-fill me-2"></i>Đặt lịch ngay →
                 </a>
             </div>

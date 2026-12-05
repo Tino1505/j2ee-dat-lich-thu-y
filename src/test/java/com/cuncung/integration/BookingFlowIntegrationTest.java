@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.cuncung.dto.request.BookingRequest;
@@ -118,7 +119,7 @@ class BookingFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("BE-18 Scenario 1: Khách hàng đặt lịch khung giờ trống thành công và lưu DB với mã APT-...")
+    @DisplayName("BE-18 Scenario 1: Khách hàng đặt lịch khung giờ trống thành công, lưu DB và chuyển sang trang Booking Success")
     void scenario1CustomerBooksAvailableSlotSuccessfully() throws Exception {
         mockMvc.perform(post("/customer/booking")
                         .param("petId", petOfKhach1.getId().toString())
@@ -130,8 +131,7 @@ class BookingFlowIntegrationTest {
                         .with(user(new CustomUserDetails(khach1)))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/customer/appointments"))
-                .andExpect(flash().attributeExists("successMessage"));
+                .andExpect(redirectedUrlPattern("/customer/booking-success/*"));
 
         Appointment saved = appointmentRepository.findByCustomer_IdOrderByStartAtDesc(khach1.getId()).stream()
                 .filter(a -> a.getStartAt().equals(LocalDateTime.of(futureMonday, LocalTime.of(10, 0))))
@@ -141,6 +141,24 @@ class BookingFlowIntegrationTest {
         assertThat(saved.getCode()).startsWith("APT-");
         assertThat(saved.getStatus()).isEqualTo(AppointmentStatus.PENDING);
         assertThat(saved.getDoctor().getId()).isEqualTo(doctorMinh.getId());
+
+        // Chủ sở hữu xem trang xác nhận thành công (200 OK)
+        mockMvc.perform(get("/customer/booking-success/" + saved.getId())
+                        .with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Đặt lịch thành công!")))
+                .andExpect(content().string(containsString("#" + saved.getCode())))
+                .andExpect(content().string(containsString("Tiền mặt")));
+
+        // Khách khác truy cập trang xác nhận của khach1 bị chặn 403 Forbidden
+        mockMvc.perform(get("/customer/booking-success/" + saved.getId())
+                        .with(user(new CustomUserDetails(khach2))))
+                .andExpect(status().isForbidden());
+
+        // Booking ID không tồn tại trả 404 Not Found
+        mockMvc.perform(get("/customer/booking-success/999999")
+                        .with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -362,6 +380,69 @@ class BookingFlowIntegrationTest {
                         .with(user(new CustomUserDetails(khach1)))
                         .with(csrf()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Guest Booking: Khách chưa đăng nhập mở /booking (200), đặt lịch thành công, xem trang xác nhận có code (200) và chặn sai code (403)")
+    void guestUserCanBookWithoutLoginAndCannotDoubleBookDoctor() throws Exception {
+        // 1. Guest chưa đăng nhập mở /booking -> 200 OK (không redirect /login)
+        mockMvc.perform(get("/booking"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nội dung chi tiết đặt hẹn")))
+                .andExpect(content().string(containsString("XÁC NHẬN ĐẶT LỊCH")));
+
+        // 2. Khách đã đăng nhập mở /booking -> redirect mượt sang /customer/booking
+        mockMvc.perform(get("/booking").with(user(new CustomUserDetails(khach1))))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/customer/booking"));
+
+        // 3. Guest submit đặt lịch mới thành công -> redirect /booking/success/{id}?code=APT-...
+        mockMvc.perform(post("/booking")
+                        .param("serviceId", vetExamService.getId().toString())
+                        .param("doctorId", doctorMinh.getId().toString())
+                        .param("bookingDate", futureMonday.toString())
+                        .param("startTime", "11:00")
+                        .param("guestFullName", "Trần Quốc Bảo")
+                        .param("guestPhone", "0908887766")
+                        .param("guestEmail", "guest.bao@example.com")
+                        .param("petName", "Bơ Nhỏ")
+                        .param("petSpecies", "DOG")
+                        .param("petBreed", "Poodle")
+                        .param("petWeightKg", "3.8")
+                        .param("customerNote", "Khách chưa login đặt thử")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/booking/success/*?code=APT-*"));
+
+        User guestUser = userRepository.findByEmailIgnoreCase("guest.bao@example.com").orElseThrow();
+        Appointment saved = appointmentRepository.findByCustomer_IdOrderByStartAtDesc(guestUser.getId()).getFirst();
+        assertThat(saved.getCode()).startsWith("APT-");
+        assertThat(saved.getStatus()).isEqualTo(AppointmentStatus.PENDING);
+
+        // 4. Xem trang xác nhận đúng code -> 200 OK
+        mockMvc.perform(get("/booking/success/" + saved.getId()).param("code", saved.getCode()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Đặt lịch thành công!")))
+                .andExpect(content().string(containsString("#" + saved.getCode())));
+
+        // 5. Xem trang xác nhận sai code (chống IDOR) -> 403 Forbidden
+        mockMvc.perform(get("/booking/success/" + saved.getId()).param("code", "APT-WRONG"))
+                .andExpect(status().isForbidden());
+
+        // 6. Đặt trùng đúng slot 11:00 cùng bác sĩ -> bị từ chối (redirect lại /booking kèm errorMessage)
+        mockMvc.perform(post("/booking")
+                        .param("serviceId", vetExamService.getId().toString())
+                        .param("doctorId", doctorMinh.getId().toString())
+                        .param("bookingDate", futureMonday.toString())
+                        .param("startTime", "11:00")
+                        .param("guestFullName", "Khách Khác")
+                        .param("guestPhone", "0908887799")
+                        .param("guestEmail", "guest.other@example.com")
+                        .param("petName", "Miu")
+                        .param("petSpecies", "CAT")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 
     private BookingRequest buildBooking(Long petId, LocalTime startTime) {

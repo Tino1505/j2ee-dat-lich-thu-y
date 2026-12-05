@@ -74,6 +74,15 @@ public class AppointmentService {
     }
 
     /**
+     * Đặt lịch hẹn cho khách vãng lai (Guest) sau khi đã định danh hồ sơ khách & thú cưng.
+     * Lưu trạng thái khởi tạo PENDING và áp dụng đầy đủ khóa bi quan PESSIMISTIC_WRITE chống trùng lịch.
+     */
+    @Transactional
+    public Appointment bookForResolvedCustomer(User customer, BookingRequest request) {
+        return createAppointmentInternal(customer, customer, request, false);
+    }
+
+    /**
      * Bác sĩ hoặc Admin đặt lịch giúp khách gọi điện thoại (BR-APT-20: lưu thẳng trạng thái CONFIRMED).
      */
     @Transactional

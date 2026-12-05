@@ -24,7 +24,7 @@
                 </p>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                    <a th:href="@{/customer/booking}" class="btn btn-cuncung btn-lg px-4 py-2.5 rounded-pill shadow-sm">
+                    <a th:href="@{/booking}" class="btn btn-cuncung btn-lg px-4 py-2.5 rounded-pill shadow-sm">
                         <i class="bi bi-calendar2-check-fill me-2"></i>Đặt lịch Khám Thú y ngay →
                     </a>
                     <a th:href="@{/services}" class="btn btn-accent btn-lg px-4 py-2.5 rounded-pill shadow-sm">
@@ -309,7 +309,7 @@
                             <i class="bi bi-award text-warning me-1"></i>Chứng chỉ:
                             <code th:text="${doc.licenseNumber}">CCHN-TY-2018-015</code>
                         </span>
-                        <a th:href="@{/customer/booking(doctorId=${doc.id})}"
+                        <a th:href="@{/booking(doctorId=${doc.id})}"
                            class="btn btn-cuncung btn-sm rounded-pill px-3">
                             <i class="bi bi-calendar2-plus me-1"></i>Đặt lịch khám
                         </a>
@@ -361,7 +361,7 @@
                 </div>
                 <div class="mt-3 pt-2 d-flex justify-content-between align-items-center">
                     <span class="small text-white-50">Chống đặt trùng giờ thời gian thực</span>
-                    <a th:href="@{/customer/booking}" class="btn btn-accent btn-sm rounded-pill px-3">
+                    <a th:href="@{/booking}" class="btn btn-accent btn-sm rounded-pill px-3">
                         Đặt lịch ngay →
                     </a>
                 </div>
