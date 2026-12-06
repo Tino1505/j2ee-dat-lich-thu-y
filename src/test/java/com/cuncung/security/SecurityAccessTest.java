@@ -235,7 +235,10 @@ class SecurityAccessTest {
 
         mockMvc.perform(get("/doctor/appointments").with(user(doctorPrincipal)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Lịch khám hôm nay")))
+                .andExpect(content().string(containsString("Hôm nay")))
+                .andExpect(content().string(containsString("Ngày mai")))
+                .andExpect(content().string(containsString("Tuần này")))
+                .andExpect(content().string(containsString("Tháng này")))
                 .andExpect(content().string(containsString("Chờ xác nhận")))
                 .andExpect(content().string(containsString("Sắp khám")));
 

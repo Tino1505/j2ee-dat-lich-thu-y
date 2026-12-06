@@ -48,7 +48,8 @@
                         <span class="text-secondary">Số điện thoại:</span>
                         <span class="font-monospace fw-semibold text-dark" th:text="${appointment.customer.phone}">0901234567</span>
                     </div>
-                    <div class="small d-flex justify-content-between mb-1">
+                    <div class="small d-flex justify-content-between mb-1"
+                         th:if="${appointment.customer.email != null and !#strings.endsWith(appointment.customer.email, '@guest.cuncung.local')}">
                         <span class="text-secondary">Email:</span>
                         <span class="text-dark" th:text="${appointment.customer.email}">khach@email.com</span>
                     </div>

@@ -92,6 +92,13 @@ public class DoctorAppointmentController {
         DoctorProfile doctor = requireCurrentDoctor();
         LocalDate today = LocalDate.now(clock);
 
+        // Tính sẵn các mốc ngày nhanh (Hôm nay, Ngày mai, Tuần này, Tháng này)
+        LocalDate tomorrow = today.plusDays(1);
+        LocalDate weekStart = today.with(java.time.DayOfWeek.MONDAY);
+        LocalDate weekEnd = today.with(java.time.DayOfWeek.SUNDAY);
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate monthEnd = today.withDayOfMonth(today.lengthOfMonth());
+
         // Mặc định khi mở trang lần đầu -> lọc theo ngày hôm nay (Từ ngày = today, Đến ngày = today)
         boolean hasOtherFilter = statusFilter != null || (keyword != null && !keyword.isBlank());
         LocalDate effectiveFrom = fromDate;
@@ -101,12 +108,31 @@ public class DoctorAppointmentController {
             effectiveTo = today;
         }
 
+        String activeDatePreset = "custom";
+        if (effectiveFrom == null && effectiveTo == null) {
+            activeDatePreset = "all";
+        } else if (today.equals(effectiveFrom) && today.equals(effectiveTo)) {
+            activeDatePreset = "today";
+        } else if (tomorrow.equals(effectiveFrom) && tomorrow.equals(effectiveTo)) {
+            activeDatePreset = "tomorrow";
+        } else if (weekStart.equals(effectiveFrom) && weekEnd.equals(effectiveTo)) {
+            activeDatePreset = "week";
+        } else if (monthStart.equals(effectiveFrom) && monthEnd.equals(effectiveTo)) {
+            activeDatePreset = "month";
+        }
+
         DoctorAppointmentCounts counts = appointmentQueryService.getDoctorCounts(doctor.getId(), today);
         Page<Appointment> appointmentPage = appointmentQueryService.searchDoctorAppointments(
                 doctor.getId(), statusFilter, effectiveFrom, effectiveTo, keyword, sortBy, sortDir, page, size);
 
         model.addAttribute("doctor", doctor);
         model.addAttribute("today", today);
+        model.addAttribute("tomorrow", tomorrow);
+        model.addAttribute("weekStart", weekStart);
+        model.addAttribute("weekEnd", weekEnd);
+        model.addAttribute("monthStart", monthStart);
+        model.addAttribute("monthEnd", monthEnd);
+        model.addAttribute("activeDatePreset", activeDatePreset);
         model.addAttribute("minBookingDate", today);
         model.addAttribute("maxBookingDate", today.plusDays(30));
         model.addAttribute("vetServices", serviceItemRepository.findByServiceTypeAndActiveTrueOrderByPriceAsc(ServiceType.VET_EXAM));

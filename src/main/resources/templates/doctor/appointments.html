@@ -14,37 +14,59 @@
         </button>
     </div>
 
-    <!-- Thanh Nút lọc nhanh (đã bỏ nút Tất cả) -->
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        <a th:href="@{/doctor/appointments(fromDate=${today}, toDate=${today})}"
-           class="btn btn-sm rounded-pill px-3"
-           th:classappend="${fromDate != null and toDate != null and fromDate == today and toDate == today and selectedStatus == null ? 'btn-cuncung' : 'btn-outline-success bg-white'}">
-            <i class="bi bi-calendar2-day me-1"></i>Lịch khám hôm nay (<span th:text="${todayCount ?: 0}">0</span>)
-        </a>
-        <a th:href="@{/doctor/appointments(status='PENDING', allDates=true)}"
-           class="btn btn-sm rounded-pill px-3"
-           th:classappend="${selectedStatus != null and selectedStatus.name() == 'PENDING' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
-            <i class="bi bi-hourglass-split me-1"></i>Chờ xác nhận (<span th:text="${pendingCount ?: 0}">0</span>)
-        </a>
-        <a th:href="@{/doctor/appointments(status='CONFIRMED', allDates=true)}"
-           class="btn btn-sm rounded-pill px-3"
-           th:classappend="${selectedStatus != null and selectedStatus.name() == 'CONFIRMED' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
-            <i class="bi bi-clipboard2-check me-1"></i>Sắp khám (<span th:text="${confirmedCount ?: 0}">0</span>)
-        </a>
+    <!-- Thanh Nút lọc nhanh: Hôm nay / Ngày mai / Tuần này / Tháng này + Trạng thái nhanh -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-1.5">
+            <a th:href="@{/doctor/appointments(fromDate=${today}, toDate=${today}, status=${selectedStatus}, keyword=${keyword})}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${activeDatePreset == 'today' ? 'btn-cuncung' : 'btn-outline-success bg-white'}">
+                Hôm nay (<span th:text="${todayCount ?: 0}">0</span>)
+            </a>
+            <a th:href="@{/doctor/appointments(fromDate=${tomorrow}, toDate=${tomorrow}, status=${selectedStatus}, keyword=${keyword})}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${activeDatePreset == 'tomorrow' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
+                Ngày mai
+            </a>
+            <a th:href="@{/doctor/appointments(fromDate=${weekStart}, toDate=${weekEnd}, status=${selectedStatus}, keyword=${keyword})}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${activeDatePreset == 'week' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
+                Tuần này
+            </a>
+            <a th:href="@{/doctor/appointments(fromDate=${monthStart}, toDate=${monthEnd}, status=${selectedStatus}, keyword=${keyword})}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${activeDatePreset == 'month' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
+                Tháng này
+            </a>
+        </div>
+        <div class="d-flex flex-wrap gap-1.5">
+            <a th:href="@{/doctor/appointments(status='PENDING', allDates=true)}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${selectedStatus != null and selectedStatus.name() == 'PENDING' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
+                <i class="bi bi-hourglass-split me-1"></i>Chờ xác nhận (<span th:text="${pendingCount ?: 0}">0</span>)
+            </a>
+            <a th:href="@{/doctor/appointments(status='CONFIRMED', allDates=true)}"
+               class="btn btn-sm rounded-pill px-3"
+               th:classappend="${selectedStatus != null and selectedStatus.name() == 'CONFIRMED' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary bg-white'}">
+                <i class="bi bi-clipboard2-check me-1"></i>Sắp khám (<span th:text="${confirmedCount ?: 0}">0</span>)
+            </a>
+        </div>
     </div>
 
-    <!-- Bộ lọc Tìm kiếm + Trạng thái + Từ ngày – Đến ngày -->
+    <!-- Bộ lọc tự động (không cần nút Lọc; chọn là tự lọc, nút Reset dạng icon) -->
     <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
-        <form th:action="@{/doctor/appointments}" method="get" class="row g-2 align-items-end">
+        <form id="doctorFilterForm" th:action="@{/doctor/appointments}" method="get" class="row g-2 align-items-end">
             <input type="hidden" name="allDates" value="true">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label small fw-semibold mb-1">Tìm kiếm mã lịch / khách / thú cưng</label>
-                <input type="text" name="keyword" class="form-control form-control-sm"
-                       placeholder="VD: APT-2026... / Milo / Nam" th:value="${keyword}">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="doctorFilterKeyword" name="keyword" class="form-control"
+                           placeholder="Nhập từ khóa và nhấn Enter..." th:value="${keyword}">
+                </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label class="form-label small fw-semibold mb-1">Trạng thái</label>
-                <select name="status" class="form-select form-select-sm">
+                <select name="status" class="form-select form-select-sm js-auto-filter">
                     <option value="">-- Tất cả --</option>
                     <option th:each="st : ${statuses}"
                             th:value="${st.name()}"
@@ -54,17 +76,19 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold mb-1">Từ ngày</label>
-                <input type="date" name="fromDate" class="form-control form-control-sm" th:value="${fromDate}">
+                <input type="date" name="fromDate" class="form-control form-control-sm js-auto-filter" th:value="${fromDate}">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold mb-1">Đến ngày</label>
-                <input type="date" name="toDate" class="form-control form-control-sm" th:value="${toDate}">
+                <input type="date" name="toDate" class="form-control form-control-sm js-auto-filter" th:value="${toDate}">
             </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-cuncung px-3 text-nowrap">
-                    <i class="bi bi-funnel me-1"></i>Lọc &amp; Tìm
-                </button>
-                <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/doctor/appointments(allDates=true)}">Xóa lọc</a>
+            <div class="col-md-1 d-flex justify-content-md-end">
+                <a class="btn btn-sm btn-outline-secondary w-100"
+                   th:href="@{/doctor/appointments(allDates=true)}"
+                   title="Đặt lại bộ lọc"
+                   aria-label="Đặt lại bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
             </div>
         </form>
     </div>
@@ -355,6 +379,22 @@
 
     <script th:inline="javascript">
         document.addEventListener("DOMContentLoaded", function () {
+            // Tự động lọc ngay khi đổi Trạng thái / Từ ngày / Đến ngày hoặc dừng gõ tìm kiếm
+            const filterForm = document.getElementById("doctorFilterForm");
+            const filterKeyword = document.getElementById("doctorFilterKeyword");
+            if (filterForm) {
+                filterForm.querySelectorAll(".js-auto-filter").forEach((el) => {
+                    el.addEventListener("change", () => filterForm.submit());
+                });
+                if (filterKeyword) {
+                    let kwTimer = null;
+                    filterKeyword.addEventListener("input", () => {
+                        clearTimeout(kwTimer);
+                        kwTimer = setTimeout(() => filterForm.submit(), 500);
+                    });
+                }
+            }
+
             const DOCTOR_ID = /*[[${doctor.id}]]*/ 0;
             const OPEN_BOOK_MODAL = /*[[${openBookModal}]]*/ false;
 

@@ -40,7 +40,7 @@ public class GuestBookingService {
 
     @Transactional
     public Appointment bookByGuest(GuestBookingRequest request) {
-        String email = request.getGuestEmail().trim().toLowerCase();
+        String email = normalizeOptionalEmail(request.getGuestEmail());
         String phone = request.getGuestPhone().trim();
         String fullName = request.getGuestFullName().trim();
 
@@ -72,7 +72,7 @@ public class GuestBookingService {
      */
     @Transactional
     public Appointment bookByStaffForNewCustomer(Long staffUserId, Long doctorId, GuestBookingRequest request) {
-        String email = request.getGuestEmail().trim().toLowerCase();
+        String email = normalizeOptionalEmail(request.getGuestEmail());
         String phone = request.getGuestPhone().trim();
         String fullName = request.getGuestFullName().trim();
 
@@ -92,12 +92,30 @@ public class GuestBookingService {
         return appointmentService.bookByStaffForCustomer(staffUserId, customer.getId(), bookingReq);
     }
 
+    private String normalizeOptionalEmail(String rawEmail) {
+        if (rawEmail == null) {
+            return null;
+        }
+        String trimmed = rawEmail.trim().toLowerCase();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String generateFallbackGuestEmail(String phone) {
+        String base = "guest." + phone + "@guest.cuncung.local";
+        if (userRepository.findByEmailIgnoreCase(base).isEmpty()) {
+            return base;
+        }
+        return "guest." + phone + "." + UUID.randomUUID().toString().substring(0, 6) + "@guest.cuncung.local";
+    }
+
     private User resolveOrCreateGuestUser(String fullName, String phone, String email) {
-        Optional<User> byEmail = userRepository.findByEmailIgnoreCase(email);
-        if (byEmail.isPresent()) {
-            User existing = byEmail.get();
-            ensureCustomerRole(existing);
-            return existing;
+        if (email != null) {
+            Optional<User> byEmail = userRepository.findByEmailIgnoreCase(email);
+            if (byEmail.isPresent()) {
+                User existing = byEmail.get();
+                ensureCustomerRole(existing);
+                return existing;
+            }
         }
 
         Optional<User> byPhone = userRepository.findByPhone(phone);
@@ -112,7 +130,7 @@ public class GuestBookingService {
 
         User created = new User();
         created.setRole(customerRole);
-        created.setEmail(email);
+        created.setEmail(email != null ? email : generateFallbackGuestEmail(phone));
         created.setFullName(fullName);
         created.setPhone(phone);
         created.setPasswordHash(passwordEncoder.encode("Guest@" + UUID.randomUUID()));

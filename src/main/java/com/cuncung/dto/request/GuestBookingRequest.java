@@ -46,7 +46,6 @@ public class GuestBookingRequest {
     @PhoneNumber(message = "Số điện thoại Việt Nam phải gồm 10 chữ số, bắt đầu bằng 0")
     private String guestPhone;
 
-    @NotBlank(message = "Vui lòng nhập email")
     @Email(message = "Email không đúng định dạng")
     @Size(max = 150, message = "Email tối đa 150 ký tự")
     private String guestEmail;

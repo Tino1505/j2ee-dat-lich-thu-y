@@ -340,10 +340,10 @@
                         </div>
                         <div class="col-md-4">
                             <label for="guestEmail" class="form-label small fw-semibold">
-                                Email <span class="text-danger">*</span>
+                                Email <span class="text-muted fw-normal">(tùy chọn)</span>
                             </label>
                             <input type="email" id="guestEmail" th:field="*{guestEmail}" class="form-control"
-                                   placeholder="VD: khach@email.com" maxlength="150">
+                                   placeholder="VD: khach@email.com (không bắt buộc)" maxlength="150">
                             <div class="text-danger small mt-1" th:if="${#fields.hasErrors('guestEmail')}" th:errors="*{guestEmail}"></div>
                         </div>
                     </div>
@@ -943,7 +943,8 @@
                 if (!hiddenStartTime.value) { errors.push("Vui lòng chọn khung giờ còn trống."); }
                 if (!guestFullName.value.trim()) { errors.push("Vui lòng nhập họ tên chủ nuôi."); guestFullName.classList.add("is-invalid"); }
                 if (!/^0\d{9}$/.test(guestPhone.value.trim())) { errors.push("Số điện thoại Việt Nam phải gồm 10 chữ số, bắt đầu bằng 0."); guestPhone.classList.add("is-invalid"); }
-                if (!guestEmail.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.value.trim())) { errors.push("Vui lòng nhập email hợp lệ."); guestEmail.classList.add("is-invalid"); }
+                const emailVal = guestEmail.value.trim();
+                if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { errors.push("Vui lòng nhập email hợp lệ."); guestEmail.classList.add("is-invalid"); }
                 if (!petName.value.trim()) { errors.push("Vui lòng nhập tên thú cưng."); petName.classList.add("is-invalid"); }
                 if (!petSpecies.value) { errors.push("Vui lòng chọn loài thú cưng."); petSpecies.classList.add("is-invalid"); }
 
