@@ -1,410 +1,755 @@
-<!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/admin :: layout('Quản lý Đơn hàng', ~{::section})}">
-<body>
-<section>
-    <style>
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/admin :: layout('Quản lý Đơn hàng', ~{::section})}"
+>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <section>
+      <style>
         .order-table-scroll {
-            max-height: 65vh;
-            overflow: auto;
-            border: 1px solid #eef0f2;
-            border-radius: 0.75rem;
+          max-height: 65vh;
+          overflow: auto;
+          border: 1px solid #eef0f2;
+          border-radius: 0.75rem;
         }
         .order-table-scroll thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            background-color: var(--bs-table-bg, #f8f9fa);
-            box-shadow: inset 0 -1px 0 #dee2e6;
-            white-space: nowrap;
+          position: sticky;
+          top: 0;
+          z-index: 2;
+          background-color: var(--bs-table-bg, #f8f9fa);
+          box-shadow: inset 0 -1px 0 #dee2e6;
+          white-space: nowrap;
         }
         .order-table-scroll .table th,
         .order-table-scroll .table td {
-            padding: 0.45rem 0.45rem;
-            font-size: 0.85rem;
+          padding: 0.45rem 0.45rem;
+          font-size: 0.85rem;
         }
-    </style>
+      </style>
 
-    <div class="mb-2">
-        <h4 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Quản lý Đơn hàng</h4>
-    </div>
+      <div class="mb-2">
+        <h4 class="fw-bold mb-0">
+          <i aria-hidden="true" class="bi bi-receipt text-primary me-2"></i>Quản
+          lý Đơn hàng
+        </h4>
+      </div>
 
-    <!-- Bộ lọc đặt trên cùng, gọn gàng, tự động tìm kiếm ngay khi chọn/nhập -->
-    <div class="card border-0 shadow-sm rounded-3 py-2 px-3 mb-2">
-        <form id="orderFilterForm" th:action="@{/admin/orders}" method="get" class="row g-2 align-items-end">
-            <div class="col-md-5 col-xl-4">
-                <label class="form-label small fw-semibold mb-0">Tìm kiếm</label>
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
-                    <input type="text" id="orderKeywordInput" name="keyword" th:value="${keyword}"
-                           class="form-control" placeholder="Mã đơn, tên hoặc SĐT người nhận...">
+      <div class="card border-0 shadow-sm rounded-3 py-2 px-3 mb-2">
+        <form
+          id="orderFilterForm"
+          th:action="@{/admin/orders}"
+          method="get"
+          class="row g-2 align-items-end"
+        >
+          <div class="col-md-5 col-xl-4">
+            <label class="form-label small fw-semibold mb-0">Tìm kiếm</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white text-muted"
+                ><i aria-hidden="true" class="bi bi-search"></i
+              ></span>
+              <input
+                aria-label="Tìm kiếm"
+                type="text"
+                id="orderKeywordInput"
+                name="keyword"
+                th:value="${keyword}"
+                class="form-control"
+                placeholder="Mã đơn, tên hoặc SĐT người nhận..."
+              />
+            </div>
+          </div>
+          <div class="col-md-3 col-xl-2">
+            <label class="form-label small fw-semibold mb-0"
+              >Hình thức nhận hàng</label
+            >
+            <select
+              aria-label="Hình thức nhận hàng"
+              name="method"
+              class="form-select form-select-sm"
+              onchange="this.form.submit()"
+            >
+              <option value="">-- Tất cả --</option>
+              <th:block th:each="m : ${methods}">
+                <option
+                  th:value="${m.name()}"
+                  th:selected="${selectedMethod == m}"
+                  th:text="${m.name() == 'DELIVERY' ? 'Giao hàng' : 'Hẹn nhận'}"
+                >
+                  Giao hàng
+                </option>
+              </th:block>
+            </select>
+          </div>
+          <div class="col-md-4 col-xl-2">
+            <label class="form-label small fw-semibold mb-0"
+              >Trạng thái đơn hàng</label
+            >
+            <select
+              aria-label="Trạng thái"
+              name="status"
+              class="form-select form-select-sm"
+              onchange="this.form.submit()"
+            >
+              <option value="">-- Tất cả --</option>
+              <th:block th:each="entry : ${statusOptions.entrySet()}">
+                <option
+                  th:value="${entry.key}"
+                  th:selected="${selectedStatus == entry.key}"
+                  th:text="${entry.value}"
+                >
+                  Chờ xác nhận
+                </option>
+              </th:block>
+            </select>
+          </div>
+
+          <div class="col-md-9 col-xl-3">
+            <label class="form-label small fw-semibold mb-0"
+              >Từ ngày - Đến ngày</label
+            >
+            <input
+              type="hidden"
+              id="dateRangeInput"
+              name="dateRange"
+              th:value="${selectedDateRange}"
+            />
+            <div class="dropdown">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary bg-white text-dark border w-100 d-flex justify-content-between align-items-center text-truncate"
+                data-bs-toggle="dropdown"
+                data-bs-auto-close="outside"
+                aria-expanded="false"
+              >
+                <span class="text-truncate">
+                  <i
+                    aria-hidden="true"
+                    class="bi bi-calendar3 text-muted me-2"
+                  ></i>
+                  <span th:if="${selectedDateRange == 'ALL'}"
+                    >Tất cả thời gian</span
+                  >
+                  <span
+                    th:if="${selectedDateRange == 'TODAY' and fromDate != null}"
+                    th:text="'Hôm nay (' + ${#temporals.format(fromDate, 'dd/MM/yyyy')} + ')'"
+                    >Hôm nay</span
+                  >
+                  <span
+                    th:if="${selectedDateRange != 'ALL' and selectedDateRange != 'TODAY' and fromDate != null and toDate != null}"
+                    th:text="${#temporals.format(fromDate, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(toDate, 'dd/MM/yyyy')}"
+                    >01/11/2026 - 30/11/2026</span
+                  >
+                  <span
+                    th:if="${selectedDateRange != 'ALL' and (fromDate == null or toDate == null)}"
+                    >Chọn ngày</span
+                  >
+                </span>
+                <i
+                  aria-hidden="true"
+                  class="bi bi-chevron-down small text-muted ms-2"
+                ></i>
+              </button>
+              <div
+                class="dropdown-menu p-3 shadow border-0 rounded-3"
+                style="min-width: 310px"
+              >
+                <div class="small fw-semibold text-muted mb-2">
+                  Khoảng thời gian
                 </div>
-            </div>
-            <div class="col-md-3 col-xl-2">
-                <label class="form-label small fw-semibold mb-0">Hình thức nhận hàng</label>
-                <select name="method" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="">-- Tất cả --</option>
-                    <th:block th:each="m : ${methods}">
-                        <option th:value="${m.name()}"
-                                th:selected="${selectedMethod == m}"
-                                th:text="${m.name() == 'DELIVERY' ? 'Giao hàng' : 'Hẹn nhận'}">Giao hàng</option>
-                    </th:block>
-                </select>
-            </div>
-            <div class="col-md-4 col-xl-2">
-                <label class="form-label small fw-semibold mb-0">Trạng thái đơn hàng</label>
-                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="">-- Tất cả --</option>
-                    <th:block th:each="entry : ${statusOptions.entrySet()}">
-                        <option th:value="${entry.key}"
-                                th:selected="${selectedStatus == entry.key}"
-                                th:text="${entry.value}">Chờ xác nhận</option>
-                    </th:block>
-                </select>
-            </div>
-            <!-- Ô ghép Từ ngày - Đến ngày tích hợp sẵn Khoảng thời gian bên trong -->
-            <div class="col-md-9 col-xl-3">
-                <label class="form-label small fw-semibold mb-0">Từ ngày - Đến ngày</label>
-                <input type="hidden" id="dateRangeInput" name="dateRange" th:value="${selectedDateRange}">
-                <div class="dropdown">
-                    <button type="button"
-                            class="btn btn-sm btn-outline-secondary bg-white text-dark border w-100 d-flex justify-content-between align-items-center text-truncate"
-                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                        <span class="text-truncate">
-                            <i class="bi bi-calendar3 text-muted me-2"></i>
-                            <span th:if="${selectedDateRange == 'ALL'}">Tất cả thời gian</span>
-                            <span th:if="${selectedDateRange == 'TODAY' and fromDate != null}"
-                                  th:text="'Hôm nay (' + ${#temporals.format(fromDate, 'dd/MM/yyyy')} + ')'">Hôm nay</span>
-                            <span th:if="${selectedDateRange != 'ALL' and selectedDateRange != 'TODAY' and fromDate != null and toDate != null}"
-                                  th:text="${#temporals.format(fromDate, 'dd/MM/yyyy')} + ' - ' + ${#temporals.format(toDate, 'dd/MM/yyyy')}">01/11/2026 - 30/11/2026</span>
-                            <span th:if="${selectedDateRange != 'ALL' and (fromDate == null or toDate == null)}">Chọn ngày</span>
-                        </span>
-                        <i class="bi bi-chevron-down small text-muted ms-2"></i>
-                    </button>
-                    <div class="dropdown-menu p-3 shadow border-0 rounded-3" style="min-width: 310px;">
-                        <div class="small fw-semibold text-muted mb-2">Khoảng thời gian</div>
-                        <div class="d-flex flex-wrap gap-1 mb-3">
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'TODAY' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="TODAY">Hôm nay</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'THIS_WEEK' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="THIS_WEEK">Tuần này</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'LAST_WEEK' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="LAST_WEEK">Tuần rồi</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'THIS_MONTH' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="THIS_MONTH">Tháng này</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'LAST_MONTH' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="LAST_MONTH">Tháng rồi</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'CUSTOM' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="CUSTOM">Chọn ngày</button>
-                            <button type="button" class="btn btn-sm js-date-preset"
-                                    th:classappend="${selectedDateRange == 'ALL' ? 'btn-primary' : 'btn-outline-secondary'}"
-                                    data-range="ALL">Tất cả</button>
-                        </div>
-                        <div class="border-top pt-2">
-                            <div class="row g-2 align-items-end">
-                                <div class="col-6">
-                                    <label class="form-label small text-muted mb-1">Từ ngày</label>
-                                    <input type="date" id="fromDateInput" name="fromDate" th:value="${fromDate}"
-                                           class="form-control form-control-sm">
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small text-muted mb-1">Đến ngày</label>
-                                    <input type="date" id="toDateInput" name="toDate" th:value="${toDate}"
-                                           class="form-control form-control-sm">
-                                </div>
-                                <div class="col-12 mt-2">
-                                    <button type="button" id="applyCustomDateBtn" class="btn btn-sm btn-primary w-100">
-                                        Áp dụng khoảng ngày
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'TODAY' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="TODAY"
+                  >
+                    Hôm nay
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'THIS_WEEK' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="THIS_WEEK"
+                  >
+                    Tuần này
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'LAST_WEEK' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="LAST_WEEK"
+                  >
+                    Tuần rồi
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'THIS_MONTH' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="THIS_MONTH"
+                  >
+                    Tháng này
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'LAST_MONTH' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="LAST_MONTH"
+                  >
+                    Tháng rồi
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'CUSTOM' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="CUSTOM"
+                  >
+                    Chọn ngày
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm js-date-preset"
+                    th:classappend="${selectedDateRange == 'ALL' ? 'btn-primary' : 'btn-outline-secondary'}"
+                    data-range="ALL"
+                  >
+                    Tất cả
+                  </button>
+                </div>
+                <div class="border-top pt-2">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-6">
+                      <label class="form-label small text-muted mb-1"
+                        >Từ ngày</label
+                      >
+                      <input
+                        aria-label="Từ ngày"
+                        type="date"
+                        id="fromDateInput"
+                        name="fromDate"
+                        th:value="${fromDate}"
+                        class="form-control form-control-sm"
+                      />
                     </div>
+                    <div class="col-6">
+                      <label class="form-label small text-muted mb-1"
+                        >Đến ngày</label
+                      >
+                      <input
+                        aria-label="Đến ngày"
+                        type="date"
+                        id="toDateInput"
+                        name="toDate"
+                        th:value="${toDate}"
+                        class="form-control form-control-sm"
+                      />
+                    </div>
+                    <div class="col-12 mt-2">
+                      <button
+                        type="button"
+                        id="applyCustomDateBtn"
+                        class="btn btn-sm btn-primary w-100"
+                      >
+                        Áp dụng khoảng ngày
+                      </button>
+                    </div>
+                  </div>
                 </div>
+              </div>
             </div>
-            <div class="col-md-3 col-xl-1">
-                <label class="form-label small fw-semibold mb-0 d-block text-center">Đặt lại</label>
-                <a class="btn btn-sm btn-outline-secondary w-100" th:href="@{/admin/orders}" title="Đặt lại bộ lọc về mặc định (Hôm nay)">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                </a>
-            </div>
+          </div>
+          <div class="col-md-3 col-xl-1">
+            <label class="form-label small fw-semibold mb-0 d-block text-center"
+              >Đặt lại</label
+            >
+            <a
+              class="btn btn-sm btn-outline-secondary w-100"
+              th:href="@{/admin/orders}"
+              title="Đặt lại bộ lọc về mặc định (Hôm nay)"
+            >
+              <i aria-hidden="true" class="bi bi-arrow-counterclockwise"></i>
+            </a>
+          </div>
         </form>
-    </div>
+      </div>
 
-    <!-- 4 Thẻ KPI Tổng quan Đơn hàng (gọn gàng, chữ label to rõ, cập nhật theo bộ lọc) -->
-    <div class="row g-2 mb-3">
+      <div class="row g-2 mb-3">
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0">
-                        <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">Tổng đơn hàng</div>
-                        <div class="fs-4 fw-bold text-dark lh-1" th:text="${totalOrdersCount}">0</div>
-                    </div>
-                    <div class="rounded-3 bg-primary-subtle text-primary px-2 py-1 fs-5 flex-shrink-0">
-                        <i class="bi bi-receipt-cutoff"></i>
-                    </div>
+          <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
+            <div
+              class="d-flex justify-content-between align-items-center gap-2"
+            >
+              <div class="min-w-0">
+                <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">
+                  Tổng đơn hàng
                 </div>
+                <div
+                  class="fs-4 fw-bold text-dark lh-1"
+                  th:text="${totalOrdersCount}"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                class="rounded-3 bg-primary-subtle text-primary px-2 py-1 fs-5 flex-shrink-0"
+              >
+                <i aria-hidden="true" class="bi bi-receipt-cutoff"></i>
+              </div>
             </div>
+          </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0">
-                        <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">Hẹn nhận</div>
-                        <div class="fs-4 fw-bold text-success lh-1" th:text="${inStoreOrdersCount}">0</div>
-                    </div>
-                    <div class="rounded-3 bg-success-subtle text-success px-2 py-1 fs-5 flex-shrink-0">
-                        <i class="bi bi-shop"></i>
-                    </div>
+          <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
+            <div
+              class="d-flex justify-content-between align-items-center gap-2"
+            >
+              <div class="min-w-0">
+                <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">
+                  Hẹn nhận
                 </div>
+                <div
+                  class="fs-4 fw-bold text-success lh-1"
+                  th:text="${inStoreOrdersCount}"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                class="rounded-3 bg-success-subtle text-success px-2 py-1 fs-5 flex-shrink-0"
+              >
+                <i aria-hidden="true" class="bi bi-shop"></i>
+              </div>
             </div>
+          </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0">
-                        <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">Giao hàng</div>
-                        <div class="fs-4 fw-bold text-primary lh-1" th:text="${deliveryOrdersCount}">0</div>
-                    </div>
-                    <div class="rounded-3 bg-info-subtle text-info-emphasis px-2 py-1 fs-5 flex-shrink-0">
-                        <i class="bi bi-truck"></i>
-                    </div>
+          <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
+            <div
+              class="d-flex justify-content-between align-items-center gap-2"
+            >
+              <div class="min-w-0">
+                <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">
+                  Giao hàng
                 </div>
+                <div
+                  class="fs-4 fw-bold text-primary lh-1"
+                  th:text="${deliveryOrdersCount}"
+                >
+                  0
+                </div>
+              </div>
+              <div
+                class="rounded-3 bg-info-subtle text-info-emphasis px-2 py-1 fs-5 flex-shrink-0"
+              >
+                <i aria-hidden="true" class="bi bi-truck"></i>
+              </div>
             </div>
+          </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0">
-                        <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">Doanh thu</div>
-                        <div class="fs-4 fw-bold text-danger lh-1 text-nowrap"
-                             th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
-                    </div>
-                    <div class="rounded-3 bg-warning-subtle text-warning-emphasis px-2 py-1 fs-5 flex-shrink-0">
-                        <i class="bi bi-cash-stack"></i>
-                    </div>
+          <div class="card border-0 shadow-sm rounded-3 py-2 px-3 h-100">
+            <div
+              class="d-flex justify-content-between align-items-center gap-2"
+            >
+              <div class="min-w-0">
+                <div class="fs-6 fw-semibold text-secondary lh-sm mb-1">
+                  Giá trị đơn hoàn tất
                 </div>
+                <div
+                  class="fs-4 fw-bold text-danger lh-1 text-nowrap"
+                  th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' đ'"
+                >
+                  0 đ
+                </div>
+              </div>
+              <div
+                class="rounded-3 bg-warning-subtle text-warning-emphasis px-2 py-1 fs-5 flex-shrink-0"
+              >
+                <i aria-hidden="true" class="bi bi-cash-stack"></i>
+              </div>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-2 p-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-2 p-md-3">
         <div class="order-table-scroll" th:if="${!#lists.isEmpty(orders)}">
-            <table class="table table-sm align-middle mb-0 w-100" style="min-width: 920px;">
-                <thead class="table-light">
+          <table
+            class="table table-sm align-middle mb-0 w-100"
+            style="min-width: 920px"
+          >
+            <thead class="table-light">
+              <tr>
+                <th>Mã đơn</th>
+                <th>Ngày đặt</th>
+                <th>Người nhận</th>
+                <th>Sản phẩm trong đơn</th>
+                <th>Hình thức</th>
+                <th>Địa chỉ / Giờ hẹn</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Hành động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <th:block th:each="ord : ${orders}">
                 <tr>
-                    <th>Mã đơn</th>
-                    <th>Ngày đặt</th>
-                    <th>Người nhận</th>
-                    <th>Sản phẩm trong đơn</th>
-                    <th>Hình thức</th>
-                    <th>Địa chỉ / Giờ hẹn</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th class="text-end">Hành động</th>
-                </tr>
-                </thead>
-                <tbody>
-                <th:block th:each="ord : ${orders}">
-                    <tr>
-                        <td class="text-nowrap">
-                            <span class="font-monospace fw-bold"
-                                  th:title="${ord.code}"
-                                  th:text="${shortCodes[ord.id]}">D-3597</span>
-                        </td>
-                        <td class="text-nowrap small text-muted">
-                            <div th:text="${#temporals.format(ord.createdAt, 'dd/MM/yyyy')}">23/11/2026</div>
-                            <div th:text="${#temporals.format(ord.createdAt, 'HH:mm')}">23:31</div>
-                        </td>
-                        <td class="text-nowrap">
-                            <div class="fw-semibold small" th:text="${ord.receiverName}">Người nhận</div>
-                            <div class="small text-muted font-monospace" th:text="${ord.receiverPhone}">0901234567</div>
-                        </td>
-                        <td class="small text-dark" style="min-width: 190px; max-width: 245px;">
-                            <th:block th:each="item : ${ord.items}">
-                                <div class="mb-1">
-                                    <span class="fw-semibold text-dark" th:text="${item.quantity} + 'x '">1x </span>
-                                    <span class="text-dark" th:text="${item.productName}">Sản phẩm</span>
-                                </div>
-                            </th:block>
-                            <div th:if="${ord.promotion != null}" class="mt-1">
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-ticket-perforated me-1"></i>Voucher: <span th:text="${ord.promotion.code}">WELCOME10</span>
-                                </span>
-                            </div>
-                        </td>
-                        <td class="text-nowrap">
-                            <span class="badge border"
-                                  th:classappend="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'bg-info-subtle text-info-emphasis border-info-subtle' : 'bg-success-subtle text-success border-success-subtle'}"
-                                  th:text="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'Giao hàng' : 'Hẹn nhận'}">Giao hàng</span>
-                        </td>
-                        <td class="small text-dark" style="min-width: 150px; max-width: 195px;">
-                            <div th:if="${ord.fulfillmentMethod.name() == 'DELIVERY'}" class="text-dark"
-                                 th:text="${ord.shippingAddress}">475A Điện Biên Phủ...</div>
-                            <div th:if="${ord.fulfillmentMethod.name() == 'IN_STORE' and ord.pickupAt != null}"
-                                 class="text-dark text-nowrap"
-                                 th:text="'Hẹn nhận: ' + ${#temporals.format(ord.pickupAt, 'dd/MM/yyyy HH:mm')}">Hẹn nhận: 12/11/2026 00:21</div>
-                            <div th:if="${ord.fulfillmentMethod.name() == 'IN_STORE' and ord.pickupAt == null}"
-                                 class="text-muted">-</div>
-                        </td>
-                        <td class="text-nowrap">
-                            <div class="fw-bold text-danger"
-                                 th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
-                            <span class="badge"
-                                  th:classappend="${ord.paymentStatus.name() == 'PAID' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark'}"
-                                  th:text="${ord.paymentStatus.displayName}">Chưa thanh toán</span>
-                        </td>
-                        <td class="text-nowrap">
-                            <span class="badge"
-                                  th:classappend="${(ord.status.name() == 'DELIVERED' or ord.status.name() == 'COMPLETED') ? 'bg-success'
+                  <td class="text-nowrap">
+                    <span
+                      class="font-monospace fw-bold"
+                      th:title="${ord.code}"
+                      th:text="${shortCodes[ord.id]}"
+                      >D-3597</span
+                    >
+                  </td>
+                  <td class="text-nowrap small text-muted">
+                    <div
+                      th:text="${#temporals.format(ord.createdAt, 'dd/MM/yyyy')}"
+                    >
+                      23/11/2026
+                    </div>
+                    <div th:text="${#temporals.format(ord.createdAt, 'HH:mm')}">
+                      23:31
+                    </div>
+                  </td>
+                  <td class="text-nowrap">
+                    <div
+                      class="fw-semibold small"
+                      th:text="${ord.receiverName}"
+                    >
+                      Người nhận
+                    </div>
+                    <div
+                      class="small text-muted font-monospace"
+                      th:text="${ord.receiverPhone}"
+                    >
+                      0901234567
+                    </div>
+                  </td>
+                  <td
+                    class="small text-dark"
+                    style="min-width: 190px; max-width: 245px"
+                  >
+                    <th:block th:each="item : ${ord.items}">
+                      <div class="mb-1">
+                        <span
+                          class="fw-semibold text-dark"
+                          th:text="${item.quantity} + 'x '"
+                          >1x
+                        </span>
+                        <span class="text-dark" th:text="${item.productName}"
+                          >Sản phẩm</span
+                        >
+                      </div>
+                    </th:block>
+                    <div th:if="${ord.promotion != null}" class="mt-1">
+                      <span
+                        class="badge bg-success-subtle text-success border border-success-subtle"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="bi bi-ticket-perforated me-1"
+                        ></i
+                        >Voucher:
+                        <span th:text="${ord.promotion.code}">WELCOME10</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">
+                    <span
+                      class="badge border"
+                      th:classappend="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'bg-info-subtle text-info-emphasis border-info-subtle' : 'bg-success-subtle text-success border-success-subtle'}"
+                      th:text="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'Giao hàng' : 'Hẹn nhận'}"
+                      >Giao hàng</span
+                    >
+                  </td>
+                  <td
+                    class="small text-dark"
+                    style="min-width: 150px; max-width: 195px"
+                  >
+                    <div
+                      th:if="${ord.fulfillmentMethod.name() == 'DELIVERY'}"
+                      class="text-dark"
+                      th:text="${ord.shippingAddress}"
+                    >
+                      475A Điện Biên Phủ...
+                    </div>
+                    <div
+                      th:if="${ord.fulfillmentMethod.name() == 'IN_STORE' and ord.pickupAt != null}"
+                      class="text-dark text-nowrap"
+                      th:text="'Hẹn nhận: ' + ${#temporals.format(ord.pickupAt, 'dd/MM/yyyy HH:mm')}"
+                    >
+                      Hẹn nhận: 12/11/2026 00:21
+                    </div>
+                    <div
+                      th:if="${ord.fulfillmentMethod.name() == 'IN_STORE' and ord.pickupAt == null}"
+                      class="text-muted"
+                    >
+                      -
+                    </div>
+                  </td>
+                  <td class="text-nowrap">
+                    <div
+                      class="fw-bold text-danger"
+                      th:text="${#numbers.formatDecimal(ord.totalAmount, 0, 'POINT', 0, 'COMMA')} + ' đ'"
+                    >
+                      0 đ
+                    </div>
+                    <span
+                      class="badge"
+                      th:classappend="${ord.paymentStatus.name() == 'PAID' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark'}"
+                      th:text="${ord.paymentStatus.displayName}"
+                      >Chưa thanh toán</span
+                    >
+                  </td>
+                  <td class="text-nowrap">
+                    <span
+                      class="badge"
+                      th:classappend="${(ord.status.name() == 'DELIVERED' or ord.status.name() == 'COMPLETED') ? 'bg-success'
                                       : (ord.status.name() == 'CANCELLED' ? 'bg-secondary'
                                       : (ord.status.name() == 'PENDING' ? 'bg-warning text-dark'
                                       : (ord.status.name() == 'SHIPPING' ? 'bg-primary' : 'bg-info text-dark')))}"
-                                  th:text="${(ord.status.name() == 'DELIVERED' or ord.status.name() == 'COMPLETED') ? 'Đã nhận'
-                                      : (ord.status.name() == 'SHIPPING' ? 'Đang giao' : ord.status.displayName)}">Chờ xác nhận</span>
-                            <div th:if="${ord.status.name() == 'CANCELLED' and ord.cancelReason != null}"
-                                 class="small text-muted mt-1 text-wrap" style="max-width: 170px;"
-                                 th:text="'Lý do: ' + ${ord.cancelReason}"></div>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <div th:if="${ord.status.name() != 'DELIVERED' and ord.status.name() != 'COMPLETED' and ord.status.name() != 'CANCELLED'}"
-                                 class="d-inline-flex gap-1 align-items-center">
-                                <!-- Bước 1: Xác nhận (chỉ hiện khi Chờ xác nhận - PENDING) -->
-                                <form th:if="${ord.status.name() == 'PENDING'}"
-                                      th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" class="d-inline">
-                                    <input type="hidden" name="status" value="CONFIRMED">
-                                    <button type="submit" class="btn btn-sm btn-outline-info" title="Xác nhận đơn hàng">
-                                        <i class="bi bi-check-lg"></i>
-                                    </button>
-                                </form>
+                      th:text="${(ord.status.name() == 'DELIVERED' or ord.status.name() == 'COMPLETED') ? 'Đã nhận'
+                                      : (ord.status.name() == 'SHIPPING' ? 'Đang giao' : ord.status.displayName)}"
+                      >Chờ xác nhận</span
+                    >
+                    <div
+                      th:if="${ord.status.name() == 'CANCELLED' and ord.cancelReason != null}"
+                      class="small text-muted mt-1 text-wrap"
+                      style="max-width: 170px"
+                      th:text="'Lý do: ' + ${ord.cancelReason}"
+                    ></div>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <form
+                      th:if="${(ord.status.name() == 'COMPLETED' or ord.status.name() == 'DELIVERED') and ord.paymentStatus.name() == 'UNPAID'}"
+                      th:action="@{/admin/orders/{id}/collect(id=${ord.id})}"
+                      method="post"
+                    >
+                      <button class="btn btn-sm btn-cuncung">
+                        Xác nhận thu tiền
+                      </button>
+                    </form>
+                    <details th:if="${ord.paymentStatus.name() == 'PAID'}">
+                      <summary class="small">Hoàn tiền</summary>
+                      <form
+                        th:action="@{/admin/orders/{id}/refund(id=${ord.id})}"
+                        method="post"
+                      >
+                        <input
+                          name="reason"
+                          class="form-control"
+                          aria-label="Lý do hoàn tiền"
+                          placeholder="Lý do hoàn tiền"
+                          minlength="10"
+                          maxlength="255"
+                          required
+                        /><button class="btn btn-sm btn-outline-danger mt-2">
+                          Ghi nhận hoàn tiền
+                        </button>
+                      </form>
+                    </details>
+                    <div
+                      th:if="${ord.status.name() != 'DELIVERED' and ord.status.name() != 'COMPLETED' and ord.status.name() != 'CANCELLED'}"
+                      class="d-inline-flex gap-1 align-items-center"
+                    >
+                      <form
+                        th:if="${ord.status.name() == 'PENDING'}"
+                        th:action="@{/admin/orders/{id}/status(id=${ord.id})}"
+                        method="post"
+                        class="d-inline"
+                      >
+                        <input type="hidden" name="status" value="CONFIRMED" />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-info"
+                          title="Xác nhận đơn hàng"
+                        >
+                          <i aria-hidden="true" class="bi bi-check-lg"></i>
+                        </button>
+                      </form>
 
-                                <!-- Bước 2 (Giao hàng): Đang giao (chỉ hiện khi Đã xác nhận - CONFIRMED và là đơn DELIVERY) -->
-                                <form th:if="${ord.fulfillmentMethod.name() == 'DELIVERY' and ord.status.name() == 'CONFIRMED'}"
-                                      th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" class="d-inline">
-                                    <input type="hidden" name="status" value="SHIPPING">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Chuyển sang Đang giao">
-                                        <i class="bi bi-truck"></i>
-                                    </button>
-                                </form>
+                      <form
+                        th:if="${ord.fulfillmentMethod.name() == 'DELIVERY' and ord.status.name() == 'CONFIRMED'}"
+                        th:action="@{/admin/orders/{id}/status(id=${ord.id})}"
+                        method="post"
+                        class="d-inline"
+                      >
+                        <input type="hidden" name="status" value="SHIPPING" />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-primary"
+                          title="Chuyển sang Đang giao"
+                        >
+                          <i aria-hidden="true" class="bi bi-truck"></i>
+                        </button>
+                      </form>
 
-                                <!-- Bước cuối: Đã nhận (Giao hàng: chỉ hiện khi SHIPPING; Hẹn nhận: chỉ hiện khi CONFIRMED) -->
-                                <form th:if="${(ord.fulfillmentMethod.name() == 'DELIVERY' and ord.status.name() == 'SHIPPING')
+                      <form
+                        th:if="${(ord.fulfillmentMethod.name() == 'DELIVERY' and ord.status.name() == 'SHIPPING')
                                             or (ord.fulfillmentMethod.name() == 'IN_STORE' and ord.status.name() == 'CONFIRMED')}"
-                                      th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" class="d-inline">
-                                    <input type="hidden" name="status"
-                                           th:value="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'DELIVERED' : 'COMPLETED'}">
-                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Xác nhận Đã nhận">
-                                        <i class="bi bi-bag-check"></i>
-                                    </button>
-                                </form>
+                        th:action="@{/admin/orders/{id}/status(id=${ord.id})}"
+                        method="post"
+                        class="d-inline"
+                      >
+                        <input
+                          type="hidden"
+                          name="status"
+                          th:value="${ord.fulfillmentMethod.name() == 'DELIVERY' ? 'DELIVERED' : 'COMPLETED'}"
+                        />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-success"
+                          title="Xác nhận Đã nhận"
+                        >
+                          <i aria-hidden="true" class="bi bi-bag-check"></i>
+                        </button>
+                      </form>
 
-                                <!-- Hủy đơn (hiện ở mọi trạng thái chưa kết thúc) -->
-                                <form th:action="@{/admin/orders/{id}/status(id=${ord.id})}" method="post" class="d-inline"
-                                      onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này và hoàn lại tồn kho?');">
-                                    <input type="hidden" name="status" value="CANCELLED">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hủy đơn &amp; Hoàn kho">
-                                        <i class="bi bi-x-circle"></i>
-                                    </button>
-                                </form>
-                            </div>
-                            <!-- Khi trạng thái là Đã nhận hoặc Đã hủy thì hiển thị dấu gạch trống -->
-                            <span th:if="${ord.status.name() == 'DELIVERED' or ord.status.name() == 'COMPLETED' or ord.status.name() == 'CANCELLED'}"
-                                  class="text-muted">-</span>
-                        </td>
-                    </tr>
-                </th:block>
-                </tbody>
-            </table>
+                      <form
+                        th:action="@{/admin/orders/{id}/status(id=${ord.id})}"
+                        method="post"
+                        class="d-inline"
+                        data-confirm-action="Hủy đơn hàng"
+                      >
+                        <input type="hidden" name="status" value="CANCELLED" />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-danger"
+                          title="Hủy đơn &amp; Hoàn kho"
+                        >
+                          <i aria-hidden="true" class="bi bi-x-circle"></i>
+                        </button>
+                      </form>
+                    </div>
+
+                    <span
+                      th:if="${ord.status.name() == 'CANCELLED'}"
+                      class="text-muted"
+                      >-</span
+                    >
+                  </td>
+                </tr>
+              </th:block>
+            </tbody>
+          </table>
         </div>
 
-        <!-- Pagination chuẩn Thymeleaf: chỉ hiển thị khi có nhiều hơn 20 dòng -->
-        <nav th:if="${orderPage != null and orderPage.totalPages > 1}" aria-label="Phân trang đơn hàng" class="mt-3 pt-3 border-top">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="small text-muted">
-                    Hiển thị trang <strong th:text="${orderPage.number + 1}">1</strong> /
-                    <strong th:text="${orderPage.totalPages}">2</strong>
-                    (Tổng <strong th:text="${orderPage.totalElements}">25</strong> đơn hàng)
-                </div>
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/orders(page=${orderPage.number - 1}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}">Trước</a>
-                    </li>
-                    <th:block th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}">
-                        <li class="page-item" th:classappend="${orderPage.number == i} ? 'active'">
-                            <a class="page-link"
-                               th:href="@{/admin/orders(page=${i}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}"
-                               th:text="${i + 1}">1</a>
-                        </li>
-                    </th:block>
-                    <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/admin/orders(page=${orderPage.number + 1}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}">Sau</a>
-                    </li>
-                </ul>
+        <nav
+          th:if="${orderPage != null and orderPage.totalPages > 1}"
+          aria-label="Phân trang đơn hàng"
+          class="mt-3 pt-3 border-top"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2"
+          >
+            <div class="small text-muted">
+              Hiển thị trang
+              <strong th:text="${orderPage.number + 1}">1</strong> /
+              <strong th:text="${orderPage.totalPages}">2</strong>
+              (Tổng <strong th:text="${orderPage.totalElements}">25</strong> đơn
+              hàng)
             </div>
+            <ul class="pagination pagination-sm mb-0">
+              <li
+                class="page-item"
+                th:classappend="${orderPage.first} ? 'disabled'"
+              >
+                <a
+                  class="page-link"
+                  th:href="@{/admin/orders(page=${orderPage.number - 1}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}"
+                  >Trước</a
+                >
+              </li>
+              <th:block
+                th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}"
+              >
+                <li
+                  class="page-item"
+                  th:classappend="${orderPage.number == i} ? 'active'"
+                >
+                  <a
+                    class="page-link"
+                    th:href="@{/admin/orders(page=${i}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}"
+                    th:text="${i + 1}"
+                    >1</a
+                  >
+                </li>
+              </th:block>
+              <li
+                class="page-item"
+                th:classappend="${orderPage.last} ? 'disabled'"
+              >
+                <a
+                  class="page-link"
+                  th:href="@{/admin/orders(page=${orderPage.number + 1}, keyword=${keyword}, method=${selectedMethod}, status=${selectedStatus}, dateRange=${selectedDateRange}, fromDate=${fromDate}, toDate=${toDate})}"
+                  >Sau</a
+                >
+              </li>
+            </ul>
+          </div>
         </nav>
 
-        <div th:if="${#lists.isEmpty(orders)}" class="alert alert-warning text-center mb-0">
-            Không tìm thấy đơn hàng nào phù hợp với điều kiện lọc hiện tại.
+        <div
+          th:if="${#lists.isEmpty(orders)}"
+          class="alert alert-warning text-center mb-0"
+        >
+          Không tìm thấy đơn hàng nào phù hợp với điều kiện lọc hiện tại.
         </div>
-    </div>
+      </div>
 
-    <script>
+      <script>
         (function () {
-            const form = document.getElementById('orderFilterForm');
-            const keywordInput = document.getElementById('orderKeywordInput');
-            const dateRangeInput = document.getElementById('dateRangeInput');
-            const fromDateInput = document.getElementById('fromDateInput');
-            const toDateInput = document.getElementById('toDateInput');
-            const applyCustomDateBtn = document.getElementById('applyCustomDateBtn');
+          const form = document.getElementById("orderFilterForm");
+          const keywordInput = document.getElementById("orderKeywordInput");
+          const dateRangeInput = document.getElementById("dateRangeInput");
+          const fromDateInput = document.getElementById("fromDateInput");
+          const toDateInput = document.getElementById("toDateInput");
+          const applyCustomDateBtn =
+            document.getElementById("applyCustomDateBtn");
 
-            let searchTimer = null;
-            if (form && keywordInput) {
-                keywordInput.addEventListener('input', function () {
-                    clearTimeout(searchTimer);
-                    searchTimer = setTimeout(function () {
-                        form.submit();
-                    }, 350);
-                });
-            }
-
-            document.querySelectorAll('.js-date-preset').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const range = btn.dataset.range;
-                    if (dateRangeInput) {
-                        dateRangeInput.value = range;
-                    }
-                    if (range === 'CUSTOM') {
-                        document.querySelectorAll('.js-date-preset').forEach(function (b) {
-                            b.classList.remove('btn-primary');
-                            b.classList.add('btn-outline-secondary');
-                        });
-                        btn.classList.remove('btn-outline-secondary');
-                        btn.classList.add('btn-primary');
-                        if (fromDateInput) fromDateInput.focus();
-                    } else if (form) {
-                        form.submit();
-                    }
-                });
+          let searchTimer = null;
+          if (form && keywordInput) {
+            keywordInput.addEventListener("input", function () {
+              clearTimeout(searchTimer);
+              searchTimer = setTimeout(function () {
+                form.submit();
+              }, 350);
             });
+          }
 
-            if (applyCustomDateBtn && form) {
-                applyCustomDateBtn.addEventListener('click', function () {
-                    if (dateRangeInput) {
-                        dateRangeInput.value = 'CUSTOM';
-                    }
-                    form.submit();
-                });
-            }
+          document.querySelectorAll(".js-date-preset").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const range = btn.dataset.range;
+              if (dateRangeInput) {
+                dateRangeInput.value = range;
+              }
+              if (range === "CUSTOM") {
+                document
+                  .querySelectorAll(".js-date-preset")
+                  .forEach(function (b) {
+                    b.classList.remove("btn-primary");
+                    b.classList.add("btn-outline-secondary");
+                  });
+                btn.classList.remove("btn-outline-secondary");
+                btn.classList.add("btn-primary");
+                if (fromDateInput) fromDateInput.focus();
+              } else if (form) {
+                form.submit();
+              }
+            });
+          });
+
+          if (applyCustomDateBtn && form) {
+            applyCustomDateBtn.addEventListener("click", function () {
+              if (dateRangeInput) {
+                dateRangeInput.value = "CUSTOM";
+              }
+              form.submit();
+            });
+          }
         })();
-    </script>
-</section>
-</body>
+      </script>
+    </section>
+  </body>
 </html>

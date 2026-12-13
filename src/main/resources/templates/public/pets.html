@@ -1,62 +1,109 @@
-<!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/public :: layout('Thú cưng thuần chủng đang bán', ~{::section})}">
-<body>
-<section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/public :: layout('Thú cưng thuần chủng đang bán', ~{::section})}"
+>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <section>
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center mb-4"
+      >
         <div>
-            <h2 class="fw-bold mb-1">🐾 Thú cưng thuần chủng đang tìm chủ</h2>
-            <p class="text-muted small mb-0">
-                Các bé chó mèo cảnh khỏe mạnh, đã tiêm phòng &amp; tẩy giun – Hỗ trợ Giao tận nơi (COD) hoặc Hẹn giờ đến shop đón bé
-            </p>
+          <h2 class="fw-bold mb-1">🐾 Thú cưng thuần chủng đang tìm chủ</h2>
+          <p class="text-muted small mb-0">
+            Các bé chó mèo cảnh khỏe mạnh, đã tiêm phòng &amp; tẩy giun – Hỗ trợ
+            Giao tận nơi hoặc Hẹn giờ đến shop đón bé
+          </p>
         </div>
-    </div>
+      </div>
 
-    <!-- Bộ lọc tìm kiếm -->
-    <form th:action="@{/pets}" method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+      <form
+        th:action="@{/pets}"
+        method="get"
+        class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white"
+      >
         <div class="row g-2 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Danh mục thú cưng</label>
-                <select name="categoryId" class="form-select form-select-sm">
-                    <option value="">-- Tất cả giống --</option>
-                    <option th:each="c : ${categories}"
-                            th:value="${c.id}"
-                            th:text="${c.name}"
-                            th:selected="${selectedCategoryId != null and selectedCategoryId == c.id}">
-                        Chó cảnh
-                    </option>
-                </select>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1"
+              >Danh mục thú cưng</label
+            >
+            <select
+              aria-label="Danh mục"
+              name="categoryId"
+              class="form-select form-select-sm"
+            >
+              <option value="">-- Tất cả giống --</option>
+              <option
+                th:each="c : ${categories}"
+                th:value="${c.id}"
+                th:text="${c.name}"
+                th:selected="${selectedCategoryId != null and selectedCategoryId == c.id}"
+              >
+                Chó cảnh
+              </option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1"
+              >Từ khóa tên / giống</label
+            >
+            <input
+              aria-label="Tìm kiếm"
+              type="text"
+              name="keyword"
+              class="form-control form-control-sm"
+              th:value="${keyword}"
+              placeholder="VD: Poodle, Corgi, Mèo Anh..."
+            />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1"
+              >Giá từ (VNĐ)</label
+            >
+            <input
+              aria-label="Giá tối thiểu"
+              type="number"
+              name="minPrice"
+              class="form-control form-control-sm"
+              th:value="${minPrice}"
+              placeholder="0"
+            />
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <div class="flex-grow-1">
+              <label class="form-label small fw-semibold mb-1">Đến (VNĐ)</label>
+              <input
+                aria-label="Giá tối đa"
+                type="number"
+                name="maxPrice"
+                class="form-control form-control-sm"
+                th:value="${maxPrice}"
+                placeholder="15000000"
+              />
             </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Từ khóa tên / giống</label>
-                <input type="text" name="keyword" class="form-control form-control-sm"
-                       th:value="${keyword}" placeholder="VD: Poodle, Corgi, Mèo Anh...">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Giá từ (VNĐ)</label>
-                <input type="number" name="minPrice" class="form-control form-control-sm" th:value="${minPrice}" placeholder="0">
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <div class="flex-grow-1">
-                    <label class="form-label small fw-semibold mb-1">Đến (VNĐ)</label>
-                    <input type="number" name="maxPrice" class="form-control form-control-sm" th:value="${maxPrice}" placeholder="15000000">
-                </div>
-                <button type="submit" class="btn btn-cuncung btn-sm px-3"><i class="bi bi-search"></i> Lọc</button>
-            </div>
+            <button type="submit" class="btn btn-cuncung btn-sm px-3">
+              <i aria-hidden="true" class="bi bi-search"></i> Lọc
+            </button>
+          </div>
         </div>
-    </form>
+      </form>
 
-    <!-- Danh sách thú cưng -->
-    <div class="row g-4">
+      <div class="row g-4">
         <div class="col-md-6 col-lg-3" th:each="pet : ${petPage.content}">
-            <div th:replace="~{layout/fragments/pet-card :: petCard(${pet})}"></div>
+          <div
+            th:replace="~{layout/fragments/pet-card :: petCard(${pet})}"
+          ></div>
         </div>
-    </div>
+      </div>
 
-    <div th:if="${petPage.empty}" class="alert alert-warning text-center my-4">
+      <div
+        th:if="${petPage.empty}"
+        class="alert alert-warning text-center my-4"
+      >
         Không tìm thấy bé thú cưng nào phù hợp với bộ lọc hiện tại.
-    </div>
-</section>
-</body>
+      </div>
+    </section>
+  </body>
 </html>
-

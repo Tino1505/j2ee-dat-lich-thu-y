@@ -1,0 +1,200 @@
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/admin :: layout('Bàn điều phối', ~{::section})}"
+>
+  <body>
+    <section>
+      <div class="operations-heading">
+        <div class="page-heading mb-0">
+          <span class="eyebrow">PHÒNG KHÁM CÚN CƯNG</span>
+          <h1>Bàn điều phối</h1>
+          <p class="mb-0">
+            Theo dõi lịch hẹn, tiếp nhận và chăm sóc trong ngày.
+          </p>
+        </div>
+        <form class="operations-date" method="get">
+          <a
+            class="icon-button"
+            th:href="@{${isAdmin ? '/admin/operations' : '/doctor/operations'}(date=${day.minusDays(1)})}"
+            aria-label="Ngày trước"
+            ><i aria-hidden="true" class="bi bi-chevron-left"></i></a
+          ><input
+            type="date"
+            name="date"
+            th:value="${day}"
+            aria-label="Ngày xem lịch"
+            onchange="this.form.submit()"
+          /><a
+            class="icon-button"
+            th:href="@{${isAdmin ? '/admin/operations' : '/doctor/operations'}(date=${day.plusDays(1)})}"
+            aria-label="Ngày tiếp"
+            ><i aria-hidden="true" class="bi bi-chevron-right"></i
+          ></a>
+        </form>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card" data-reveal>
+          <i aria-hidden="true" class="metric-icon bi bi-calendar2-week"></i
+          ><span>Lịch hẹn trong ngày</span
+          ><strong th:text="${#lists.size(snapshot.appointments)}">0</strong>
+        </div>
+        <div class="metric-card" data-reveal>
+          <i aria-hidden="true" class="metric-icon bi bi-hourglass-split"></i
+          ><span>Chờ xác nhận</span
+          ><strong th:text="${snapshot.pending}">0</strong>
+        </div>
+        <div class="metric-card" data-reveal>
+          <i aria-hidden="true" class="metric-icon bi bi-person-check"></i
+          ><span>Đã đến, chờ khám</span
+          ><strong th:text="${snapshot.waiting}">0</strong>
+        </div>
+        <div class="metric-card" data-reveal>
+          <i aria-hidden="true" class="metric-icon bi bi-check2-circle"></i
+          ><span>Đã hoàn tất</span
+          ><strong th:text="${snapshot.completed}">0</strong>
+        </div>
+      </div>
+      <div class="section-heading mb-3">
+        <h2 class="fs-5 m-0">
+          Lịch chăm sóc
+          <span
+            class="text-muted small"
+            th:text="${#temporals.format(day,'dd/MM/yyyy')}"
+          ></span>
+        </h2>
+        <a
+          th:href="${isAdmin ? '/admin/appointments' : '/doctor/appointments'}"
+          class="text-link"
+          >Danh sách chi tiết
+          <i aria-hidden="true" class="bi bi-arrow-up-right"></i
+        ></a>
+      </div>
+      <div th:if="${#lists.isEmpty(snapshot.appointments)}" class="empty-state">
+        <i aria-hidden="true" class="bi bi-calendar2-heart"></i>
+        <h2>Ngày này chưa có lịch hẹn</h2>
+        <p>Chọn ngày khác để xem lịch chăm sóc.</p>
+      </div>
+      <div class="schedule-feed">
+        <article
+          class="schedule-entry"
+          th:each="apt : ${snapshot.appointments}"
+        >
+          <div class="schedule-time">
+            <span th:text="${#temporals.format(apt.startAt,'HH:mm')}"></span
+            ><small th:text="${#temporals.format(apt.endAt,'HH:mm')}"></small>
+          </div>
+          <div>
+            <h3>
+              <span th:text="${apt.pet.name}"></span>
+              <span class="text-muted fw-normal">·</span>
+              <span th:text="${apt.service.name}"></span>
+            </h3>
+            <p>
+              <span
+                th:text="${apt.customer.fullName ?: apt.customer.email}"
+              ></span
+              ><span
+                th:if="${apt.doctor != null}"
+                th:text="${' · BS. ' + apt.doctor.user.fullName}"
+              ></span>
+            </p>
+          </div>
+          <div class="schedule-actions">
+            <span
+              class="state-badge"
+              th:attr="data-state=${apt.status.name()}"
+              th:text="${apt.status.displayName}"
+            ></span
+            ><a
+              class="btn btn-sm btn-outline-success"
+              th:href="@{${isAdmin ? '/admin/appointments/' : '/doctor/appointments/'} + ${apt.id}}"
+              >Mở lịch
+              <i aria-hidden="true" class="bi bi-arrow-up-right ms-1"></i
+            ></a>
+            <form
+              th:if="${isAdmin and apt.status.name() == 'COMPLETED' and apt.paymentStatus.name() == 'UNPAID'}"
+              th:action="@{/admin/operations/{id}/collect(id=${apt.id})}"
+              method="post"
+            >
+              <button
+                class="btn btn-sm btn-cuncung"
+                th:text="${'Thu ' + #numbers.formatDecimal(apt.price,0,'POINT',0,'COMMA') + 'đ'}"
+              ></button>
+            </form>
+            <span
+              class="state-badge"
+              th:if="${apt.paymentStatus.name() == 'PAID'}"
+              ><i aria-hidden="true" class="bi bi-check2"></i> Đã thu tiền</span
+            >
+          </div>
+        </article>
+      </div>
+      <div class="operations-lower">
+        <div class="card p-4">
+          <span class="eyebrow">ĐỒNG HÀNH SAU BUỔI KHÁM</span>
+          <h2 class="mt-2 mb-3">Lịch tái khám cần lưu ý</h2>
+          <p
+            class="small text-muted"
+            th:if="${#lists.isEmpty(snapshot.reminders)}"
+          >
+            Chưa có lịch tái khám trong khoảng theo dõi.
+          </p>
+          <div class="reminder-row" th:each="record : ${snapshot.reminders}">
+            <i aria-hidden="true" class="bi bi-heart-pulse"></i>
+            <div>
+              <strong th:text="${record.appointment.pet.name}"></strong
+              ><small th:text="${record.appointment.customer.fullName}"></small>
+            </div>
+            <span
+              class="date"
+              th:text="${#temporals.format(record.followUpDate,'dd/MM')}"
+            ></span>
+          </div>
+        </div>
+        <div class="card p-4" th:if="${isAdmin}">
+          <span class="eyebrow">XÁC NHẬN TẠI QUẦY</span>
+          <h2 class="mt-2 mb-3">Liên hệ chờ xác nhận</h2>
+          <p class="small text-muted" th:if="${#lists.isEmpty(unverified)}">
+            Các liên hệ đã được xác nhận.
+          </p>
+          <details class="mb-3" th:each="contact : ${unverified}">
+            <summary class="small">
+              <span th:text="${contact.fullName ?: contact.email}"></span> ·
+              <span th:text="${contact.phone}"></span>
+            </summary>
+            <form
+              class="mt-3"
+              th:action="@{/admin/operations/users/{id}/verify(id=${contact.id})}"
+              method="post"
+            >
+              <label class="form-label">Căn cứ xác nhận</label
+              ><input
+                aria-label="Ghi chú"
+                name="note"
+                class="form-control"
+                minlength="10"
+                maxlength="255"
+                required
+                placeholder="Đã đối chiếu liên hệ trực tiếp tại quầy"
+              /><button class="btn btn-cuncung btn-sm mt-2">
+                Xác nhận liên hệ
+              </button>
+            </form>
+          </details>
+        </div>
+        <div class="card p-4" th:unless="${isAdmin}">
+          <span class="eyebrow">TRÌNH TỰ CHĂM SÓC</span>
+          <h2 class="mt-2 mb-3">Mỗi bước đều rõ ràng</h2>
+          <p class="small text-muted">
+            Tiếp nhận khách → Bắt đầu khám → Lưu bản nháp → Chốt bệnh án.
+          </p>
+          <p class="small text-muted mb-0">
+            Bệnh án đã chốt được lưu lại trước mỗi lần điều chỉnh.
+          </p>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,395 +1,716 @@
-<!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/customer :: layout('Lịch hẹn của tôi', ~{::section})}">
-<body>
-<section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/customer :: layout('Lịch hẹn của tôi', ~{::section})}"
+>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <section>
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+      >
         <div>
-            <h4 class="fw-bold mb-1" th:text="#{appointments.customer.title}">🗓️ Lịch hẹn Khám bệnh &amp; Spa của tôi</h4>
-            <p class="text-muted small mb-0" th:text="#{appointments.customer.subtitle}">
-                Theo dõi các lịch hẹn Đến shop, chủ động hủy trước giờ hẹn nếu bận và xem kết quả bệnh án sau khi khám
-            </p>
+          <h4 class="fw-bold mb-1" th:text="#{appointments.customer.title}">
+            🗓️ Lịch hẹn Khám bệnh &amp; Spa của tôi
+          </h4>
+          <p
+            class="text-muted small mb-0"
+            th:text="#{appointments.customer.subtitle}"
+          >
+            Theo dõi các lịch hẹn Đến shop, chủ động hủy trước giờ hẹn nếu bận
+            và xem kết quả bệnh án sau khi khám
+          </p>
         </div>
-        <a th:href="@{/customer/booking}" class="btn btn-cuncung btn-sm rounded-pill px-3">
-            <i class="bi bi-calendar-plus me-1"></i>Đặt lịch mới
+        <a
+          th:href="@{/customer/booking}"
+          class="btn btn-cuncung btn-sm rounded-pill px-3"
+        >
+          <i aria-hidden="true" class="bi bi-calendar-plus me-1"></i>Đặt lịch
+          mới
         </a>
-    </div>
+      </div>
 
-    <!-- 4 Thẻ thống kê nhanh -->
-    <div class="row g-3 mb-4">
+      <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
-                <div class="small text-muted">Tổng lịch hẹn</div>
-                <div class="fs-4 fw-bold text-dark" th:text="${totalCount ?: 0}">3</div>
+          <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+            <div class="small text-muted">Tổng lịch hẹn</div>
+            <div class="fs-4 fw-bold text-dark" th:text="${totalCount ?: 0}">
+              3
             </div>
+          </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
-                <div class="small text-muted">Sắp tới (Chờ / Đã duyệt)</div>
-                <div class="fs-4 fw-bold text-primary" th:text="${upcomingCount ?: 0}">2</div>
+          <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+            <div class="small text-muted">Sắp tới (Chờ / Đã duyệt)</div>
+            <div
+              class="fs-4 fw-bold text-primary"
+              th:text="${upcomingCount ?: 0}"
+            >
+              2
             </div>
+          </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
-                <div class="small text-muted">Đã hoàn thành</div>
-                <div class="fs-4 fw-bold text-success" th:text="${completedCount ?: 0}">1</div>
+          <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+            <div class="small text-muted">Đã hoàn thành</div>
+            <div
+              class="fs-4 fw-bold text-success"
+              th:text="${completedCount ?: 0}"
+            >
+              1
             </div>
+          </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
-                <div class="small text-muted">Đã hủy / Vắng mặt</div>
-                <div class="fs-4 fw-bold text-secondary" th:text="${cancelledCount ?: 0}">0</div>
+          <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+            <div class="small text-muted">Đã hủy / Vắng mặt</div>
+            <div
+              class="fs-4 fw-bold text-secondary"
+              th:text="${cancelledCount ?: 0}"
+            >
+              0
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Thanh Tab lọc trạng thái + Ô Tìm kiếm & Sắp xếp -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+      >
         <div class="d-flex flex-wrap gap-2">
-            <a th:href="@{/customer/appointments(keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
-               class="btn btn-sm rounded-pill px-3"
-               th:classappend="${selectedFilter == null or selectedFilter == 'all' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
-                Tất cả (<span th:text="${totalCount ?: 0}">0</span>)
-            </a>
-            <a th:href="@{/customer/appointments(filter='upcoming', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
-               class="btn btn-sm rounded-pill px-3"
-               th:classappend="${selectedFilter == 'upcoming' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
-                Sắp tới (<span th:text="${upcomingCount ?: 0}">0</span>)
-            </a>
-            <a th:href="@{/customer/appointments(filter='completed', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
-               class="btn btn-sm rounded-pill px-3"
-               th:classappend="${selectedFilter == 'completed' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
-                Hoàn thành (<span th:text="${completedCount ?: 0}">0</span>)
-            </a>
-            <a th:href="@{/customer/appointments(filter='cancelled', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
-               class="btn btn-sm rounded-pill px-3"
-               th:classappend="${selectedFilter == 'cancelled' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}">
-                Đã hủy (<span th:text="${cancelledCount ?: 0}">0</span>)
-            </a>
+          <a
+            th:href="@{/customer/appointments(keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
+            class="btn btn-sm rounded-pill px-3"
+            th:classappend="${selectedFilter == null or selectedFilter == 'all' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}"
+          >
+            Tất cả (<span th:text="${totalCount ?: 0}">0</span>)
+          </a>
+          <a
+            th:href="@{/customer/appointments(filter='upcoming', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
+            class="btn btn-sm rounded-pill px-3"
+            th:classappend="${selectedFilter == 'upcoming' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}"
+          >
+            Sắp tới (<span th:text="${upcomingCount ?: 0}">0</span>)
+          </a>
+          <a
+            th:href="@{/customer/appointments(filter='completed', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
+            class="btn btn-sm rounded-pill px-3"
+            th:classappend="${selectedFilter == 'completed' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}"
+          >
+            Hoàn thành (<span th:text="${completedCount ?: 0}">0</span>)
+          </a>
+          <a
+            th:href="@{/customer/appointments(filter='cancelled', keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir})}"
+            class="btn btn-sm rounded-pill px-3"
+            th:classappend="${selectedFilter == 'cancelled' ? 'btn-cuncung' : 'btn-outline-secondary bg-white'}"
+          >
+            Đã hủy (<span th:text="${cancelledCount ?: 0}">0</span>)
+          </a>
         </div>
 
-        <form th:action="@{/customer/appointments}" method="get" class="d-flex flex-wrap gap-2 align-items-center">
-            <input type="hidden" name="filter" th:value="${selectedFilter}">
-            <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
-                   style="width: 210px;" placeholder="Tìm mã lịch, thú cưng, bác sĩ...">
-            <select name="sortBy" class="form-select form-select-sm" style="width: 135px;" onchange="this.form.submit()">
-                <option value="startAt" th:selected="${sortBy == 'startAt'}">Theo giờ hẹn</option>
-                <option value="price" th:selected="${sortBy == 'price'}">Theo chi phí</option>
-                <option value="createdAt" th:selected="${sortBy == 'createdAt'}">Theo ngày đặt</option>
-            </select>
-            <select name="sortDir" class="form-select form-select-sm" style="width: 115px;" onchange="this.form.submit()">
-                <option value="desc" th:selected="${sortDir == 'desc'}">Giảm dần</option>
-                <option value="asc" th:selected="${sortDir == 'asc'}">Tăng dần</option>
-            </select>
-            <button type="submit" class="btn btn-sm btn-cuncung px-3"><i class="bi bi-search me-1"></i>Tìm</button>
-            <a th:if="${(keyword != null and !#strings.isEmpty(keyword)) or selectedFilter != 'all'}"
-               th:href="@{/customer/appointments}" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
+        <form
+          th:action="@{/customer/appointments}"
+          method="get"
+          class="d-flex flex-wrap gap-2 align-items-center"
+        >
+          <input type="hidden" name="filter" th:value="${selectedFilter}" />
+          <input
+            aria-label="Tìm kiếm"
+            type="text"
+            name="keyword"
+            th:value="${keyword}"
+            class="form-control form-control-sm"
+            style="width: 210px"
+            placeholder="Tìm mã lịch, thú cưng, bác sĩ..."
+          />
+          <select
+            aria-label="Sắp xếp theo"
+            name="sortBy"
+            class="form-select form-select-sm"
+            style="width: 135px"
+            onchange="this.form.submit()"
+          >
+            <option value="startAt" th:selected="${sortBy == 'startAt'}">
+              Theo giờ hẹn
+            </option>
+            <option value="price" th:selected="${sortBy == 'price'}">
+              Theo chi phí
+            </option>
+            <option value="createdAt" th:selected="${sortBy == 'createdAt'}">
+              Theo ngày đặt
+            </option>
+          </select>
+          <select
+            aria-label="Thứ tự sắp xếp"
+            name="sortDir"
+            class="form-select form-select-sm"
+            style="width: 115px"
+            onchange="this.form.submit()"
+          >
+            <option value="desc" th:selected="${sortDir == 'desc'}">
+              Giảm dần
+            </option>
+            <option value="asc" th:selected="${sortDir == 'asc'}">
+              Tăng dần
+            </option>
+          </select>
+          <button type="submit" class="btn btn-sm btn-cuncung px-3">
+            <i aria-hidden="true" class="bi bi-search me-1"></i>Tìm
+          </button>
+          <a
+            th:if="${(keyword != null and !#strings.isEmpty(keyword)) or selectedFilter != 'all'}"
+            th:href="@{/customer/appointments}"
+            class="btn btn-sm btn-outline-secondary"
+            >Xóa lọc</a
+          >
         </form>
-    </div>
+      </div>
 
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-        <!-- Empty State khi khách hàng chưa có lịch khám -->
+      <div class="card border-0 shadow-sm rounded-4 p-4">
         <div th:if="${#lists.isEmpty(appointments)}" class="text-center py-3">
-            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{appointments.empty.title}, #{appointments.empty.desc})}"></div>
-            <a th:href="@{/customer/booking}" class="btn btn-cuncung btn-sm rounded-pill px-4 mt-2">
-                <i class="bi bi-calendar2-plus me-1"></i>Đặt lịch khám ngay
-            </a>
+          <div
+            th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar2-x', #{appointments.empty.title}, #{appointments.empty.desc})}"
+          ></div>
+          <a
+            th:href="@{/customer/booking}"
+            class="btn btn-cuncung btn-sm rounded-pill px-4 mt-2"
+          >
+            <i aria-hidden="true" class="bi bi-calendar2-plus me-1"></i>Đặt lịch
+            khám ngay
+          </a>
         </div>
 
-        <!-- Bảng danh sách lịch hẹn -->
-        <div th:unless="${#lists.isEmpty(appointments)}" class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead class="table-light">
+        <div
+          th:unless="${#lists.isEmpty(appointments)}"
+          class="table-responsive"
+        >
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Mã lịch</th>
+                <th>Thời gian hẹn</th>
+                <th>Thú cưng</th>
+                <th>Dịch vụ &amp; Ghi chú</th>
+                <th>Phụ trách</th>
+                <th>Chi phí</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <th:block th:each="apt : ${appointments}">
                 <tr>
-                    <th>Mã lịch</th>
-                    <th>Thời gian hẹn</th>
-                    <th>Thú cưng</th>
-                    <th>Dịch vụ &amp; Ghi chú</th>
-                    <th>Phụ trách</th>
-                    <th>Chi phí</th>
-                    <th>Trạng thái</th>
-                    <th class="text-end">Thao tác</th>
-                </tr>
-                </thead>
-                <tbody>
-                <th:block th:each="apt : ${appointments}">
-                    <tr>
-                        <td class="font-monospace fw-bold small">
-                            <a th:href="@{/customer/appointments/{id}(id=${apt.id})}" class="text-decoration-none text-dark" th:text="${apt.code}">APT-001</a>
-                        </td>
-                        <td class="small text-nowrap">
-                            <div class="fw-semibold" th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}">13/11/2026</div>
-                            <div class="text-muted font-monospace"
-                                 th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}">09:00 – 09:30</div>
-                        </td>
-                        <td>
-                            <div class="fw-bold" th:text="${apt.pet.name}">Milo</div>
-                            <div class="small text-muted" th:text="${apt.pet.species.displayName}">Chó</div>
-                        </td>
-                        <td>
-                            <div class="fw-semibold small mb-1" th:text="${apt.service.name}">Khám tổng quát</div>
-                            <span class="badge rounded-pill"
-                                  th:classappend="${apt.service.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
-                                  th:text="${apt.service.serviceType.displayName}">Khám bệnh</span>
-                            <div class="small text-muted mt-1" th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}">
-                                <i class="bi bi-chat-left-quote me-1"></i><span th:text="${apt.customerNote}">Ghi chú</span>
-                            </div>
-                            <div class="small text-danger mt-1" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}">
-                                <i class="bi bi-info-circle me-1"></i>Lý do hủy: <span th:text="${apt.cancelReason}">Bận việc</span>
-                            </div>
-                        </td>
-                        <td class="small">
-                            <div th:if="${apt.doctor != null}">
-                                <i class="bi bi-person-badge text-success me-1"></i>
-                                <span class="fw-semibold" th:text="${apt.doctor.user.fullName}">BS. Minh</span>
-                            </div>
-                            <div th:if="${apt.resource != null}">
-                                <i class="bi bi-shop text-warning me-1"></i>
-                                <span th:text="${apt.resource.name}">Khu Spa</span>
-                            </div>
-                        </td>
-                        <td class="fw-bold text-nowrap" style="color: var(--cc-accent);"
-                            th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</td>
-                        <td>
-                            <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
-                        </td>
-                        <td class="text-end">
-                            <div class="d-inline-flex flex-wrap gap-1 align-items-center justify-content-end">
-                                <!-- Nút Xem chi tiết lịch hẹn (UI-06) -->
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 text-nowrap"
-                                        data-bs-toggle="modal"
-                                        th:attr="data-bs-target='#aptDetailModal-' + ${apt.id}">
-                                    <i class="bi bi-eye me-1"></i>Chi tiết
-                                </button>
+                  <td class="font-monospace fw-bold small">
+                    <a
+                      th:href="@{/customer/appointments/{id}(id=${apt.id})}"
+                      class="text-decoration-none text-dark"
+                      th:text="${apt.code}"
+                      >APT-001</a
+                    >
+                  </td>
+                  <td class="small text-nowrap">
+                    <div
+                      class="fw-semibold"
+                      th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy')}"
+                    >
+                      13/11/2026
+                    </div>
+                    <div
+                      class="text-muted font-monospace"
+                      th:text="${#temporals.format(apt.startAt, 'HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}"
+                    >
+                      09:00 – 09:30
+                    </div>
+                  </td>
+                  <td>
+                    <div class="fw-bold" th:text="${apt.pet.name}">Milo</div>
+                    <div
+                      class="small text-muted"
+                      th:text="${apt.pet.species.displayName}"
+                    >
+                      Chó
+                    </div>
+                  </td>
+                  <td>
+                    <div
+                      class="fw-semibold small mb-1"
+                      th:text="${apt.service.name}"
+                    >
+                      Khám tổng quát
+                    </div>
+                    <span
+                      class="badge rounded-pill"
+                      th:classappend="${apt.service.serviceType.name() == 'VET_EXAM' ? 'badge-vet' : 'badge-grooming'}"
+                      th:text="${apt.service.serviceType.displayName}"
+                      >Khám bệnh</span
+                    >
+                    <div
+                      class="small text-muted mt-1"
+                      th:if="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote)}"
+                    >
+                      <i
+                        aria-hidden="true"
+                        class="bi bi-chat-left-quote me-1"
+                      ></i
+                      ><span th:text="${apt.customerNote}">Ghi chú</span>
+                    </div>
+                    <div
+                      class="small text-danger mt-1"
+                      th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}"
+                    >
+                      <i aria-hidden="true" class="bi bi-info-circle me-1"></i
+                      >Lý do hủy:
+                      <span th:text="${apt.cancelReason}">Bận việc</span>
+                    </div>
+                  </td>
+                  <td class="small">
+                    <div th:if="${apt.doctor != null}">
+                      <i
+                        aria-hidden="true"
+                        class="bi bi-person-badge text-success me-1"
+                      ></i>
+                      <span
+                        class="fw-semibold"
+                        th:text="${apt.doctor.user.fullName}"
+                        >BS. Minh</span
+                      >
+                    </div>
+                    <div th:if="${apt.resource != null}">
+                      <i
+                        aria-hidden="true"
+                        class="bi bi-shop text-warning me-1"
+                      ></i>
+                      <span th:text="${apt.resource.name}">Khu Spa</span>
+                    </div>
+                  </td>
+                  <td
+                    class="fw-bold text-nowrap"
+                    style="color: var(--cc-accent)"
+                    th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"
+                  >
+                    150.000đ
+                  </td>
+                  <td>
+                    <span
+                      th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"
+                    ></span>
+                  </td>
+                  <td class="text-end">
+                    <div
+                      class="d-inline-flex flex-wrap gap-1 align-items-center justify-content-end"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 text-nowrap"
+                        data-bs-toggle="modal"
+                        th:attr="data-bs-target='#aptDetailModal-' + ${apt.id}"
+                      >
+                        <i aria-hidden="true" class="bi bi-eye me-1"></i>Chi
+                        tiết
+                      </button>
 
-                                <!-- Khi lịch đang PENDING hoặc CONFIRMED: Mở Modal Hủy lịch thân thiện -->
-                                <button th:if="${apt.status.name() == 'PENDING' or apt.status.name() == 'CONFIRMED'}"
-                                        type="button"
-                                        class="btn btn-outline-danger btn-sm rounded-pill px-2.5 text-nowrap js-open-cancel-modal"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#cancelAppointmentModal"
-                                        th:attr="data-cancel-url=@{/customer/appointments/{id}/cancel(id=${apt.id})},
+                      <button
+                        th:if="${apt.status.name() == 'PENDING' or apt.status.name() == 'CONFIRMED'}"
+                        type="button"
+                        class="btn btn-outline-danger btn-sm rounded-pill px-2.5 text-nowrap js-open-cancel-modal"
+                        data-bs-toggle="modal"
+                        data-bs-target="#cancelAppointmentModal"
+                        th:attr="data-cancel-url=@{/customer/appointments/{id}/cancel(id=${apt.id})},
                                                  data-apt-code=${apt.code},
                                                  data-pet-name=${apt.pet.name},
                                                  data-service-name=${apt.service.name},
-                                                 data-time-range=${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm') + ' – ' + #temporals.format(apt.endAt, 'HH:mm')}">
-                                    <i class="bi bi-x-circle me-1"></i>Hủy lịch
-                                </button>
+                                                 data-time-range=${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm') + ' – ' + #temporals.format(apt.endAt, 'HH:mm')}"
+                      >
+                        <i aria-hidden="true" class="bi bi-x-circle me-1"></i
+                        >Hủy lịch
+                      </button>
 
-                                <!-- Khi lịch đã COMPLETED và có bệnh án: Hiện nút chuyển sang trang chi tiết Hồ sơ bệnh án -->
-                                <a th:if="${apt.status.name() == 'COMPLETED' and apt.medicalRecord != null}"
-                                   th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
-                                   class="btn btn-sm btn-cuncung rounded-pill px-3 text-nowrap">
-                                    <i class="bi bi-file-earmark-medical me-1"></i>Xem bệnh án
-                                </a>
+                      <a
+                        th:if="${apt.status.name() == 'COMPLETED' and apt.medicalRecord != null}"
+                        th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
+                        class="btn btn-sm btn-cuncung rounded-pill px-3 text-nowrap"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="bi bi-file-earmark-medical me-1"
+                        ></i
+                        >Xem bệnh án
+                      </a>
 
-                                <!-- Khi lịch đã hủy hoặc vắng mặt: Nút đặt lại 1-click tự điền sẵn thú cưng, dịch vụ & bác sĩ (Phase 6) -->
-                                <a th:if="${apt.status.name() == 'CANCELLED' or apt.status.name() == 'NO_SHOW'}"
-                                   th:href="@{/customer/booking(petId=${apt.pet.id}, serviceId=${apt.service.id}, doctorId=${apt.doctor != null ? apt.doctor.id : null})}"
-                                   class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap">
-                                    <i class="bi bi-arrow-repeat me-1"></i>Đặt lại
-                                </a>
-                                <a th:if="${apt.status.name() == 'COMPLETED'}"
-                                   th:href="@{/customer/booking(serviceId=${apt.service.id}, petId=${apt.pet.id})}"
-                                   class="btn btn-sm btn-outline-success rounded-pill px-2.5 text-nowrap">
-                                    Đặt lại
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                </th:block>
-                </tbody>
-            </table>
+                      <a
+                        th:if="${apt.status.name() == 'CANCELLED' or apt.status.name() == 'NO_SHOW'}"
+                        th:href="@{/customer/booking(petId=${apt.pet.id}, serviceId=${apt.service.id}, doctorId=${apt.doctor != null ? apt.doctor.id : null})}"
+                        class="btn btn-sm btn-outline-success rounded-pill px-3 text-nowrap"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="bi bi-arrow-repeat me-1"
+                        ></i
+                        >Đặt lại
+                      </a>
+                      <a
+                        th:if="${apt.status.name() == 'COMPLETED'}"
+                        th:href="@{/customer/booking(serviceId=${apt.service.id}, petId=${apt.pet.id})}"
+                        class="btn btn-sm btn-outline-success rounded-pill px-2.5 text-nowrap"
+                      >
+                        Đặt lại
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              </th:block>
+            </tbody>
+          </table>
         </div>
 
-        <!-- Thanh Phân trang phía DB -->
-        <div th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
-             class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
-            <div class="text-muted">
-                Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
-                <strong th:text="${appointmentPage.totalPages}">2</strong>
-                (<span th:text="${appointmentPage.totalElements}">12</span> lịch hẹn)
-            </div>
-            <nav aria-label="Phân trang lịch hẹn">
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item" th:classappend="${appointmentPage.first} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}">&laquo;</a>
-                    </li>
-                    <li class="page-item"
-                        th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
-                        th:classappend="${i == appointmentPage.number} ? 'active'">
-                        <a class="page-link"
-                           th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
-                           th:text="${i + 1}">1</a>
-                    </li>
-                    <li class="page-item" th:classappend="${appointmentPage.last} ? 'disabled'">
-                        <a class="page-link"
-                           th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}">&raquo;</a>
-                    </li>
-                </ul>
-            </nav>
+        <div
+          th:if="${appointmentPage != null and appointmentPage.totalPages > 1}"
+          class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small"
+        >
+          <div class="text-muted">
+            Trang <strong th:text="${appointmentPage.number + 1}">1</strong> /
+            <strong th:text="${appointmentPage.totalPages}">2</strong>
+            (<span th:text="${appointmentPage.totalElements}">12</span> lịch
+            hẹn)
+          </div>
+          <nav aria-label="Phân trang lịch hẹn">
+            <ul class="pagination pagination-sm mb-0">
+              <li
+                class="page-item"
+                th:classappend="${appointmentPage.first} ? 'disabled'"
+              >
+                <a
+                  class="page-link"
+                  th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number - 1})}"
+                  >&laquo;</a
+                >
+              </li>
+              <li
+                class="page-item"
+                th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+                th:classappend="${i == appointmentPage.number} ? 'active'"
+              >
+                <a
+                  class="page-link"
+                  th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${i})}"
+                  th:text="${i + 1}"
+                  >1</a
+                >
+              </li>
+              <li
+                class="page-item"
+                th:classappend="${appointmentPage.last} ? 'disabled'"
+              >
+                <a
+                  class="page-link"
+                  th:href="@{/customer/appointments(filter=${selectedFilter}, keyword=${keyword}, sortBy=${sortBy}, sortDir=${sortDir}, page=${appointmentPage.number + 1})}"
+                  >&raquo;</a
+                >
+              </li>
+            </ul>
+          </nav>
         </div>
-    </div>
+      </div>
 
-    <!-- Modal Xem chi tiết lịch hẹn cho từng bản ghi (UI-06) -->
-    <th:block th:each="apt : ${appointments}">
-        <div class="modal fade" th:id="'aptDetailModal-' + ${apt.id}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow rounded-4">
-                    <div class="modal-header border-bottom">
-                        <div>
-                            <h6 class="modal-title fw-bold mb-0">
-                                Chi tiết lịch hẹn <span class="font-monospace text-success" th:text="${apt.code}">APT-001</span>
-                            </h6>
-                        </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                    </div>
-                    <div class="modal-body small">
-                        <dl class="row mb-0">
-                            <dt class="col-5 text-muted">Trạng thái:</dt>
-                            <dd class="col-7">
-                                <span th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"></span>
-                            </dd>
-
-                            <dt class="col-5 text-muted">Thú cưng:</dt>
-                            <dd class="col-7 fw-bold">
-                                <span th:text="${apt.pet.name}">Milo</span>
-                                (<span class="fw-normal text-muted" th:text="${apt.pet.species.displayName}">Chó</span>)
-                            </dd>
-
-                            <dt class="col-5 text-muted">Dịch vụ:</dt>
-                            <dd class="col-7 fw-semibold" th:text="${apt.service.name}">Khám tổng quát</dd>
-
-                            <dt class="col-5 text-muted">Bác sĩ / Khu vực:</dt>
-                            <dd class="col-7">
-                                <span th:if="${apt.doctor != null}" th:text="${apt.doctor.user.fullName}">BS. Minh</span>
-                                <span th:if="${apt.resource != null}" th:text="${apt.resource.name}">Khu Spa</span>
-                            </dd>
-
-                            <dt class="col-5 text-muted">Ngày &amp; Giờ hẹn:</dt>
-                            <dd class="col-7 font-monospace fw-semibold"
-                                th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}">
-                                13/11/2026 09:00 – 09:30
-                            </dd>
-
-                            <dt class="col-5 text-muted">Chi phí dịch vụ:</dt>
-                            <dd class="col-7 fw-bold" style="color: var(--cc-accent);"
-                                th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">150.000đ</dd>
-
-                            <dt class="col-5 text-muted">Ghi chú triệu chứng:</dt>
-                            <dd class="col-7" th:text="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote) ? apt.customerNote : 'Không có ghi chú'}"></dd>
-
-                            <dt class="col-5 text-muted" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}">Lý do hủy:</dt>
-                            <dd class="col-7 text-danger" th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}" th:text="${apt.cancelReason}"></dd>
-                        </dl>
-                    </div>
-                    <div class="modal-footer border-top">
-                        <a th:href="@{/customer/appointments/{id}(id=${apt.id})}"
-                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                            <i class="bi bi-box-arrow-up-right me-1"></i>Xem trang chi tiết
-                        </a>
-                        <a th:if="${apt.medicalRecord != null}"
-                           th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
-                           class="btn btn-sm btn-cuncung rounded-pill px-3">
-                            <i class="bi bi-file-earmark-medical me-1"></i>Xem Hồ sơ bệnh án
-                        </a>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </th:block>
-
-    <!-- Modal Hủy lịch hẹn dùng chung có gợi ý lý do nhanh -->
-    <div class="modal fade" id="cancelAppointmentModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+      <th:block th:each="apt : ${appointments}">
+        <div
+          class="modal fade"
+          th:id="'aptDetailModal-' + ${apt.id}"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
-                <form id="cancelAppointmentForm" th:action="@{/customer/appointments}" method="post">
-                    <div class="modal-header border-bottom">
-                        <h6 class="modal-title fw-bold text-danger mb-0">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận Hủy lịch hẹn
-                        </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                    </div>
-                    <div class="modal-body small">
-                        <div class="p-3 rounded-3 bg-light border mb-3">
-                            <div class="fw-bold mb-1">
-                                Mã lịch: <span id="cancelModalCode" class="font-monospace text-success">APT-001</span>
-                            </div>
-                            <div class="text-muted">
-                                Thú cưng: <strong id="cancelModalPet" class="text-dark">Milo</strong> ·
-                                Dịch vụ: <strong id="cancelModalService" class="text-dark">Khám tổng quát</strong>
-                            </div>
-                            <div class="text-muted mt-1">
-                                Thời gian: <span id="cancelModalTime" class="font-monospace fw-semibold text-dark">13/11/2026 09:00 – 09:30</span>
-                            </div>
-                        </div>
+              <div class="modal-header border-bottom">
+                <div>
+                  <h6 class="modal-title fw-bold mb-0">
+                    Chi tiết lịch hẹn
+                    <span
+                      class="font-monospace text-success"
+                      th:text="${apt.code}"
+                      >APT-001</span
+                    >
+                  </h6>
+                </div>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Đóng"
+                ></button>
+              </div>
+              <div class="modal-body small">
+                <dl class="row mb-0">
+                  <dt class="col-5 text-muted">Trạng thái:</dt>
+                  <dd class="col-7">
+                    <span
+                      th:replace="~{layout/fragments/ui-components :: appointmentStatusBadge(${apt.status})}"
+                    ></span>
+                  </dd>
 
-                        <div class="mb-2">
-                            <label class="form-label fw-semibold mb-1">Chọn nhanh lý do hủy:</label>
-                            <div class="d-flex flex-wrap gap-1.5">
-                                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
-                                        data-reason="Bận việc đột xuất">Bận việc đột xuất</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
-                                        data-reason="Muốn đổi sang khung giờ khác">Đổi sang khung giờ khác</button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
-                                        data-reason="Thú cưng đã khỏe">Thú cưng đã khỏe</button>
-                            </div>
-                        </div>
+                  <dt class="col-5 text-muted">Thú cưng:</dt>
+                  <dd class="col-7 fw-bold">
+                    <span th:text="${apt.pet.name}">Milo</span>
+                    (<span
+                      class="fw-normal text-muted"
+                      th:text="${apt.pet.species.displayName}"
+                      >Chó</span
+                    >)
+                  </dd>
 
-                        <div class="mb-2">
-                            <label for="cancelReasonInput" class="form-label fw-semibold mb-1">Lý do hủy (tùy chọn)</label>
-                            <textarea id="cancelReasonInput" name="cancelReason" rows="2" class="form-control form-control-sm"
-                                      placeholder="Nhập lý do hủy lịch để phòng khám hỗ trợ tốt hơn..."></textarea>
-                        </div>
+                  <dt class="col-5 text-muted">Dịch vụ:</dt>
+                  <dd class="col-7 fw-semibold" th:text="${apt.service.name}">
+                    Khám tổng quát
+                  </dd>
 
-                        <div class="text-muted" style="font-size: 0.78rem;">
-                            <i class="bi bi-info-circle me-1"></i>Sau khi hủy, khung giờ này sẽ được mở trống lại ngay lập tức cho các khách hàng khác.
-                        </div>
-                    </div>
-                    <div class="modal-footer border-top">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Giữ lại lịch</button>
-                        <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">
-                            <i class="bi bi-x-circle me-1"></i>Xác nhận Hủy lịch
-                        </button>
-                    </div>
-                </form>
+                  <dt class="col-5 text-muted">Bác sĩ / Khu vực:</dt>
+                  <dd class="col-7">
+                    <span
+                      th:if="${apt.doctor != null}"
+                      th:text="${apt.doctor.user.fullName}"
+                      >BS. Minh</span
+                    >
+                    <span
+                      th:if="${apt.resource != null}"
+                      th:text="${apt.resource.name}"
+                      >Khu Spa</span
+                    >
+                  </dd>
+
+                  <dt class="col-5 text-muted">Ngày &amp; Giờ hẹn:</dt>
+                  <dd
+                    class="col-7 font-monospace fw-semibold"
+                    th:text="${#temporals.format(apt.startAt, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(apt.endAt, 'HH:mm')}"
+                  >
+                    13/11/2026 09:00 – 09:30
+                  </dd>
+
+                  <dt class="col-5 text-muted">Chi phí dịch vụ:</dt>
+                  <dd
+                    class="col-7 fw-bold"
+                    style="color: var(--cc-accent)"
+                    th:text="${#numbers.formatDecimal(apt.price, 0, 'POINT', 0, 'COMMA')} + 'đ'"
+                  >
+                    150.000đ
+                  </dd>
+
+                  <dt class="col-5 text-muted">Ghi chú triệu chứng:</dt>
+                  <dd
+                    class="col-7"
+                    th:text="${apt.customerNote != null and !#strings.isEmpty(apt.customerNote) ? apt.customerNote : 'Không có ghi chú'}"
+                  ></dd>
+
+                  <dt
+                    class="col-5 text-muted"
+                    th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}"
+                  >
+                    Lý do hủy:
+                  </dt>
+                  <dd
+                    class="col-7 text-danger"
+                    th:if="${apt.cancelReason != null and !#strings.isEmpty(apt.cancelReason)}"
+                    th:text="${apt.cancelReason}"
+                  ></dd>
+                </dl>
+              </div>
+              <div class="modal-footer border-top">
+                <a
+                  th:href="@{/customer/appointments/{id}(id=${apt.id})}"
+                  class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                >
+                  <i
+                    aria-hidden="true"
+                    class="bi bi-box-arrow-up-right me-1"
+                  ></i
+                  >Xem trang chi tiết
+                </a>
+                <a
+                  th:if="${apt.medicalRecord != null}"
+                  th:href="@{/customer/medical-records/{id}(id=${apt.medicalRecord.id})}"
+                  class="btn btn-sm btn-cuncung rounded-pill px-3"
+                >
+                  <i
+                    aria-hidden="true"
+                    class="bi bi-file-earmark-medical me-1"
+                  ></i
+                  >Xem Hồ sơ bệnh án
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                  data-bs-dismiss="modal"
+                >
+                  Đóng
+                </button>
+              </div>
             </div>
+          </div>
         </div>
-    </div>
+      </th:block>
 
-    <script>
+      <div
+        class="modal fade"
+        id="cancelAppointmentModal"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 shadow rounded-4">
+            <form
+              id="cancelAppointmentForm"
+              th:action="@{/customer/appointments}"
+              method="post"
+            >
+              <div class="modal-header border-bottom">
+                <h6 class="modal-title fw-bold text-danger mb-0">
+                  <i
+                    aria-hidden="true"
+                    class="bi bi-exclamation-triangle-fill me-2"
+                  ></i
+                  >Xác nhận Hủy lịch hẹn
+                </h6>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Đóng"
+                ></button>
+              </div>
+              <div class="modal-body small">
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                  <div class="fw-bold mb-1">
+                    Mã lịch:
+                    <span
+                      id="cancelModalCode"
+                      class="font-monospace text-success"
+                      >APT-001</span
+                    >
+                  </div>
+                  <div class="text-muted">
+                    Thú cưng:
+                    <strong id="cancelModalPet" class="text-dark">Milo</strong>
+                    · Dịch vụ:
+                    <strong id="cancelModalService" class="text-dark"
+                      >Khám tổng quát</strong
+                    >
+                  </div>
+                  <div class="text-muted mt-1">
+                    Thời gian:
+                    <span
+                      id="cancelModalTime"
+                      class="font-monospace fw-semibold text-dark"
+                      >13/11/2026 09:00 – 09:30</span
+                    >
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  <label class="form-label fw-semibold mb-1"
+                    >Chọn nhanh lý do hủy:</label
+                  >
+                  <div class="d-flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
+                      data-reason="Bận việc đột xuất"
+                    >
+                      Bận việc đột xuất
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
+                      data-reason="Muốn đổi sang khung giờ khác"
+                    >
+                      Đổi sang khung giờ khác
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5 js-cancel-reason-chip"
+                      data-reason="Thú cưng đã khỏe"
+                    >
+                      Thú cưng đã khỏe
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  <label
+                    for="cancelReasonInput"
+                    class="form-label fw-semibold mb-1"
+                    >Lý do hủy (tùy chọn)</label
+                  >
+                  <textarea
+                    aria-label="Lý do hủy"
+                    id="cancelReasonInput"
+                    name="cancelReason"
+                    rows="2"
+                    class="form-control form-control-sm"
+                    placeholder="Nhập lý do hủy lịch để phòng khám hỗ trợ tốt hơn..."
+                  ></textarea>
+                </div>
+
+                <div class="text-muted" style="font-size: 0.78rem">
+                  <i aria-hidden="true" class="bi bi-info-circle me-1"></i>Sau
+                  khi hủy, khung giờ này sẽ được mở trống lại ngay lập tức cho
+                  các khách hàng khác.
+                </div>
+              </div>
+              <div class="modal-footer border-top">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                  data-bs-dismiss="modal"
+                >
+                  Giữ lại lịch
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-danger rounded-pill px-3"
+                >
+                  <i aria-hidden="true" class="bi bi-x-circle me-1"></i>Xác nhận
+                  Hủy lịch
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const cancelForm = document.getElementById("cancelAppointmentForm");
-            const codeEl = document.getElementById("cancelModalCode");
-            const petEl = document.getElementById("cancelModalPet");
-            const serviceEl = document.getElementById("cancelModalService");
-            const timeEl = document.getElementById("cancelModalTime");
-            const reasonInput = document.getElementById("cancelReasonInput");
+          const cancelForm = document.getElementById("cancelAppointmentForm");
+          const codeEl = document.getElementById("cancelModalCode");
+          const petEl = document.getElementById("cancelModalPet");
+          const serviceEl = document.getElementById("cancelModalService");
+          const timeEl = document.getElementById("cancelModalTime");
+          const reasonInput = document.getElementById("cancelReasonInput");
 
-            document.querySelectorAll(".js-open-cancel-modal").forEach((btn) => {
-                btn.addEventListener("click", function () {
-                    if (cancelForm && btn.dataset.cancelUrl) cancelForm.action = btn.dataset.cancelUrl;
-                    if (codeEl) codeEl.textContent = btn.dataset.aptCode || "";
-                    if (petEl) petEl.textContent = btn.dataset.petName || "";
-                    if (serviceEl) serviceEl.textContent = btn.dataset.serviceName || "";
-                    if (timeEl) timeEl.textContent = btn.dataset.timeRange || "";
-                    if (reasonInput) reasonInput.value = "";
-                });
+          document.querySelectorAll(".js-open-cancel-modal").forEach((btn) => {
+            btn.addEventListener("click", function () {
+              if (cancelForm && btn.dataset.cancelUrl)
+                cancelForm.action = btn.dataset.cancelUrl;
+              if (codeEl) codeEl.textContent = btn.dataset.aptCode || "";
+              if (petEl) petEl.textContent = btn.dataset.petName || "";
+              if (serviceEl)
+                serviceEl.textContent = btn.dataset.serviceName || "";
+              if (timeEl) timeEl.textContent = btn.dataset.timeRange || "";
+              if (reasonInput) reasonInput.value = "";
             });
+          });
 
-            document.querySelectorAll(".js-cancel-reason-chip").forEach((chip) => {
-                chip.addEventListener("click", function () {
-                    if (reasonInput) {
-                        reasonInput.value = chip.dataset.reason || "";
-                        reasonInput.focus();
-                    }
-                });
+          document
+            .querySelectorAll(".js-cancel-reason-chip")
+            .forEach((chip) => {
+              chip.addEventListener("click", function () {
+                if (reasonInput) {
+                  reasonInput.value = chip.dataset.reason || "";
+                  reasonInput.focus();
+                }
+              });
             });
         });
-    </script>
-</section>
-</body>
+      </script>
+    </section>
+  </body>
 </html>

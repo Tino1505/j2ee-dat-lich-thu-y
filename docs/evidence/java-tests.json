@@ -1,0 +1,156 @@
+{
+  "recordedAt": "2026-12-12T16:44:23+07:00",
+  "environment": {
+    "java": "21.0.8",
+    "springBoot": "3.5.16",
+    "maven": "3.9.12",
+    "database": "H2 2.3.232",
+    "browser": "Google Chrome headless",
+    "scope": "local demo/test"
+  },
+  "summary": {
+    "tests": 99,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "classes": [
+    {
+      "name": "com.cuncung.ArchitectureTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.394"
+    },
+    {
+      "name": "com.cuncung.CunCungApplicationTests",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.011"
+    },
+    {
+      "name": "com.cuncung.clinical.application.MedicalRecordServiceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.135"
+    },
+    {
+      "name": "com.cuncung.commerce.application.OrderServiceTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.252"
+    },
+    {
+      "name": "com.cuncung.commerce.application.PromotionServiceTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.323"
+    },
+    {
+      "name": "com.cuncung.commerce.integration.OrderCancellationConcurrencyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.892"
+    },
+    {
+      "name": "com.cuncung.commerce.integration.StockConcurrencyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.04"
+    },
+    {
+      "name": "com.cuncung.commerce.presentation.admin.AdminPetListingControllerTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.435"
+    },
+    {
+      "name": "com.cuncung.identity.AccountAccessIntegrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.442"
+    },
+    {
+      "name": "com.cuncung.identity.infrastructure.security.SecurityAccessTest",
+      "tests": "41",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.124"
+    },
+    {
+      "name": "com.cuncung.identity.infrastructure.sms.ProductionOtpTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.014"
+    },
+    {
+      "name": "com.cuncung.scheduling.application.AppointmentServiceTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.356"
+    },
+    {
+      "name": "com.cuncung.scheduling.application.ResourceCapacityPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.cuncung.scheduling.integration.BookingFlowIntegrationTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.309"
+    },
+    {
+      "name": "com.cuncung.scheduling.integration.ConcurrentBookingTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.04"
+    },
+    {
+      "name": "com.cuncung.scheduling.integration.RescheduleRollbackTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.023"
+    },
+    {
+      "name": "com.cuncung.scheduling.presentation.api.BookingApiControllerTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.234"
+    }
+  ],
+  "jarSha256": "b61acd58aa8d0fd475bc73a2b2472518f9326aa9622f1b66858aa1ff27caf7dd"
+}

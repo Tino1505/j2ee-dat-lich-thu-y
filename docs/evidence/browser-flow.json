@@ -1,0 +1,11 @@
+{
+  "guestBooking": {
+    "url": "http://localhost:8088/booking/success/5",
+    "success": "Đặt lịch thành công!\n\nCún Cưng đã nhận được yêu cầu đặt lịch của bạn. Nhân viên sẽ liên hệ qua số điện thoại bạn cung cấp để xác nhận.\n\nMã lịch hẹn: #APT-20261212-27A4FB80911F4F15\nThông tin cơ sở\nTên cơ sở:\nCún Cưng Pet Care & Clinic – Cơ sở Bình Thạnh\nĐịa chỉ:\n475A Điện Biên Phủ, Phường 25, Quận Bình Thạnh, TP.HCM\nThông tin khách hàng\nChủ nuôi:\nKhách kiểm tra giao diện\nSố điện thoại:\n0909887766\nEmail:\nbrowser.check@example.test\nThú cưng:\nMochi (Chó)\nThông tin dịch vụ\nLoại hình:\nKhám bệnh\nDịch vụ:\nKhám sức khỏe tổng quát\nChuyên khoa:\nNội khoa & sức khỏe tổng quát\nBác sĩ:\nNguyễn Hoàng Minh\nNgày hẹn:\n19/12/2026\nKhung giờ:\n08:00 – 08:30\nThanh toán\nPhương thức:\nTiền mặt\nTrạng thái lịch hẹn:\nChờ xác nhận\nTổng chi phí:\n150.000đ\nVề trang chủ\nĐặt thêm lịch khác\n\nDùng mã lịch hẹn khi liên hệ với phòng khám."
+  },
+  "draftSaved": true,
+  "recordFinalized": true,
+  "paymentCollected": true,
+  "auditVisible": true,
+  "errors": []
+}

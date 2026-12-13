@@ -1,0 +1,100 @@
+{
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/services",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/register",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/booking",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/products",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/pets",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/operations",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/users",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/users/4/access",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/activity",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/appointments",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/admin/orders",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/doctor/operations",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/doctor/appointments",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/doctor/schedule",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/customer/booking",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/customer/pets",
+      "status": 200,
+      "violations": []
+    },
+    {
+      "path": "/customer/appointments",
+      "status": 200,
+      "violations": []
+    }
+  ],
+  "errors": []
+}

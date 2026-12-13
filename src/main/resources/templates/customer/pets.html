@@ -1,230 +1,516 @@
-<!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/customer :: layout('Thú cưng của tôi', ~{::section})}">
-<body>
-<section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/customer :: layout('Thú cưng của tôi', ~{::section})}"
+>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h4 class="fw-bold mb-1">🐾 Thú cưng thuộc sở hữu của bạn</h4>
-            <p class="text-muted small mb-0">Quản lý danh sách thú cưng để đặt lịch khám bệnh thú y và dịch vụ Spa Grooming</p>
+          <h4 class="fw-bold mb-1">🐾 Thú cưng thuộc sở hữu của bạn</h4>
+          <p class="text-muted small mb-0">
+            Quản lý danh sách thú cưng để đặt lịch khám bệnh thú y và dịch vụ
+            Spa Grooming
+          </p>
         </div>
-    </div>
+      </div>
 
-    <div th:if="${returnToBooking}" class="alert alert-info d-flex justify-content-between align-items-center rounded-4 mb-3">
+      <div
+        th:if="${returnToBooking}"
+        class="alert alert-info d-flex justify-content-between align-items-center rounded-4 mb-3"
+      >
         <div class="small">
-            <i class="bi bi-calendar-check me-2"></i>
-            <strong>Đang từ trang Đặt lịch:</strong> Sau khi thêm thú cưng mới, hệ thống sẽ đưa bạn quay lại trang Đặt lịch và tự chọn sẵn bé vừa thêm.
+          <i aria-hidden="true" class="bi bi-calendar-check me-2"></i>
+          <strong>Đang từ trang Đặt lịch:</strong> Sau khi thêm thú cưng mới, hệ
+          thống sẽ đưa bạn quay lại trang Đặt lịch và tự chọn sẵn bé vừa thêm.
         </div>
-        <a th:href="@{/customer/booking}" class="btn btn-outline-primary btn-sm rounded-pill px-3 text-nowrap">
-            <i class="bi bi-arrow-left me-1"></i>Quay lại đặt lịch
+        <a
+          th:href="@{/customer/booking}"
+          class="btn btn-outline-primary btn-sm rounded-pill px-3 text-nowrap"
+        >
+          <i aria-hidden="true" class="bi bi-arrow-left me-1"></i>Quay lại đặt
+          lịch
         </a>
-    </div>
+      </div>
 
-    <!-- Form thêm mới thú cưng -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h6 class="fw-bold text-success mb-3"><i class="bi bi-plus-circle-fill me-1"></i>Thêm thú cưng mới</h6>
-        <form th:action="@{/customer/pets}" th:object="${petRequest}" method="post" novalidate>
-            <input type="hidden" name="returnToBooking" th:value="${returnToBooking}">
-            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
-                <ul class="mb-0 ps-3">
-                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi nhập liệu</li>
-                </ul>
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h6 class="fw-bold text-success mb-3">
+          <i aria-hidden="true" class="bi bi-plus-circle-fill me-1"></i>Thêm thú
+          cưng mới
+        </h6>
+        <form
+          th:action="@{/customer/pets}"
+          th:object="${petRequest}"
+          method="post"
+          novalidate
+        >
+          <input
+            type="hidden"
+            name="returnToBooking"
+            th:value="${returnToBooking}"
+          />
+          <div
+            th:if="${#fields.hasAnyErrors()}"
+            class="alert alert-danger rounded-3 py-2 px-3 small mb-3"
+          >
+            <ul class="mb-0 ps-3">
+              <li th:each="err : ${#fields.allErrors()}" th:text="${err}">
+                Lỗi nhập liệu
+              </li>
+            </ul>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold"
+                >Tên thú cưng <span class="text-danger">*</span></label
+              >
+              <input
+                aria-label="Tên"
+                type="text"
+                class="form-control form-control-sm"
+                th:field="*{name}"
+                th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                placeholder="VD: Milo, Bơ, Miu..."
+                required
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('name')}"
+                th:errors="*{name}"
+              ></div>
             </div>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Tên thú cưng <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{name}"
-                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
-                           placeholder="VD: Milo, Bơ, Miu..." required>
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Loài <span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" th:field="*{species}"
-                            th:classappend="${#fields.hasErrors('species')} ? 'is-invalid'">
-                        <option th:each="sp : ${speciesList}" th:value="${sp}" th:text="${sp.displayName}">Chó</option>
-                    </select>
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('species')}" th:errors="*{species}"></div>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Giống (Breed)</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{breed}"
-                           th:classappend="${#fields.hasErrors('breed')} ? 'is-invalid'"
-                           placeholder="VD: Poodle, Corgi, Mèo Anh...">
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Giới tính <span class="text-danger">*</span></label>
-                    <select class="form-select form-select-sm" th:field="*{gender}"
-                            th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
-                        <option th:each="gd : ${genderList}" th:value="${gd}" th:text="${gd.displayName}">Đực</option>
-                    </select>
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Ngày sinh</label>
-                    <input type="date" class="form-control form-control-sm" th:field="*{birthDate}"
-                           th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid'">
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Cân nặng (kg)</label>
-                    <input type="number" step="0.1" min="0.1" class="form-control form-control-sm" th:field="*{weightKg}"
-                           th:classappend="${#fields.hasErrors('weightKg')} ? 'is-invalid'"
-                           placeholder="VD: 4.2">
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Màu lông</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{color}"
-                           th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'"
-                           placeholder="VD: Nâu đỏ">
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></div>
-                </div>
-                <div class="col-md-9">
-                    <label class="form-label small fw-semibold">Ghi chú sức khỏe / Dị ứng</label>
-                    <input type="text" class="form-control form-control-sm" th:field="*{notes}"
-                           th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"
-                           placeholder="VD: Dị ứng hải sản, nhát người lạ...">
-                    <div class="invalid-feedback" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div>
-                </div>
-                <div class="col-md-3 d-flex align-items-end justify-content-between">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" th:field="*{neutered}" id="neuteredCheck">
-                        <label class="form-check-label small" for="neuteredCheck">Đã triệt sản</label>
-                    </div>
-                    <button type="submit" class="btn btn-cuncung btn-sm px-3">
-                        <i class="bi bi-plus-lg me-1"></i><span th:text="${returnToBooking ? 'Thêm & Đặt lịch' : 'Thêm bé'}">Thêm bé</span>
-                    </button>
-                </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold"
+                >Loài <span class="text-danger">*</span></label
+              >
+              <select
+                aria-label="Loài thú cưng"
+                class="form-select form-select-sm"
+                th:field="*{species}"
+                th:classappend="${#fields.hasErrors('species')} ? 'is-invalid'"
+              >
+                <option
+                  th:each="sp : ${speciesList}"
+                  th:value="${sp}"
+                  th:text="${sp.displayName}"
+                >
+                  Chó
+                </option>
+              </select>
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('species')}"
+                th:errors="*{species}"
+              ></div>
             </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Giống (Breed)</label>
+              <input
+                aria-label="Giống thú cưng"
+                type="text"
+                class="form-control form-control-sm"
+                th:field="*{breed}"
+                th:classappend="${#fields.hasErrors('breed')} ? 'is-invalid'"
+                placeholder="VD: Poodle, Corgi, Mèo Anh..."
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('breed')}"
+                th:errors="*{breed}"
+              ></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold"
+                >Giới tính <span class="text-danger">*</span></label
+              >
+              <select
+                aria-label="Giới tính"
+                class="form-select form-select-sm"
+                th:field="*{gender}"
+                th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'"
+              >
+                <option
+                  th:each="gd : ${genderList}"
+                  th:value="${gd}"
+                  th:text="${gd.displayName}"
+                >
+                  Đực
+                </option>
+              </select>
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('gender')}"
+                th:errors="*{gender}"
+              ></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Ngày sinh</label>
+              <input
+                aria-label="Ngày sinh thú cưng"
+                type="date"
+                class="form-control form-control-sm"
+                th:field="*{birthDate}"
+                th:classappend="${#fields.hasErrors('birthDate')} ? 'is-invalid'"
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('birthDate')}"
+                th:errors="*{birthDate}"
+              ></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Cân nặng (kg)</label>
+              <input
+                aria-label="Cân nặng"
+                type="number"
+                step="0.1"
+                min="0.1"
+                class="form-control form-control-sm"
+                th:field="*{weightKg}"
+                th:classappend="${#fields.hasErrors('weightKg')} ? 'is-invalid'"
+                placeholder="VD: 4.2"
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('weightKg')}"
+                th:errors="*{weightKg}"
+              ></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Màu lông</label>
+              <input
+                aria-label="Màu lông"
+                type="text"
+                class="form-control form-control-sm"
+                th:field="*{color}"
+                th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'"
+                placeholder="VD: Nâu đỏ"
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('color')}"
+                th:errors="*{color}"
+              ></div>
+            </div>
+            <div class="col-md-9">
+              <label class="form-label small fw-semibold"
+                >Ghi chú sức khỏe / Dị ứng</label
+              >
+              <input
+                aria-label="Dặn dò"
+                type="text"
+                class="form-control form-control-sm"
+                th:field="*{notes}"
+                th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"
+                placeholder="VD: Dị ứng hải sản, nhát người lạ..."
+              />
+              <div
+                class="invalid-feedback"
+                th:if="${#fields.hasErrors('notes')}"
+                th:errors="*{notes}"
+              ></div>
+            </div>
+            <div
+              class="col-md-3 d-flex align-items-end justify-content-between"
+            >
+              <div class="form-check">
+                <input
+                  aria-label="Đã triệt sản"
+                  class="form-check-input"
+                  type="checkbox"
+                  th:field="*{neutered}"
+                  id="neuteredCheck"
+                />
+                <label class="form-check-label small" for="neuteredCheck"
+                  >Đã triệt sản</label
+                >
+              </div>
+              <button type="submit" class="btn btn-cuncung btn-sm px-3">
+                <i aria-hidden="true" class="bi bi-plus-lg me-1"></i
+                ><span
+                  th:text="${returnToBooking ? 'Thêm & Đặt lịch' : 'Thêm bé'}"
+                  >Thêm bé</span
+                >
+              </button>
+            </div>
+          </div>
         </form>
-    </div>
+      </div>
 
-    <!-- Danh sách thú cưng -->
-    <div class="row g-3">
+      <div class="row g-3">
         <div class="col-md-6" th:each="pet : ${pets}">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
-                        <span class="badge bg-success-subtle text-success me-1" th:text="${pet.species.displayName}">Chó</span>
-                        <span class="badge bg-light text-dark border" th:text="${pet.gender.displayName}">Đực</span>
-                        <h5 class="fw-bold mt-2 mb-1" th:text="${pet.name}">Milo</h5>
-                        <div class="small text-muted" th:text="'Giống: ' + (${pet.breed} ?: 'Chưa rõ') + ' · Màu: ' + (${pet.color} ?: 'Chưa rõ')">
-                            Poodle
+          <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span
+                  class="badge bg-success-subtle text-success me-1"
+                  th:text="${pet.species.displayName}"
+                  >Chó</span
+                >
+                <span
+                  class="badge bg-light text-dark border"
+                  th:text="${pet.gender.displayName}"
+                  >Đực</span
+                >
+                <h5 class="fw-bold mt-2 mb-1" th:text="${pet.name}">Milo</h5>
+                <div
+                  class="small text-muted"
+                  th:text="'Giống: ' + (${pet.breed} ?: 'Chưa rõ') + ' · Màu: ' + (${pet.color} ?: 'Chưa rõ')"
+                >
+                  Poodle
+                </div>
+              </div>
+              <span
+                class="badge bg-info-subtle text-info-emphasis"
+                th:if="${pet.weightKg != null}"
+                th:text="${pet.weightKg} + ' kg'"
+                >4.2 kg</span
+              >
+            </div>
+
+            <p
+              class="small text-secondary mb-3"
+              th:text="${pet.notes ?: 'Không có ghi chú đặc biệt.'}"
+            >
+              Ghi chú
+            </p>
+
+            <div
+              class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto gap-2 flex-wrap"
+            >
+              <div class="d-flex gap-2 flex-wrap">
+                <a
+                  th:href="@{/customer/pets/{id}(id=${pet.id})}"
+                  class="btn btn-outline-primary btn-sm"
+                >
+                  <i aria-hidden="true" class="bi bi-eye me-1"></i>Xem chi tiết
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  data-bs-toggle="modal"
+                  th:attr="data-bs-target='#editPetModal-' + ${pet.id}"
+                >
+                  <i aria-hidden="true" class="bi bi-pencil-square me-1"></i>Sửa
+                </button>
+                <a
+                  th:href="@{/customer/booking(petId=${pet.id})}"
+                  class="btn btn-outline-success btn-sm"
+                >
+                  <i aria-hidden="true" class="bi bi-calendar-plus me-1"></i>Đặt
+                  lịch cho bé
+                </a>
+              </div>
+              <form
+                th:action="@{/customer/pets/{id}/delete(id=${pet.id})}"
+                method="post"
+                data-confirm-action="Xóa mục đã chọn"
+              >
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i aria-hidden="true" class="bi bi-trash"></i> Xóa
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div
+            class="modal fade"
+            th:id="'editPetModal-' + ${pet.id}"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content rounded-4 border-0 shadow">
+                <form
+                  th:action="@{/customer/pets/{id}/update(id=${pet.id})}"
+                  method="post"
+                >
+                  <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold">
+                      <i
+                        aria-hidden="true"
+                        class="bi bi-pencil-square text-success me-2"
+                      ></i
+                      >Chỉnh sửa thú cưng:
+                      <span th:text="${pet.name}">Milo</span>
+                    </h5>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                      aria-label="Đóng"
+                    ></button>
+                  </div>
+                  <div class="modal-body pt-0">
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold"
+                          >Tên thú cưng *</label
+                        >
+                        <input
+                          aria-label="Tên"
+                          type="text"
+                          name="name"
+                          class="form-control"
+                          th:value="${pet.name}"
+                          required
+                          maxlength="50"
+                        />
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold"
+                          >Loài *</label
+                        >
+                        <select
+                          aria-label="Loài thú cưng"
+                          name="species"
+                          class="form-select"
+                          required
+                        >
+                          <th:block th:each="sp : ${speciesList}">
+                            <option
+                              th:value="${sp}"
+                              th:text="${sp.displayName}"
+                              th:selected="${pet.species == sp}"
+                            >
+                              Chó
+                            </option>
+                          </th:block>
+                        </select>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold"
+                          >Giống</label
+                        >
+                        <input
+                          aria-label="Giống thú cưng"
+                          type="text"
+                          name="breed"
+                          class="form-control"
+                          th:value="${pet.breed}"
+                          maxlength="100"
+                        />
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold"
+                          >Giới tính *</label
+                        >
+                        <select
+                          aria-label="Giới tính"
+                          name="gender"
+                          class="form-select"
+                          required
+                        >
+                          <th:block th:each="g : ${genderList}">
+                            <option
+                              th:value="${g}"
+                              th:text="${g.displayName}"
+                              th:selected="${pet.gender == g}"
+                            >
+                              Đực
+                            </option>
+                          </th:block>
+                        </select>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold"
+                          >Ngày sinh</label
+                        >
+                        <input
+                          aria-label="Ngày sinh thú cưng"
+                          type="date"
+                          name="birthDate"
+                          class="form-control"
+                          th:value="${pet.birthDate}"
+                        />
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold"
+                          >Cân nặng (kg)</label
+                        >
+                        <input
+                          aria-label="Cân nặng"
+                          type="number"
+                          name="weightKg"
+                          step="0.1"
+                          min="0.1"
+                          max="120"
+                          class="form-control"
+                          th:value="${pet.weightKg}"
+                        />
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold"
+                          >Màu lông</label
+                        >
+                        <input
+                          aria-label="Màu lông"
+                          type="text"
+                          name="color"
+                          class="form-control"
+                          th:value="${pet.color}"
+                          maxlength="50"
+                        />
+                      </div>
+                      <div class="col-12">
+                        <div class="form-check">
+                          <input
+                            aria-label="Đã triệt sản"
+                            class="form-check-input"
+                            type="checkbox"
+                            name="neutered"
+                            value="true"
+                            th:id="'editNeutered-' + ${pet.id}"
+                            th:checked="${pet.neutered}"
+                          />
+                          <label
+                            class="form-check-label small"
+                            th:for="'editNeutered-' + ${pet.id}"
+                            >Đã triệt sản</label
+                          >
                         </div>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold"
+                          >Ghi chú sức khỏe / dị ứng</label
+                        >
+                        <textarea
+                          aria-label="Dặn dò"
+                          name="notes"
+                          rows="2"
+                          class="form-control"
+                          maxlength="500"
+                          th:text="${pet.notes}"
+                        ></textarea>
+                      </div>
                     </div>
-                    <span class="badge bg-info-subtle text-info-emphasis"
-                          th:if="${pet.weightKg != null}"
-                          th:text="${pet.weightKg} + ' kg'">4.2 kg</span>
-                </div>
-
-                <p class="small text-secondary mb-3" th:text="${pet.notes ?: 'Không có ghi chú đặc biệt.'}">Ghi chú</p>
-
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto gap-2 flex-wrap">
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a th:href="@{/customer/pets/{id}(id=${pet.id})}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-eye me-1"></i>Xem chi tiết
-                        </a>
-                        <button type="button" class="btn btn-outline-secondary btn-sm"
-                                data-bs-toggle="modal"
-                                th:attr="data-bs-target='#editPetModal-' + ${pet.id}">
-                            <i class="bi bi-pencil-square me-1"></i>Sửa
-                        </button>
-                        <a th:href="@{/customer/booking(petId=${pet.id})}" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-calendar-plus me-1"></i>Đặt lịch cho bé
-                        </a>
-                    </div>
-                    <form th:action="@{/customer/pets/{id}/delete(id=${pet.id})}" method="post"
-                          onsubmit="return confirm('Bạn có chắc muốn xóa thú cưng này khỏi danh sách hoạt động?');">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-trash"></i> Xóa
-                        </button>
-                    </form>
-                </div>
+                  </div>
+                  <div class="modal-footer border-top-0">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      data-bs-dismiss="modal"
+                    >
+                      Hủy
+                    </button>
+                    <button type="submit" class="btn btn-success btn-sm">
+                      <i aria-hidden="true" class="bi bi-check2-circle me-1"></i
+                      >Lưu thay đổi
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
-
-            <!-- Modal Chỉnh sửa thú cưng (Phase 2 Audit) -->
-            <div class="modal fade" th:id="'editPetModal-' + ${pet.id}" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content rounded-4 border-0 shadow">
-                        <form th:action="@{/customer/pets/{id}/update(id=${pet.id})}" method="post">
-                            <div class="modal-header border-bottom-0">
-                                <h5 class="modal-title fw-bold">
-                                    <i class="bi bi-pencil-square text-success me-2"></i>Chỉnh sửa thú cưng: <span th:text="${pet.name}">Milo</span>
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                            </div>
-                            <div class="modal-body pt-0">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Tên thú cưng *</label>
-                                        <input type="text" name="name" class="form-control" th:value="${pet.name}" required maxlength="50">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Loài *</label>
-                                        <select name="species" class="form-select" required>
-                                            <th:block th:each="sp : ${speciesList}">
-                                                <option th:value="${sp}" th:text="${sp.displayName}"
-                                                        th:selected="${pet.species == sp}">Chó</option>
-                                            </th:block>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Giống</label>
-                                        <input type="text" name="breed" class="form-control" th:value="${pet.breed}" maxlength="100">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label small fw-semibold">Giới tính *</label>
-                                        <select name="gender" class="form-select" required>
-                                            <th:block th:each="g : ${genderList}">
-                                                <option th:value="${g}" th:text="${g.displayName}"
-                                                        th:selected="${pet.gender == g}">Đực</option>
-                                            </th:block>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Ngày sinh</label>
-                                        <input type="date" name="birthDate" class="form-control" th:value="${pet.birthDate}">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Cân nặng (kg)</label>
-                                        <input type="number" name="weightKg" step="0.1" min="0.1" max="120" class="form-control" th:value="${pet.weightKg}">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label small fw-semibold">Màu lông</label>
-                                        <input type="text" name="color" class="form-control" th:value="${pet.color}" maxlength="50">
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="neutered" value="true"
-                                                   th:id="'editNeutered-' + ${pet.id}" th:checked="${pet.neutered}">
-                                            <label class="form-check-label small" th:for="'editNeutered-' + ${pet.id}">Đã triệt sản</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold">Ghi chú sức khỏe / dị ứng</label>
-                                        <textarea name="notes" rows="2" class="form-control" maxlength="500" th:text="${pet.notes}"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-top-0">
-                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
-                                <button type="submit" class="btn btn-success btn-sm">
-                                    <i class="bi bi-check2-circle me-1"></i>Lưu thay đổi
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div th:if="${#lists.isEmpty(pets)}" class="alert alert-info mt-3">
-        Bạn chưa thêm thú cưng nào. Hãy điền biểu mẫu phía trên để thêm bé cún/mèo đầu tiên nhé!
-    </div>
-</section>
-</body>
+      <div th:if="${#lists.isEmpty(pets)}" class="alert alert-info mt-3">
+        Bạn chưa thêm thú cưng nào. Hãy điền biểu mẫu phía trên để thêm bé
+        cún/mèo đầu tiên nhé!
+      </div>
+    </section>
+  </body>
 </html>
-

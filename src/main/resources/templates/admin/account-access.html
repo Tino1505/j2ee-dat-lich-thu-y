@@ -1,0 +1,94 @@
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/admin :: layout('Cấp lại quyền đăng nhập', ~{::section})}"
+>
+  <body>
+    <section>
+      <div class="page-heading">
+        <span class="eyebrow">HỖ TRỢ KHÁCH TẠI QUẦY</span>
+        <h1>Cấp lại quyền đăng nhập</h1>
+        <p th:text="${account.fullName ?: account.email}"></p>
+      </div>
+      <div class="card p-4" style="max-width: 650px">
+        <div class="alert alert-warning" th:unless="${account.phoneVerified}">
+          Xác nhận số liên hệ trong hồ sơ trước khi cấp lại mật khẩu.
+        </div>
+        <form
+          th:action="@{/admin/users/{id}/access(id=${account.id})}"
+          method="post"
+        >
+          <div class="mb-3">
+            <label for="accessEmail" class="form-label">Email đăng nhập</label
+            ><input
+              id="accessEmail"
+              class="form-control"
+              type="email"
+              name="email"
+              th:value="${account.email}"
+              maxlength="150"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="accessPassword" class="form-label">Mật khẩu mới</label
+              ><input
+                id="accessPassword"
+                class="form-control"
+                type="password"
+                name="password"
+                minlength="12"
+                maxlength="72"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <div class="col-sm-6">
+              <label for="accessConfirmation" class="form-label"
+                >Nhập lại mật khẩu</label
+              ><input
+                id="accessConfirmation"
+                class="form-control"
+                type="password"
+                name="confirmation"
+                minlength="12"
+                maxlength="72"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+          <p class="small text-muted mt-2">
+            Từ 12 đến 72 ký tự. Bàn giao mật khẩu trực tiếp cho chủ tài khoản.
+          </p>
+          <div class="mb-4">
+            <label for="accessReason" class="form-label">Căn cứ cấp lại</label
+            ><textarea
+              id="accessReason"
+              class="form-control"
+              name="reason"
+              minlength="10"
+              maxlength="255"
+              rows="3"
+              placeholder="Đã đối chiếu chủ hồ sơ và liên hệ trực tiếp tại quầy"
+              required
+            ></textarea>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              class="btn btn-cuncung"
+              th:disabled="${!account.phoneVerified}"
+            >
+              Cấp lại quyền đăng nhập</button
+            ><a href="/admin/users" class="btn btn-outline-secondary"
+              >Về danh sách</a
+            >
+          </div>
+        </form>
+      </div>
+    </section>
+  </body>
+</html>

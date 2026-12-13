@@ -1,0 +1,49 @@
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/admin :: layout('Lịch sử hoạt động', ~{::section})}"
+>
+  <body>
+    <section>
+      <div class="page-heading">
+        <span class="eyebrow">THEO DÕI THAO TÁC</span>
+        <h1>Lịch sử hoạt động</h1>
+        <p>50 thao tác gần nhất trong phòng khám và cửa hàng.</p>
+      </div>
+      <div class="card p-4">
+        <div class="empty-state" th:if="${#lists.isEmpty(activities)}">
+          <i aria-hidden="true" class="bi bi-clock-history"></i>
+          <h2>Chưa có hoạt động được ghi nhận</h2>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(activities)}">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Thao tác</th>
+                <th>Nội dung</th>
+                <th>Người thực hiện</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="activity : ${activities}">
+                <td
+                  class="text-nowrap"
+                  th:text="${#temporals.format(activity.at,'dd/MM HH:mm')}"
+                ></td>
+                <td th:text="${activity.action}"></td>
+                <td th:text="${activity.target}"></td>
+                <td
+                  th:text="${activity.actorId == null ? 'Hệ thống / Khách' : 'Tài khoản #' + activity.actorId}"
+                ></td>
+                <td th:text="${activity.detail ?: '—'}"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+flowchart LR
+  Browser[Trình duyệt] --> Security[Session, CSRF, phân quyền]
+  Security --> Presentation[Controller và giao diện]
+  Presentation --> Application[Use case và transaction]
+  Application --> Domain[Entity và quy tắc nghiệp vụ]
+  Application --> Persistence[JPA repository]
+  Persistence --> Database[(SQL Server / H2 demo)]
+  Application --> Audit[Lịch sử hoạt động]

@@ -1,0 +1,8 @@
+{
+  "requests": 150,
+  "concurrency": 30,
+  "backend": "H2 demo local",
+  "p50": 38,
+  "p95": 89,
+  "max": 107
+}

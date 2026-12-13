@@ -1,9 +1,6 @@
-target/
-.git/
-.gitignore
-.idea/
-.vscode/
-docs/
-database/
-*.md
-*.iml
+target
+release
+.git
+.env
+uploads
+node_modules

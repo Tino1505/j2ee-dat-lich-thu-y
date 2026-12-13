@@ -1,267 +1,503 @@
-<!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/doctor :: layout('Ca trực & Ngày nghỉ Bác sĩ', ~{::section})}">
-<body>
-<section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{layout/doctor :: layout('Ca trực & Ngày nghỉ Bác sĩ', ~{::section})}"
+>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <section>
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+      >
         <div>
-            <h4 class="fw-bold mb-1">
-                <i class="bi bi-clock-history text-success me-2"></i><span th:text="#{doctor.schedule.title}">Ca trực trong tuần &amp; Đăng ký nghỉ phép</span>
-            </h4>
-            <p class="text-muted small mb-0" th:text="#{doctor.schedule.subtitle}">
-                Hệ thống tự động chia các ca trực của bạn thành khung giờ 30 phút và loại trừ những khoảng thời gian nghỉ phép bên dưới.
-            </p>
+          <h4 class="fw-bold mb-1">
+            <i
+              aria-hidden="true"
+              class="bi bi-clock-history text-success me-2"
+            ></i
+            ><span th:text="#{doctor.schedule.title}"
+              >Ca trực trong tuần &amp; Đăng ký nghỉ phép</span
+            >
+          </h4>
+          <p
+            class="text-muted small mb-0"
+            th:text="#{doctor.schedule.subtitle}"
+          >
+            Hệ thống tự động chia các ca trực của bạn thành khung giờ 30 phút và
+            loại trừ những khoảng thời gian nghỉ phép bên dưới.
+          </p>
         </div>
         <form th:action="@{/doctor/schedule/toggle-accepting}" method="post">
-            <button type="submit" class="btn btn-sm"
-                    th:classappend="${doctor.acceptingAppointments ? 'btn-outline-danger' : 'btn-success'}">
-                <i class="bi" th:classappend="${doctor.acceptingAppointments ? 'bi-pause-circle me-1' : 'bi-play-circle me-1'}"></i>
-                <span th:text="${doctor.acceptingAppointments ? 'Tạm ngưng nhận lịch mới' : 'Bật lại nhận lịch khám'}"></span>
-            </button>
+          <button
+            type="submit"
+            class="btn btn-sm"
+            th:classappend="${doctor.acceptingAppointments ? 'btn-outline-danger' : 'btn-success'}"
+          >
+            <i
+              aria-hidden="true"
+              class="bi"
+              th:classappend="${doctor.acceptingAppointments ? 'bi-pause-circle me-1' : 'bi-play-circle me-1'}"
+            ></i>
+            <span
+              th:text="${doctor.acceptingAppointments ? 'Tạm ngưng nhận lịch mới' : 'Bật lại nhận lịch khám'}"
+            ></span>
+          </button>
         </form>
-    </div>
+      </div>
 
-    <!-- UI-08: Bộ chọn ngày xem trạng thái Khung giờ đã có lịch (BOOKED) vs Khung giờ còn trống (AVAILABLE) -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
-            <div>
-                <h5 class="fw-bold mb-1">
-                    <i class="bi bi-calendar3-range text-success me-2"></i><span th:text="#{doctor.schedule.slots.title}">Sơ đồ Khung giờ làm việc theo ngày (bước 30 phút)</span>
-                </h5>
-                <div class="small text-muted">
-                    Ngày <strong th:text="${#temporals.format(previewDate, 'dd/MM/yyyy')}">13/11/2026</strong>:
-                    <span class="text-success fw-semibold" th:text="${availableSlotCount ?: 0} + ' khung còn trống'">0 khung còn trống</span> ·
-                    <span class="text-danger fw-semibold" th:text="${bookedSlotCount ?: 0} + ' khung đã có lịch khám'">0 khung đã có lịch khám</span>
-                </div>
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2"
+        >
+          <div>
+            <h5 class="fw-bold mb-1">
+              <i
+                aria-hidden="true"
+                class="bi bi-calendar3-range text-success me-2"
+              ></i
+              ><span th:text="#{doctor.schedule.slots.title}"
+                >Sơ đồ Khung giờ làm việc theo ngày (bước 30 phút)</span
+              >
+            </h5>
+            <div class="small text-muted">
+              Ngày
+              <strong th:text="${#temporals.format(previewDate, 'dd/MM/yyyy')}"
+                >13/11/2026</strong
+              >:
+              <span
+                class="text-success fw-semibold"
+                th:text="${availableSlotCount ?: 0} + ' khung còn trống'"
+                >0 khung còn trống</span
+              >
+              ·
+              <span
+                class="text-danger fw-semibold"
+                th:text="${bookedSlotCount ?: 0} + ' khung đã có lịch khám'"
+                >0 khung đã có lịch khám</span
+              >
             </div>
-            <form th:action="@{/doctor/schedule}" method="get" class="d-flex align-items-center gap-2">
-                <label class="small fw-semibold text-nowrap mb-0">Chọn ngày kiểm tra:</label>
-                <input type="date" name="date" class="form-control form-control-sm"
-                       th:value="${previewDate}" onchange="this.form.submit()">
-                <button type="submit" class="btn btn-sm btn-cuncung text-nowrap">Xem khung giờ</button>
-            </form>
+          </div>
+          <form
+            th:action="@{/doctor/schedule}"
+            method="get"
+            class="d-flex align-items-center gap-2"
+          >
+            <label class="small fw-semibold text-nowrap mb-0"
+              >Chọn ngày kiểm tra:</label
+            >
+            <input
+              aria-label="Ngày xem lịch"
+              type="date"
+              name="date"
+              class="form-control form-control-sm"
+              th:value="${previewDate}"
+              onchange="this.form.submit()"
+            />
+            <button type="submit" class="btn btn-sm btn-cuncung text-nowrap">
+              Xem khung giờ
+            </button>
+          </form>
         </div>
 
-        <!-- Legend phân biệt trực quan 3 trạng thái khung giờ -->
         <div class="d-flex flex-wrap align-items-center gap-3 small mb-3">
-            <span><span class="badge bg-success-subtle text-success border border-success me-1">&nbsp;</span>Còn trống (AVAILABLE)</span>
-            <span><span class="badge bg-danger-subtle text-danger border border-danger me-1">&nbsp;</span>Đã có lịch khám (BOOKED)</span>
-            <span><span class="badge bg-light text-muted border me-1">&nbsp;</span>Nghỉ phép / Đã qua giờ (UNAVAILABLE)</span>
+          <span
+            ><span
+              class="badge bg-success-subtle text-success border border-success me-1"
+              >&nbsp;</span
+            >Còn trống (AVAILABLE)</span
+          >
+          <span
+            ><span
+              class="badge bg-danger-subtle text-danger border border-danger me-1"
+              >&nbsp;</span
+            >Đã có lịch khám (BOOKED)</span
+          >
+          <span
+            ><span class="badge bg-light text-muted border me-1">&nbsp;</span
+            >Nghỉ phép / Đã qua giờ (UNAVAILABLE)</span
+          >
         </div>
 
         <div th:if="${#lists.isEmpty(dailySlots)}">
-            <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-x', 'Không có khung giờ phục vụ', #{doctor.schedule.empty.slots})}"></div>
+          <div
+            th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-x', 'Không có khung giờ phục vụ', #{doctor.schedule.empty.slots})}"
+          ></div>
         </div>
 
         <div th:unless="${#lists.isEmpty(dailySlots)}" class="row g-2">
-            <th:block th:each="slot : ${dailySlots}">
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <div class="p-2 rounded-3 border text-center small h-100"
-                         th:classappend="${slot.available ? 'bg-success-subtle border-success text-success'
+          <th:block th:each="slot : ${dailySlots}">
+            <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+              <div
+                class="p-2 rounded-3 border text-center small h-100"
+                th:classappend="${slot.available ? 'bg-success-subtle border-success text-success'
                              : (#strings.contains(slot.reason, 'Đã có lịch') ? 'bg-danger-subtle border-danger text-danger'
-                             : 'bg-light text-muted')}">
-                        <div class="fw-bold font-monospace">
-                            <span th:text="${#temporals.format(slot.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(slot.endTime, 'HH:mm')}">08:00 – 08:30</span>
-                        </div>
-                        <div style="font-size: 0.72rem;" class="fw-semibold" th:text="${slot.reason}">Còn trống</div>
-                    </div>
+                             : 'bg-light text-muted')}"
+              >
+                <div class="fw-bold font-monospace">
+                  <span
+                    th:text="${#temporals.format(slot.startTime, 'HH:mm')} + ' – ' + ${#temporals.format(slot.endTime, 'HH:mm')}"
+                    >08:00 – 08:30</span
+                  >
                 </div>
-            </th:block>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-calendar-week text-success me-2"></i><span th:text="#{doctor.schedule.weekly.title}">Lịch ca trực cố định hàng tuần</span>
-                </h5>
-
-                <div th:if="${#lists.isEmpty(schedules)}">
-                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-week', 'Chưa có ca làm việc', #{doctor.schedule.empty.weekly})}"></div>
+                <div
+                  style="font-size: 0.72rem"
+                  class="fw-semibold"
+                  th:text="${slot.reason}"
+                >
+                  Còn trống
                 </div>
-
-                <div th:unless="${#lists.isEmpty(schedules)}" class="table-responsive">
-                    <table class="table table-sm align-middle">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Thứ trong tuần</th>
-                            <th>Giờ bắt đầu</th>
-                            <th>Giờ kết thúc</th>
-                            <th>Trạng thái</th>
-                            <th class="text-end">Thao tác</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <th:block th:each="s : ${schedules}">
-                            <tr>
-                                <td class="fw-semibold" th:text="${dayNames[s.dayOfWeek]}">Thứ Hai</td>
-                                <td class="font-monospace" th:text="${#temporals.format(s.startTime, 'HH:mm')}">08:00</td>
-                                <td class="font-monospace" th:text="${#temporals.format(s.endTime, 'HH:mm')}">12:00</td>
-                                <td>
-                                    <span th:if="${s.active}" class="badge bg-success">Đang áp dụng</span>
-                                    <span th:unless="${s.active}" class="badge bg-secondary">Tạm tắt</span>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-1">
-                                        <form th:action="@{/doctor/schedule/shifts/{id}/toggle(id=${s.id})}" method="post">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2"
-                                                    th:text="${s.active ? 'Tắt' : 'Bật'}">Tắt</button>
-                                        </form>
-                                        <form th:action="@{/doctor/schedule/shifts/{id}/delete(id=${s.id})}" method="post"
-                                              onsubmit="return confirm('Xóa ca làm việc này?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Xóa ca">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        </th:block>
-                        </tbody>
-                    </table>
-                </div>
-
-                <hr class="my-3">
-                <h6 class="fw-bold mb-2">
-                    <i class="bi bi-plus-circle text-success me-1"></i><span th:text="#{doctor.schedule.shift.add.title}">Đăng ký ca làm việc mới</span>
-                </h6>
-                <form th:action="@{/doctor/schedule/shifts}" th:object="${scheduleForm}" method="post" class="row g-2 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">Thứ</label>
-                        <select class="form-select form-select-sm" th:field="*{dayOfWeek}" required>
-                            <th:block th:each="entry : ${dayNames}">
-                                <option th:value="${entry.key}" th:text="${entry.value}">Thứ Hai</option>
-                            </th:block>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-semibold mb-1">Bắt đầu</label>
-                        <input type="time" class="form-control form-control-sm" th:field="*{startTime}" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-semibold mb-1">Kết thúc</label>
-                        <input type="time" class="form-control form-control-sm" th:field="*{endTime}" required>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-success btn-sm w-100">Thêm</button>
-                    </div>
-                </form>
+              </div>
             </div>
+          </th:block>
         </div>
+      </div>
 
+      <div class="row g-4">
         <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                <h5 class="fw-bold mb-2"><i class="bi bi-calendar-minus text-warning me-2"></i>Đăng ký khoảng thời gian nghỉ / bận công tác</h5>
-                <p class="small text-muted mb-2">Chọn nhanh mẫu ca nghỉ hoặc nhập thời gian tùy chỉnh:</p>
-                <div class="d-flex flex-wrap gap-1 mb-3">
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
-                            data-shift="morning" data-reason="Nghỉ phép ca sáng">
-                        ☀️ Nghỉ ca sáng mai (08:00–12:00)
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
-                            data-shift="afternoon" data-reason="Tham dự hội thảo thú y buổi chiều">
-                        🌤️ Nghỉ ca chiều mai (13:30–17:30)
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
-                            data-shift="fullday" data-reason="Nghỉ phép cả ngày">
-                        📅 Nghỉ cả ngày mai (08:00–17:30)
-                    </button>
-                </div>
-                <form th:action="@{/doctor/schedule/time-offs}" th:object="${timeOffForm}" method="post">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Bắt đầu nghỉ *</label>
-                            <input type="datetime-local" class="form-control" th:field="*{startAt}" required>
-                            <div class="text-danger small" th:if="${#fields.hasErrors('startAt')}" th:errors="*{startAt}"></div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Kết thúc nghỉ *</label>
-                            <input type="datetime-local" class="form-control" th:field="*{endAt}" required>
-                            <div class="text-danger small" th:if="${#fields.hasErrors('endAt')}" th:errors="*{endAt}"></div>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Lý do nghỉ / công tác *</label>
-                            <input type="text" class="form-control" th:field="*{reason}"
-                                   placeholder="VD: Tham dự hội thảo thú y / Nghỉ phép buổi chiều" required>
-                            <div class="text-danger small" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></div>
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-plus-circle me-1"></i>Đăng ký nghỉ &amp; Khóa khung giờ
+          <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3">
+              <i
+                aria-hidden="true"
+                class="bi bi-calendar-week text-success me-2"
+              ></i
+              ><span th:text="#{doctor.schedule.weekly.title}"
+                >Lịch ca trực cố định hàng tuần</span
+              >
+            </h5>
+
+            <div th:if="${#lists.isEmpty(schedules)}">
+              <div
+                th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-week', 'Chưa có ca làm việc', #{doctor.schedule.empty.weekly})}"
+              ></div>
+            </div>
+
+            <div
+              th:unless="${#lists.isEmpty(schedules)}"
+              class="table-responsive"
+            >
+              <table class="table table-sm align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Thứ trong tuần</th>
+                    <th>Giờ bắt đầu</th>
+                    <th>Giờ kết thúc</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <th:block th:each="s : ${schedules}">
+                    <tr>
+                      <td
+                        class="fw-semibold"
+                        th:text="${dayNames[s.dayOfWeek]}"
+                      >
+                        Thứ Hai
+                      </td>
+                      <td
+                        class="font-monospace"
+                        th:text="${#temporals.format(s.startTime, 'HH:mm')}"
+                      >
+                        08:00
+                      </td>
+                      <td
+                        class="font-monospace"
+                        th:text="${#temporals.format(s.endTime, 'HH:mm')}"
+                      >
+                        12:00
+                      </td>
+                      <td>
+                        <span th:if="${s.active}" class="badge bg-success"
+                          >Đang áp dụng</span
+                        >
+                        <span th:unless="${s.active}" class="badge bg-secondary"
+                          >Tạm tắt</span
+                        >
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                          <form
+                            th:action="@{/doctor/schedule/shifts/{id}/toggle(id=${s.id})}"
+                            method="post"
+                          >
+                            <button
+                              type="submit"
+                              class="btn btn-sm btn-outline-secondary py-0 px-2"
+                              th:text="${s.active ? 'Tắt' : 'Bật'}"
+                            >
+                              Tắt
                             </button>
+                          </form>
+                          <form
+                            th:action="@{/doctor/schedule/shifts/{id}/delete(id=${s.id})}"
+                            method="post"
+                            data-confirm-action="Xóa mục đã chọn"
+                          >
+                            <button
+                              type="submit"
+                              class="btn btn-sm btn-outline-danger py-0 px-2"
+                              title="Xóa ca"
+                            >
+                              <i aria-hidden="true" class="bi bi-trash"></i>
+                            </button>
+                          </form>
                         </div>
-                    </div>
-                </form>
+                      </td>
+                    </tr>
+                  </th:block>
+                </tbody>
+              </table>
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <h5 class="fw-bold mb-3">Danh sách lịch nghỉ đã đăng ký</h5>
-                <div th:if="${#lists.isEmpty(timeOffs)}">
-                    <div th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-check', 'Chưa có lịch nghỉ phép', #{doctor.schedule.empty.timeoff})}"></div>
-                </div>
-                <div th:unless="${#lists.isEmpty(timeOffs)}" class="table-responsive">
-                    <table class="table table-sm align-middle">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Từ</th>
-                            <th>Đến</th>
-                            <th>Lý do</th>
-                            <th class="text-end">Xóa</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <th:block th:each="t : ${timeOffs}">
-                            <tr>
-                                <td class="small font-monospace" th:text="${#temporals.format(t.startAt, 'dd/MM/yyyy HH:mm')}"></td>
-                                <td class="small font-monospace" th:text="${#temporals.format(t.endAt, 'dd/MM/yyyy HH:mm')}"></td>
-                                <td class="small" th:text="${t.reason}"></td>
-                                <td class="text-end">
-                                    <form th:action="@{/doctor/schedule/time-offs/{id}/delete(id=${t.id})}" method="post"
-                                          onsubmit="return confirm('Xóa lịch nghỉ này để mở lại khung giờ nhận khám?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </th:block>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <hr class="my-3" />
+            <h6 class="fw-bold mb-2">
+              <i
+                aria-hidden="true"
+                class="bi bi-plus-circle text-success me-1"
+              ></i
+              ><span th:text="#{doctor.schedule.shift.add.title}"
+                >Đăng ký ca làm việc mới</span
+              >
+            </h6>
+            <form
+              th:action="@{/doctor/schedule/shifts}"
+              th:object="${scheduleForm}"
+              method="post"
+              class="row g-2 align-items-end"
+            >
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Thứ</label>
+                <select
+                  aria-label="Ngày trong tuần"
+                  class="form-select form-select-sm"
+                  th:field="*{dayOfWeek}"
+                  required
+                >
+                  <th:block th:each="entry : ${dayNames}">
+                    <option th:value="${entry.key}" th:text="${entry.value}">
+                      Thứ Hai
+                    </option>
+                  </th:block>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Bắt đầu</label>
+                <input
+                  aria-label="Giờ bắt đầu"
+                  type="time"
+                  class="form-control form-control-sm"
+                  th:field="*{startTime}"
+                  required
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1"
+                  >Kết thúc</label
+                >
+                <input
+                  aria-label="Giờ kết thúc"
+                  type="time"
+                  class="form-control form-control-sm"
+                  th:field="*{endTime}"
+                  required
+                />
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-success btn-sm w-100">
+                  Thêm
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-    </div>
 
-    <script>
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-2">
+              <i
+                aria-hidden="true"
+                class="bi bi-calendar-minus text-warning me-2"
+              ></i
+              >Đăng ký khoảng thời gian nghỉ / bận công tác
+            </h5>
+            <p class="small text-muted mb-2">
+              Chọn nhanh mẫu ca nghỉ hoặc nhập thời gian tùy chỉnh:
+            </p>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
+                data-shift="morning"
+                data-reason="Nghỉ phép ca sáng"
+              >
+                ☀️ Nghỉ ca sáng mai (08:00–12:00)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
+                data-shift="afternoon"
+                data-reason="Tham dự hội thảo thú y buổi chiều"
+              >
+                🌤️ Nghỉ ca chiều mai (13:30–17:30)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 js-quick-timeoff"
+                data-shift="fullday"
+                data-reason="Nghỉ phép cả ngày"
+              >
+                📅 Nghỉ cả ngày mai (08:00–17:30)
+              </button>
+            </div>
+            <form
+              th:action="@{/doctor/schedule/time-offs}"
+              th:object="${timeOffForm}"
+              method="post"
+            >
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Bắt đầu nghỉ *</label>
+                  <input
+                    aria-label="Thời điểm bắt đầu"
+                    type="datetime-local"
+                    class="form-control"
+                    th:field="*{startAt}"
+                    required
+                  />
+                  <div
+                    class="text-danger small"
+                    th:if="${#fields.hasErrors('startAt')}"
+                    th:errors="*{startAt}"
+                  ></div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">Kết thúc nghỉ *</label>
+                  <input
+                    aria-label="Thời điểm kết thúc"
+                    type="datetime-local"
+                    class="form-control"
+                    th:field="*{endAt}"
+                    required
+                  />
+                  <div
+                    class="text-danger small"
+                    th:if="${#fields.hasErrors('endAt')}"
+                    th:errors="*{endAt}"
+                  ></div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold"
+                    >Lý do nghỉ / công tác *</label
+                  >
+                  <input
+                    aria-label="Lý do"
+                    type="text"
+                    class="form-control"
+                    th:field="*{reason}"
+                    placeholder="VD: Tham dự hội thảo thú y / Nghỉ phép buổi chiều"
+                    required
+                  />
+                  <div
+                    class="text-danger small"
+                    th:if="${#fields.hasErrors('reason')}"
+                    th:errors="*{reason}"
+                  ></div>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-success">
+                    <i aria-hidden="true" class="bi bi-plus-circle me-1"></i
+                    >Đăng ký nghỉ &amp; Khóa khung giờ
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3">Danh sách lịch nghỉ đã đăng ký</h5>
+            <div th:if="${#lists.isEmpty(timeOffs)}">
+              <div
+                th:replace="~{layout/fragments/ui-components :: emptyState('bi-calendar-check', 'Chưa có lịch nghỉ phép', #{doctor.schedule.empty.timeoff})}"
+              ></div>
+            </div>
+            <div
+              th:unless="${#lists.isEmpty(timeOffs)}"
+              class="table-responsive"
+            >
+              <table class="table table-sm align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Từ</th>
+                    <th>Đến</th>
+                    <th>Lý do</th>
+                    <th class="text-end">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <th:block th:each="t : ${timeOffs}">
+                    <tr>
+                      <td
+                        class="small font-monospace"
+                        th:text="${#temporals.format(t.startAt, 'dd/MM/yyyy HH:mm')}"
+                      ></td>
+                      <td
+                        class="small font-monospace"
+                        th:text="${#temporals.format(t.endAt, 'dd/MM/yyyy HH:mm')}"
+                      ></td>
+                      <td class="small" th:text="${t.reason}"></td>
+                      <td class="text-end">
+                        <form
+                          th:action="@{/doctor/schedule/time-offs/{id}/delete(id=${t.id})}"
+                          method="post"
+                          data-confirm-action="Xóa mục đã chọn"
+                        >
+                          <button
+                            type="submit"
+                            class="btn btn-sm btn-outline-danger"
+                          >
+                            <i aria-hidden="true" class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  </th:block>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const startInput = document.getElementById("startAt");
-            const endInput = document.getElementById("endAt");
-            const reasonInput = document.getElementById("reason");
+          const startInput = document.getElementById("startAt");
+          const endInput = document.getElementById("endAt");
+          const reasonInput = document.getElementById("reason");
 
-            document.querySelectorAll(".js-quick-timeoff").forEach((btn) => {
-                btn.addEventListener("click", function () {
-                    if (!startInput || !endInput) return;
-                    const baseDate = (startInput.value || "").split("T")[0];
-                    if (!baseDate) return;
-                    const shift = btn.dataset.shift;
-                    if (shift === "morning") {
-                        startInput.value = baseDate + "T08:00";
-                        endInput.value = baseDate + "T12:00";
-                    } else if (shift === "afternoon") {
-                        startInput.value = baseDate + "T13:30";
-                        endInput.value = baseDate + "T17:30";
-                    } else if (shift === "fullday") {
-                        startInput.value = baseDate + "T08:00";
-                        endInput.value = baseDate + "T17:30";
-                    }
-                    if (reasonInput && btn.dataset.reason) {
-                        reasonInput.value = btn.dataset.reason;
-                    }
-                });
+          document.querySelectorAll(".js-quick-timeoff").forEach((btn) => {
+            btn.addEventListener("click", function () {
+              if (!startInput || !endInput) return;
+              const baseDate = (startInput.value || "").split("T")[0];
+              if (!baseDate) return;
+              const shift = btn.dataset.shift;
+              if (shift === "morning") {
+                startInput.value = baseDate + "T08:00";
+                endInput.value = baseDate + "T12:00";
+              } else if (shift === "afternoon") {
+                startInput.value = baseDate + "T13:30";
+                endInput.value = baseDate + "T17:30";
+              } else if (shift === "fullday") {
+                startInput.value = baseDate + "T08:00";
+                endInput.value = baseDate + "T17:30";
+              }
+              if (reasonInput && btn.dataset.reason) {
+                reasonInput.value = btn.dataset.reason;
+              }
             });
+          });
         });
-    </script>
-</section>
-</body>
+      </script>
+    </section>
+  </body>
 </html>
