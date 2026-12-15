@@ -4,3 +4,15 @@ release
 .env
 uploads
 node_modules
+.github
+.idea
+.vscode
+database/local
+*.log
+*.mdf
+*.ldf
+*.bak
+*.mv.db
+*.trace.db
+tools/browser-check/node_modules
+tools/browser-check/results

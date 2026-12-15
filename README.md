@@ -54,6 +54,7 @@ Bản bàn giao chạy trên máy, không cần tài khoản đám mây, thẻ t
 - [Kiến trúc và cách đọc source](docs/ARCHITECTURE.md)
 - [Nghiệp vụ và bất biến dữ liệu](docs/BUSINESS_RULES.md)
 - [Cài đặt SQL Server và vận hành](docs/OPERATIONS.md)
+- [Docker, Docker Compose và Docker Hub cho Cổng khách hàng](docs/DOCKER_CUSTOMER.md)
 - [Kiểm thử và bằng chứng](docs/TESTING.md)
 - [Kịch bản báo cáo môn học](docs/DEMO.md)
 - [Các thay đổi](docs/CHANGELOG.md)

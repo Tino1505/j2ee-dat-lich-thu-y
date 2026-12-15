@@ -24,6 +24,8 @@ Không có mật khẩu quản trị production mặc định. Khi database chư
 
 `docker compose up --build` chạy bản demo trên localhost:8080. Dockerfile kiểm tra bằng H2 trong giai đoạn build và chạy JRE bằng user riêng. Không tạo máy chủ đám mây, tài nguyên thuê ngoài hoặc kết nối thanh toán.
 
+Tài liệu riêng cho Docker của Cổng khách hàng, Docker Hub và quy tắc đặt tag: xem [DOCKER_CUSTOMER.md](DOCKER_CUSTOMER.md).
+
 ## Sao lưu và khôi phục
 
 SQL Server: sao lưu database bằng BACKUP DATABASE, lưu bản sao ngoài thư mục ứng dụng, kiểm tra RESTORE trên database riêng. Sao lưu cả thư mục `uploads`. Trước mỗi migration, có bản backup và ghi nhận version ứng dụng. Sau restore, kiểm tra số bản ghi, quyền truy cập, một luồng đặt lịch và số liệu thu chi.

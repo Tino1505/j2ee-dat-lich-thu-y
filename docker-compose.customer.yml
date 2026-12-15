@@ -1,0 +1,19 @@
+services:
+  customer-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: "${CUSTOMER_IMAGE:-cuncung/customer-portal:local}"
+    container_name: cuncung-customer-portal
+    ports:
+      - "${CUSTOMER_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SERVER_ADDRESS: 0.0.0.0
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - customer-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  customer-uploads:
