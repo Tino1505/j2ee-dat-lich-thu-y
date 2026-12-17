@@ -1,8 +1,0 @@
-{
-  "orderId": "1",
-  "checkout": true,
-  "statusTransitions": true,
-  "paymentCollected": true,
-  "refunded": true,
-  "errors": []
-}

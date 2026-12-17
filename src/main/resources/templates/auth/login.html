@@ -8,15 +8,31 @@
     <section class="auth-panel">
       <div class="page-heading">
         <span class="eyebrow">CHÀO BẠN TRỞ LẠI</span>
-        <h1>Hẹn gặp những<br />người bạn nhỏ.</h1>
+        <h1>Đăng nhập</h1>
         <p>Đăng nhập để theo dõi lịch hẹn và sức khỏe của bé.</p>
       </div>
       <div class="card p-4">
         <div class="alert alert-danger" th:if="${param.error}">
           Email hoặc mật khẩu chưa đúng.
         </div>
-        <div class="alert alert-success" th:if="${param.logout}">
-          Bạn đã đăng xuất.
+        <div
+          class="toast-popup toast-popup-success"
+          th:if="${param.logout}"
+          role="status"
+          aria-live="polite"
+          data-auto-dismiss="3000"
+          data-clean-query="logout"
+        >
+          <i aria-hidden="true" class="bi bi-check-circle-fill toast-popup-icon"></i>
+          <span>Bạn đã đăng xuất.</span>
+          <button
+            type="button"
+            class="toast-popup-close"
+            data-dismiss-toast
+            aria-label="Đóng thông báo"
+          >
+            <i aria-hidden="true" class="bi bi-x-lg"></i>
+          </button>
         </div>
         <div class="alert alert-success" th:if="${param.passwordChanged}">
           Đã đổi mật khẩu. Đăng nhập lại để tiếp tục.

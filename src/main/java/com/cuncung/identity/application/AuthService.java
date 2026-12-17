@@ -47,6 +47,7 @@ public class AuthService {
 
     User user = new User();
     user.setRole(customerRole);
+    user.setFullName(request.getFullName().trim());
     user.setEmail(email);
     user.setPhone(phone);
     user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
@@ -56,6 +57,11 @@ public class AuthService {
 
     CustomerProfile profile = new CustomerProfile();
     profile.setUser(savedUser);
+    profile.setGender(request.getGender());
+    profile.setDateOfBirth(request.getDateOfBirth());
+    if (request.getAddress() != null && !request.getAddress().isBlank()) {
+      profile.setAddress(request.getAddress().trim());
+    }
     customerProfileRepository.save(profile);
 
     Cart cart = new Cart();

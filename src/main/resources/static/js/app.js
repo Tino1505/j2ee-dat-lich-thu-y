@@ -48,10 +48,16 @@
   document.querySelectorAll("[data-toggle-password]").forEach((button) =>
     button.addEventListener("click", () => {
       const field = document.getElementById(button.dataset.togglePassword);
+      if (!field) return;
       const show = field.type === "password";
       field.type = show ? "text" : "password";
       button.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
       button.setAttribute("aria-pressed", String(show));
+      const icon = button.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("bi-eye", !show);
+        icon.classList.toggle("bi-eye-slash", show);
+      }
     }),
   );
   document.querySelectorAll("form[data-confirm-action]").forEach((form) =>
@@ -132,4 +138,54 @@
   document
     .querySelectorAll(".alert-danger, .invalid-feedback")
     .forEach((element) => element.setAttribute("role", "alert"));
+  document.querySelectorAll("[data-auto-dismiss]").forEach((element) => {
+    const delay = Number.parseInt(element.dataset.autoDismiss, 10) || 3000;
+    const cleanParam = element.dataset.cleanQuery;
+    if (cleanParam && window.history?.replaceState) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has(cleanParam)) {
+        url.searchParams.delete(cleanParam);
+        window.history.replaceState(
+          {},
+          document.title,
+          url.pathname + url.search + url.hash,
+        );
+      }
+    }
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      if (reducedMotion.matches) {
+        element.remove();
+        return;
+      }
+      if (element.classList.contains("toast-popup")) {
+        element.classList.add("is-hiding");
+        window.setTimeout(() => element.remove(), 320);
+        return;
+      }
+      element.style.transition =
+        "opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, padding 0.35s ease";
+      element.style.overflow = "hidden";
+      element.style.maxHeight = `${element.offsetHeight}px`;
+      requestAnimationFrame(() => {
+        element.style.opacity = "0";
+        element.style.maxHeight = "0";
+        element.style.marginTop = "0";
+        element.style.marginBottom = "0";
+        element.style.paddingTop = "0";
+        element.style.paddingBottom = "0";
+        element.style.borderWidth = "0";
+      });
+      window.setTimeout(() => element.remove(), 380);
+    };
+    const timer = window.setTimeout(dismiss, delay);
+    element
+      .querySelector("[data-dismiss-toast]")
+      ?.addEventListener("click", () => {
+        window.clearTimeout(timer);
+        dismiss();
+      });
+  });
 })();

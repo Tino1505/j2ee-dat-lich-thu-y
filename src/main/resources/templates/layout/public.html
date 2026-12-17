@@ -84,6 +84,14 @@
             ><a href="/booking" class="btn btn-cuncung"
               >Đặt lịch <i aria-hidden="true" class="bi bi-plus-lg ms-2"></i
             ></a>
+            <a
+              th:href="@{/account/profile}"
+              class="nav-user-pill"
+              title="Hồ sơ cá nhân"
+            >
+              <i aria-hidden="true" class="bi bi-person-circle"></i>
+              <span sec:authentication="principal.displayName">Tài khoản</span>
+            </a>
             <form action="/logout" th:action="@{/logout}" method="post">
               <button class="icon-button" aria-label="Đăng xuất">
                 <i aria-hidden="true" class="bi bi-box-arrow-right"></i>

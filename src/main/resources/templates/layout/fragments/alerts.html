@@ -5,46 +5,63 @@
     <div th:fragment="flashAlerts">
       <div
         th:if="${successMessage}"
-        class="alert alert-success alert-dismissible fade show shadow-sm"
-        role="alert"
-        data-auto-dismiss="true"
+        class="toast-popup toast-popup-success"
+        role="status"
+        aria-live="polite"
+        data-auto-dismiss="3000"
       >
-        <i aria-hidden="true" class="bi bi-check-circle-fill me-2"></i>
+        <i
+          aria-hidden="true"
+          class="bi bi-check-circle-fill toast-popup-icon"
+        ></i>
         <span th:text="${successMessage}">Thao tác thành công!</span>
         <button
           type="button"
-          class="btn-close"
-          data-bs-dismiss="alert"
-          aria-label="Close"
-        ></button>
+          class="toast-popup-close"
+          data-dismiss-toast
+          aria-label="Đóng thông báo"
+        >
+          <i aria-hidden="true" class="bi bi-x-lg"></i>
+        </button>
       </div>
       <div
         th:if="${errorMessage}"
-        class="alert alert-danger alert-dismissible fade show shadow-sm"
+        class="toast-popup toast-popup-danger"
         role="alert"
+        aria-live="assertive"
+        data-auto-dismiss="3000"
       >
-        <i aria-hidden="true" class="bi bi-exclamation-triangle-fill me-2"></i>
+        <i
+          aria-hidden="true"
+          class="bi bi-exclamation-triangle-fill toast-popup-icon"
+        ></i>
         <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
         <button
           type="button"
-          class="btn-close"
-          data-bs-dismiss="alert"
-          aria-label="Close"
-        ></button>
+          class="toast-popup-close"
+          data-dismiss-toast
+          aria-label="Đóng thông báo"
+        >
+          <i aria-hidden="true" class="bi bi-x-lg"></i>
+        </button>
       </div>
       <div
         th:if="${warningMessage}"
-        class="alert alert-warning alert-dismissible fade show shadow-sm"
-        role="alert"
+        class="toast-popup toast-popup-warning"
+        role="status"
+        aria-live="polite"
+        data-auto-dismiss="3000"
       >
-        <i aria-hidden="true" class="bi bi-info-circle-fill me-2"></i>
+        <i aria-hidden="true" class="bi bi-info-circle-fill toast-popup-icon"></i>
         <span th:text="${warningMessage}">Lưu ý!</span>
         <button
           type="button"
-          class="btn-close"
-          data-bs-dismiss="alert"
-          aria-label="Close"
-        ></button>
+          class="toast-popup-close"
+          data-dismiss-toast
+          aria-label="Đóng thông báo"
+        >
+          <i aria-hidden="true" class="bi bi-x-lg"></i>
+        </button>
       </div>
     </div>
   </body>
